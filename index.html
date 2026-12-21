@@ -1845,8 +1845,8 @@ const ledger=(()=>{
   {id:'focus3',name:'入定',desc:'专注达到 Lv.3',check:t=>t.lv[0]>=3},
   {id:'day8',name:'整日行者',desc:'单日专注满 8 小时',check:t=>t.day8},
   {id:'rest3',name:'养神',desc:'休养达到 Lv.3',check:t=>t.lv[1]>=3},
-  {id:'streak3',name:'三日之约',desc:'连续 3 天留下记录',check:t=>t.streak>=3},
-  {id:'streak7',name:'七日潮汐',desc:'连续 7 天留下记录',check:t=>t.streak>=7},
+  {id:'streak3',name:'三日之约',desc:'连续 3 天留下记录',check:t=>t.bestStreak>=3},
+  {id:'streak7',name:'七日潮汐',desc:'连续 7 天留下记录',check:t=>t.bestStreak>=7},
   {id:'fish1',name:'初次上钩',desc:'钓到第一条星海鱼',check:t=>t.catches>=1},
   {id:'fish4',name:'星海图鉴',desc:'集齐 4 种星海鱼',check:t=>t.kinds>=4},
   {id:'fish8',name:'八尾俱全',desc:'集齐 8 种星海鱼',check:t=>t.kinds>=8},
@@ -2234,6 +2234,18 @@ const ledger=(()=>{
   while(has(dayKeyOf(cur))){n++;cur=shiftDay(cur,-1)}
   return n
  }
+ // 历史上最长的连续天数。成就看它而不是「到今天为止」的连续天数：
+ // 否则同一份记录，结算得晚了（中间断过一天）就领不到，与 streakTime 回溯的达成时刻也对不上。
+ function bestStreakOf(days){
+  let best=0,n=0,prev=null
+  for(const o of days.values()){
+   if(!(o.ms[0]+o.ms[1]+o.ms[2]>0))continue
+   const day=localMidnight(o.list[0][1])
+   n=prev!=null&&day===shiftDay(prev,1)?n+1:1
+   best=Math.max(best,n);prev=day
+  }
+  return best
+ }
 
  function stats(state,now){
   const segs=realSegs(segmentsAt(state,now)),days=splitByLocalDay(segs),g=state.growth||blankGrowth()
@@ -2244,7 +2256,7 @@ const ledger=(()=>{
   days.forEach(o=>{if(o.ms[WORK]>=GOAL_MIN*60000)day8=true})
   const known=new Set(KINDS.map(k=>k[0]))
   const kinds=Object.keys(g.fish||{}).filter(k=>{const f=g.fish[k];return known.has(k)&&(isObj(f)?f.n:f)>0}).length
-  return{ms,min,lv,total,totalLv:levelOf(total),longest,day8,streak:streakOf(days,now),
+  return{ms,min,lv,total,totalLv:levelOf(total),longest,day8,streak:streakOf(days,now),bestStreak:bestStreakOf(days),
    kills:g.kills||0,catches:g.catches||0,marks:g.marks||0,kinds,elite:g.elite||0,
    killStep:KILL_STEP/60000,catchStep:CATCH_STEP/60000}
  }
@@ -3027,7 +3039,8 @@ modal.onclick=e=>{
  const r=modal.getBoundingClientRect()
  if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
 }
-modal.onclose=()=>{activePanel='';pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''}
+// close 事件是异步派发的：关掉后立刻又打开了另一个面板，就不能再清掉新面板的状态。
+modal.onclose=()=>{if(modal.open)return;activePanel='';pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''}
 function segmented(labels){
  return '<div class="segments">'+labels.map((t,i)=>'<button data-section="'+i+'" aria-pressed="'+(section===i)+'">'+t+'</button>').join('')+'</div>'
 }
