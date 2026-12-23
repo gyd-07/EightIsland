@@ -334,30 +334,31 @@ nav button[aria-pressed=true] .bar{background:#665a6f}
 nav button[aria-pressed=true]:after {content:'';position:absolute;top:8%;left:47%;width:6%;height:var(--unit);background:var(--light)}
 #toggle:before {box-shadow:inset 0 0 0 var(--unit) var(--rim),inset 0 calc(2 * var(--unit)) var(--light),inset 0 calc(-2 * var(--unit)) var(--rim)}
 #toggle{min-width:9.4em}
-/* Keep the timer centred when the two loadout slots disappear. */
-body:not([data-mode="0"]) [data-weapon],body:not(.sprites) [data-weapon]{display:none}
-[data-weapon]{
-  --tint:#ffcd53;--inside:#543343;
+/* The rack and chest stay usable when the character layer is hidden. */
+body:not([data-mode="0"]) .loadout{display:none}
+.loadout{
   position:relative;isolation:isolate;clip-path:var(--cut);display:flex;align-items:center;justify-content:center;
   width:6.5em;height:clamp(46px,6.4dvh,66px);padding:0;gap:6px;
   font:clamp(17px,2.2dvh,22px)/1 var(--head);
-  background:var(--edge);color:#e0e8ff;text-shadow:0 2px #151027
+  background:var(--edge);color:#fff4d8;text-shadow:0 2px #151027
 }
-[data-weapon=sword]{--tint:#79eaff;--inside:#203963}
-[data-weapon]:before{
-  content:"";position:absolute;inset:3px;background:#232b4b;z-index:-1;clip-path:var(--cut);
-  box-shadow:inset 0 0 0 2px #697699,inset 0 -6px #161832
+.loadout:before{
+  content:"";position:absolute;inset:3px;background:#2b3856;z-index:-1;clip-path:var(--cut);
+  box-shadow:inset 0 0 0 2px #8392b0,inset 0 5px #485d82,inset 0 -6px #161832
 }
-[data-weapon][aria-pressed=true]{color:var(--tint)}
-[data-weapon][aria-pressed=true]:before{
-  background:var(--inside);box-shadow:inset 0 0 0 3px var(--tint),inset 0 6px #ffffff38,inset 0 -6px #0e1138a6
+.loadout[data-ready=true]{color:var(--gold)}
+.loadout[data-ready=true]:before{
+  background:#633046;box-shadow:inset 0 0 0 3px var(--gold),inset 0 6px #ffffff38,inset 0 -6px #361937
 }
-[data-weapon] img{width:clamp(24px,3.6dvh,36px)}
-[data-weapon]:focus-visible:before,#toggle:focus-visible:before{box-shadow:inset 0 0 0 4px #fff}
+.loadout[data-ready=true]:after{
+ content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;background:#fff599;box-shadow:0 0 0 2px #bd4435
+}
+.loadout img{width:clamp(32px,4.4dvh,44px)}
+.loadout:focus-visible:before,#toggle:focus-visible:before{box-shadow:inset 0 0 0 4px #fff}
 @media(max-width:620px),(max-height:530px){
-  [data-weapon]{height:clamp(44px,6.3dvh,56px);aspect-ratio:1;width:auto;flex:none}
-  [data-weapon] span{display:none}
-  [data-weapon] img{width:60%}
+  .loadout{height:clamp(44px,6.3dvh,56px);aspect-ratio:1;width:auto;flex:none}
+  .loadout span{display:none}
+  .loadout img{width:85%}
 }
 @media(max-width:340px){
   .actions{gap:5px}
@@ -404,6 +405,89 @@ dialog .dex div:not(.earned) img{filter:saturate(.86) brightness(.95)}
 @media(max-height:530px) and (orientation:landscape){
   .lakeAction{height:clamp(35px,9dvh,48px)}
   .lakeList img{max-height:64px}
+}
+/* Weapon collection */
+dialog:has(.armory) #body{padding:12px 16px 16px}
+.armory .showcase{
+  position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background-size:100% 100%;
+  image-rendering:pixelated;height:clamp(98px,14dvh,124px);border:3px solid #10132a
+}
+.showcase:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 40%,transparent),transparent 33%);z-index:-1}
+.showcase img{height:78%;position:absolute;top:4%;filter:drop-shadow(0 5px #110e2744)}
+.showcase span{position:absolute;top:6px;left:6px;background:#15152e;color:var(--glow);padding:2px 8px;border:1px solid}
+@keyframes unveil{0%{transform:translateY(16px);filter:brightness(4);opacity:.4}50%{transform:translateY(-6px);filter:brightness(1.6)}100%{transform:none}}
+/* The item is already saved before the chest opens. Static mode shows it immediately. */
+.showcase .lid,.showcase .boxBase,.showcase .flash{display:none}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .showcase .reveal{animation:unveil .45s steps(10,end) .36s backwards}
+ body:not(.still) .showcase .boxBase,body:not(.still) .showcase .lid{
+   display:block;clip-path:inset(48% 0 0);filter:none;animation:unbox .52s steps(10,end) both
+ }
+ body:not(.still) .showcase .lid{clip-path:inset(0 0 52%);animation-name:openLid}
+ body:not(.still) .showcase .flash{
+  display:block;position:absolute;width:6px;height:6px;background:#fff5bf;
+  box-shadow:0 -36px white,0 36px white,46px 0 #ffd878,-46px 0 #ffd878,29px -23px #fff2a4,-29px -23px #fff2a4,29px 23px white,-29px 23px white;
+  animation:sparks .56s steps(11,end) .23s both
+ }
+}
+@keyframes openLid{0%,24%{transform:none}60%{opacity:1;transform:translateY(-17%)}100%{opacity:0;transform:translateY(-37%)}}
+@keyframes unbox{0%,50%{opacity:1;transform:none}100%{opacity:0;transform:translateY(32%)}}
+@keyframes sparks{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(.83)}100%{opacity:0;transform:scale(1.64)}}
+.itemTitle,.shelfTitle,#charge{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.itemTitle{padding:8px 4px;min-height:70px}
+.itemTitle b{display:block;font:24px/1.25 var(--head);color:#ffe599}
+#body .armory small{line-height:1.5}
+#charge{padding:9px;background:#111932;border:2px solid #354566}
+#charge>div{flex:1;min-width:0}
+#balance{color:var(--gold);line-height:1.5;letter-spacing:.035em}
+.chargeBar{background:#354261;position:relative;height:9px;margin-top:5px}
+.chargeBar i{display:block;height:100%;width:var(--fill);background:#ffbe4c;box-shadow:inset 0 2px #ffe895}
+.chargeBar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#111932 calc(10% - 2px) 10%)}
+#body .armory #draw,#body .armory #wear{background:#ffc957;color:#331c32;min-width:96px;padding:0 10px 2px;height:40px;box-shadow:inset 0 3px #fff4a6,inset 0 -4px #bf6732;clip-path:var(--cut)}
+#body .armory #wear{background:#71eacb;box-shadow:inset 0 3px #caffea,inset 0 -4px #238988}
+#body .armory #draw:disabled{background:#384663;color:#c2cce0;box-shadow:inset 0 2px #526388,inset 0 -4px #20293f;opacity:1}
+.lockedText{color:#b7bbd5}
+.rules{margin:7px 0 11px}
+.shelfTitle{border-top:2px solid #364562;color:var(--gold);padding:10px 1px 7px}
+.shelfTitle span:last-child{color:#92e6db}
+.armGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#body .armGrid button{position:relative;display:grid;justify-items:center;gap:1px;padding:2px 1px 7px;color:#fff4df;line-height:1.25;background:#303f62;border:2px solid #536487;box-shadow:inset 0 2px #ffffff15,inset 0 -3px #0e122951}
+#body .armGrid button.locked{background:#1d2946;color:#a9b4d1;border-color:#364566}
+.armGrid img{width:clamp(36px,5dvh,44px);max-width:100%}
+.armGrid .locked img{opacity:.65;filter:saturate(.6)}
+.armGrid .locked:before{content:"";position:absolute;top:8px;right:5px;width:7px;height:6px;background:#929cbd;box-shadow:0 -3px 0 -1px #19203a,0 -4px 0 -1px #929cbd}
+.armGrid .inUse:after{content:"";position:absolute;right:5px;top:6px;width:8px;height:8px;background:#77edd1;box-shadow:0 0 0 2px #103745;transform:rotate(45deg)}
+#body .armGrid button[aria-pressed=true]{border-color:var(--gold);background:#49304a;color:#ffdf82}
+.unlocks{color:#ffdc84;text-align:center;padding:4px 0 8px}
+#armError{color:#ff9785}
+@media(max-width:450px),(max-height:1000px){
+ dialog:has(.armory) #body{padding:9px}
+ .itemTitle{padding:4px 2px;min-height:56px}
+ .armGrid{gap:4px}
+ #charge{padding:5px}
+ #body .armory #draw,#body .armory #wear{min-width:84px}
+ .rules{margin:6px 0}
+ .shelfTitle{padding:6px 0}
+ .armGrid img{width:clamp(36px,5.8dvh,48px)}
+ .armory .showcase{height:clamp(82px,14dvh,120px)}
+}
+/* Achievement weapons have their own shelf outside the ordinary chest pool. */
+.shelfTitle.regular{border-top:none}
+.relics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:5px}
+#body .relic,#body .prizeDrop{
+ display:flex;align-items:center;gap:9px;padding:3px 10px;background:#2e2840;
+ border:2px solid #8c6241;text-align:left;line-height:1.5;color:var(--shine,#ffdf82)
+}
+#body .relic img,#body .prizeDrop img{width:40px;height:40px}
+#body .relic{background:linear-gradient(105deg,#32263f,#222a47);border-color:color-mix(in srgb,var(--shine) 48%,#28213d)}
+#body .relic[aria-pressed=true]{border-color:var(--shine)}
+#body .prizeDrop{width:100%;margin-bottom:7px;background:linear-gradient(95deg,#593343,#332442);border-color:#ffcc68}
+.prizeDrop b{margin-left:auto;white-space:nowrap}
+#body .prizeNote{color:#ffce71}
+@media(max-width:450px),(max-height:1000px){
+ #body .relic,#body .prizeDrop{padding:3px 6px;gap:6px}
+ #body .relic img,#body .prizeDrop img{width:36px;height:36px}
+ .armGrid img{width:clamp(34px,5dvh,44px)}
 }
 
 </style>
@@ -573,11 +657,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <time role="timer"></time>
   </section>
   <div class="actions" role="group" aria-label="计时与场景操作">
-    <button data-weapon="wand" aria-pressed="true" aria-label="装备星杖" title="星杖 · 远程施法"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAGFBMVEVMaXH/8ZAZDyqRM1D/sy9O5/L//O36OTtDoWvYAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAEJJREFUCJlNjUEKADEIxJyo7f9/vHTVUi8mCNGsht4/6xpIohRpraNta0dfDI8dw5kOZXgmHcfDp4t0+cjzfZJm9gEysACjKJEIBQAAAABJRU5ErkJggg==" alt=""><span>星杖</span></button>
+    <button id="rack" class="loadout" aria-label="武器库"><img alt=""><span>武器库</span></button>
     <button id="changeLake" class="lakeAction" aria-label="换湖" title="选择湖畔"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEVMaXE3aJQZDypW1pkyrcT/8ZD//O1n78emKQvLAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAE9JREFUGJVtj0EOwCAIBCko/P/Hza5ri03nNhMlYPaHi8cvobJ9zlXoCVdByMwjBMAXBXrEHutyFu+OwhcjwSArNHqoqmIwf1ff13yPO7gB6+UB4lhCSfEAAAAASUVORK5CYII=" alt=""><span>换湖</span></button>
     <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
     <button id="fishGuide" class="lakeAction" aria-label="鱼图鉴" title="本湖鱼图鉴"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAGFBMVEVMaXEZDyr/msXNSHz/9vr/9ND//O3/8ZCWy4dnAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIVJREFUKJGtkcEOwzAIQ+PYo///x5WBNVurHCbNl0R6AYI9xn8EYI9I4vYAfZDktD44mHeYREQ0byYSA1W0lBSkxKyTbhCe5OK5YABFQVnklI5DybFgawul3OJrJt9tq/QJ14/c4FWa09s1lGxdk9Jlm+xHOtukPGvDr0xyxC4bZ7JN7QedeLUDR01sZSIAAAAASUVORK5CYII=" alt=""><span>图鉴</span></button>
-    <button data-weapon="sword" aria-pressed="false" aria-label="装备霜刃剑" title="霜刃剑 · 突进斩击"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAHlBMVEVMaXEZDyq5VitHic3//O3/8ZCK3//6OTv/sy+RHT/ZbCpDAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAEFJREFUCJlNjkESgDAIxMgWBP7/YcexWLmQDDlgtgcYNNx9DL/W2nIYfhw6DYrM6Q1lftyt0K6qmjGqMDSnZ72/3EHmAO0oLucfAAAAAElFTkSuQmCC" alt=""><span>霜刃剑</span></button>
+    <button id="chest" class="loadout" aria-label="专注宝箱"><img alt=""><span>宝箱</span></button>
   </div>
   <nav aria-label="今日时长与场景切换"></nav>
   <div id="warning" role="status" hidden></div>
@@ -1323,7 +1407,7 @@ function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
 <script>
 // Native pixel weapon art. Grip, blade and projectiles all use stage coordinates.
 function createArsenal({block,glow,spark,sprite,shadow,burst}) {
-  const ink='#190f2a', gold='#ffb630', white='#fffce6', ice='#80f3ff'
+  const ink='#190f2a', gold='#ffb630', white='#fffce6'
   const {min,max,round,sin,cos,PI}=Math
   const clamp=x=>min(1,max(0,x))
   const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
@@ -1371,7 +1455,104 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       }
     })
   }
-  function caster(x,y,t,p,pose,enemy,targetY) {
+  // The grip, limb tips and nock share the same local coordinates during the draw.
+  function bow(x,y,w,draw,tilt=0){
+    const point=(u,v)=>[x+cos(tilt)*u-sin(tilt)*v,y+sin(tilt)*u+cos(tilt)*v]
+    const bend=round(3*draw)
+    for(const d of [-1,1]){
+      const end=point(-6-bend,d*13)
+      line(...point(-7-draw*10,0),...end,0,'#fff0c0')
+      const limb=[point(0,0),point(1,d*4),point(-1-bend,d*8),point(-6-bend,d*12),end]
+      for(const r of [2,1,0])for(let i=1;i<limb.length;i++)
+        line(...limb[i-1],...limb[i],r,[w.light,w.dark,ink][r])
+      gem(...end,1,w.basic?'#efb569':gold)
+      if(!w.basic){
+        gem(...point(1,d*4),3,ink)
+        gem(...point(1,d*4),2,w.light)
+        gem(...point(1,d*4),1,white)
+        if(w.id==='leaf'){
+          for(let j=0;j<2;j++)line(...point(1-bend,d*(5+j*3)),...point(5-bend-j,d*(8+j*3)),1,j?w.dark:w.light)
+        }else if(w.id==='moon'){
+          line(...point(-3-bend,d*10),...point(1-bend,d*13),1,w.light)
+          dot(...point(2-bend,d*14),white)
+        }else{
+          for(let j=0;j<3;j++)line(...point(-2-bend,d*(6+j*2)),...point(5-bend-j,d*(7+j*3)),1,j%2?w.dark:w.light)
+        }
+      }
+    }
+    line(...point(0,-2),...point(0,2),1,'#723845')
+  }
+  function arrow(x,y,w){
+    line(x-18,y,x,y,1,ink);line(x-18,y,x,y,0,w.basic?'#ffcf87':white)
+    for(const d of [-1,1]){
+      line(x-17,y,x-20,y+2*d,1,w.dark)
+      line(x-15,y,x-18,y+2*d,0,w.light)
+      line(x-4,y+d*2,x,y,1,ink)
+      line(x-4,y+d*2,x,y,0,w.basic?'#e0e6e0':w.light)
+    }
+    gem(x-3,y,1,white)
+  }
+  function archer(x,y,t,p,pose,enemy,w){
+    const lift=ease(p/.24)-ease((p-.83)/.35)
+    const draw=ease(p/.45)-ease((p-.46)/.07)
+    const hx=x+13+round(5*lift),hy=y-12-round(lift*2)-(pose==='up'?1:0)
+    shadow(x,y,11)
+    sprite('mage-'+(lift>.45?'brace':pose),x-16,y-34)
+    arm(x,y,hx,hy)
+    bow(hx,hy,w,draw)
+    fist(hx,hy)
+    if(p<.48||p>1.05){
+      arrow(hx+11-round(10*draw),hy,w)
+      if(p<.48)fist(hx-7-round(draw*10),hy)
+    }else if(p<.86){
+      const u=(p-.48)/.38,X=hx+2+(enemy-hx-2)*u,Y=hy+(y-10-hy)*u-4*sin(PI*u)
+      if(!w.basic){
+        glow(X,Y,9,w.light+'99')
+        for(let j=1;j<9;j++)dot(X-j*2,Y+2*sin(j+u*12),j%2?w.dark:w.light)
+      }
+      arrow(X,Y,w)
+    }
+  }
+  function staff(x,y,tx,ty,w){
+    const bx=x-round((tx-x)*.38),by=y+round((y-ty)*.38)
+    line(bx,by,tx,ty,2,ink)
+    line(bx,by,tx,ty,1,w.basic?'#884131':'#a54139')
+    line(bx,by,tx,ty,0,w.basic?w.light:gold)
+    gem(bx,by,1,w.basic?w.light:gold)
+    if(w.basic){
+      line(tx,ty,tx-3,ty-3,2,ink)
+      line(tx,ty,tx+3,ty-4,2,ink)
+      line(tx,ty,tx-3,ty-3,1,w.dark)
+      line(tx,ty,tx+3,ty-4,1,w.light)
+      gem(tx,ty-3,1,'#acf18a')
+      return
+    }
+    const collarX=round(tx+(x-tx)*.47), collarY=round(ty+(y-ty)*.47)
+    gem(collarX,collarY,3,ink)
+    gem(collarX,collarY,2,gold)
+    gem(collarX,collarY,1,'#21c5ce')
+    dot(collarX,collarY,white)
+    if(w.id==='wand')star(tx,ty)
+    if(w.id==='bloom'){
+      for(let j=0;j<5;j++){
+        const a=j*PI*.4-PI/2,X=tx+cos(a)*4,Y=ty+sin(a)*4
+        gem(X,Y,3,ink);gem(X,Y,2,w.dark);gem(X,Y-1,2,w.light)
+      }
+      gem(tx,ty,2,gold);gem(tx,ty,1,white)
+    }
+    if(w.id==='tide'){
+      for(let i=0;i<10;i++){
+        const r=min(i+1,10-i,4)
+        gem(tx,ty+i-6,r+1,ink)
+      }
+      for(let i=0;i<9;i++){
+        const r=min(i+1,9-i,4)
+        block(tx-r,ty+i-6,2*r+1,1,i>4?w.dark:w.light)
+      }
+      gem(tx-1,ty-2,1,white);line(tx+2,ty,tx,ty+2,0,w.light)
+    }
+  }
+  function caster(x,y,t,p,pose,enemy,targetY,w) {
     const charge=ease(p/.38), release=ease((p-.38)/.11), back=ease((p-.84)/.34)
     const held=charge-back, thrust=release-back
     const breath=pose==='up'&&held<.4?1:0
@@ -1380,20 +1561,10 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     shadow(x,y,11)
     sprite('mage-'+(held>.4?'cast':pose),x-16,y-34)
     arm(x,y,hx,hy)
-    const bx=hx-round((tx-hx)*.38), by=hy+round((hy-ty)*.38)
-    line(bx,by,tx,ty,2,ink)
-    line(bx,by,tx,ty,1,'#a54139')
-    line(bx,by,tx,ty,0,gold)
-    gem(bx,by,1,gold)
-    const collarX=round(tx+(hx-tx)*.47), collarY=round(ty+(hy-ty)*.47)
-    gem(collarX,collarY,3,ink)
-    gem(collarX,collarY,2,gold)
-    gem(collarX,collarY,1,'#21c5ce')
-    dot(collarX,collarY,white)
+    if(!w.basic)glow(tx,ty,11+held*7,w.light+'79')
+    staff(hx,hy,tx,ty,w)
     fist(hx,hy)
-    glow(tx,ty,11+held*7,p<.47?'#ffcd3299':'#ffa4276b')
-    star(tx,ty)
-    if (t%2.4<.28)spark(tx+4,ty-5,1,white)
+    if (!w.basic&&t%2.4<.28)spark(tx+4,ty-5,1,white)
     if (p<.47) {
       for(let i=0;i<5;i++){
         const a=i*PI*.4+p*5,r=16-12*charge
@@ -1404,47 +1575,147 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       for(let j=7;j>=0;j--){
         const u=clamp((p-.47)/.39-j*.042)
         const px=tx+(enemy-tx)*u,py=ty+(targetY-ty)*u-6*sin(PI*u)
-        if(j)gem(px,py,j<4?2:1,j<4?'#ffcd42':'#ff783d')
+        if(j)gem(px,py,j<4?2:1,j<4?w.light:w.dark)
         else{
-          glow(px,py,13,'#ff9d34bb')
-          gem(px,py,4,'#ff9031')
-          gem(px,py,3,'#fff078')
+          glow(px,py,13,w.dark+'bb')
+          gem(px,py,4,w.dark)
+          gem(px,py,3,w.light)
           spark(px,py,5,white)
         }
       }
     }
   }
+  // Distinct silhouettes for the two achievement blades. Icons use the same grip.
+  function relicSword(at,w,t,hand){
+    const heavy=w.id==='forge'
+    const length=heavy?25:27
+    // Draw the blade from the point back towards the guard.
+    for(const border of [1,0])for(let u=length;u>=4;u--){
+      const r=heavy?min(4,Math.floor((length-u)*.72),u<9?3:4):
+        min(u<10?2:1,Math.floor((length-u)*.5))
+      line(...at(u,-r-border),...at(u,r+border),0,border?ink:w.dark)
+      if(border)continue
+      if(heavy){
+        line(...at(u,-r),...at(u,-Math.floor(r*.44)),0,'#fff29d')
+        line(...at(u,0),...at(u,r),0,'#ad3041')
+        dot(...at(u,r),w.light)
+        if(u>8&&u<21)dot(...at(u,0),'#62223e')
+      }else{
+        dot(...at(u,-r),white)
+        dot(...at(u,0),w.light)
+      }
+    }
+    for(const d of [-1,1]){
+      if(heavy){
+        line(...at(3,d*3),...at(7,d*6),2,ink)
+        line(...at(3,d*3),...at(7,d*6),1,gold)
+        line(...at(7,d*6),...at(11,d*6),1,'#f77222')
+        line(...at(7,d*6),...at(10,d*6),0,white)
+      }else{
+        // Floating jade splinters run parallel to the central blade.
+        const offset=round(sin(t*3+d))
+        line(...at(11+offset,d*4),...at(20+offset,d*4),1,ink)
+        line(...at(11+offset,d*4),...at(20+offset,d*4),0,w.light)
+        gem(...at(22+offset,d*4),1,white)
+        line(...at(4,d*2),...at(8,d*7),1,w.dark)
+        line(...at(4,d*2),...at(8,d*7),0,white)
+        line(...at(6,d*3),...at(1,d*6),0,gold)
+      }
+    }
+    line(...at(-5,0),...at(4,0),2,ink)
+    line(...at(-5,0),...at(4,0),1,heavy?'#9d3542':'#198d8f')
+    gem(...at(-5,0),1,gold)
+    for(const [r,color] of [[4,ink],[3,gold],[2,heavy?'#d73317':'#217994'],[1,white]])gem(...at(5,0),r,color)
+    if(heavy)for(const u of [11,15,19])gem(...at(u,0),1,gold)
+    if(hand&&t%2<.42)spark(...at(length-3,0),1,white)
+  }
+  function fissure(x,y,p){
+    const f=(p-.52)/.5
+    if(f<0||f>1)return
+    const wave=sin(f*PI)
+    for(const d of [-1,1])for(let j=0;j<5;j++){
+      const k=clamp((f-j*.067)*2.2)
+      const px=x+d*(2+j*4),r=round((15-j*2)*sin(k*PI))
+      if(r<1)continue
+      line(px,y,px+d*2,y-r,2,'#b22f26')
+      line(px,y,px+d*2,y-r,1,'#ff8224')
+      line(px,y,px+d,y-r+1,0,'#fff7a6')
+      gem(px+d*3,y-r-4,1,gold)
+    }
+    if(wave>.2)glow(x,y-3,round(24*wave),'#ffad406b')
+  }
+  function swordRain(x,y,p){
+    if(p<.05||p>1.16)return
+    for(let j=-3;j<=3;j++){
+      const delay=Math.abs(j)*.052
+      const f=clamp((p-.25-delay)/.42)
+      const enter=ease((p-.05-delay)/.15)
+      if(!enter||p>.73+delay)continue
+      const dx=7*j,dy=-35+Math.abs(j)*3
+      const X=x+dx*(1-f*.81),Y=y+dy*(1-f*.92)-(1-enter)*5
+      const ux=-dx/35,uy=-dy/35
+      const at=(a,b=0)=>[X+ux*a-uy*b,Y+uy*a+ux*b]
+      const len=round(11*enter)
+      line(...at(-len),...at(0),1,'#11618b')
+      line(...at(-len),...at(-1),0,'#8cfff2')
+      line(...at(-4),...at(0),0,white)
+      line(...at(-len+2,-2),...at(-len+2,2),0,gold)
+      if(f===0)gem(...at(-len-2),1,'#defffc')
+      else line(...at(-len-2),...at(-len-7),0,'#73fbe799')
+    }
+    if(p>.6){
+      const f=(p-.6)/.56
+      for(let i=0;i<10;i++){
+        const a=i*PI*.2,r=4+f*20
+        if(f<.87)spark(x+cos(a)*r,y+sin(a)*r*.53,round(1-f),'#83ffea')
+      }
+    }
+  }
   // Rasterize the sword in the grip's coordinate frame. No image resampling.
-  function sword(x,y,angle,t) {
+  function sword(x,y,angle,t,w,hand=true) {
     const dx=cos(angle),dy=sin(angle)
     const at=(u,v)=>[x+u*dx-v*dy,y+u*dy+v*dx]
+    if(w.threshold){
+      relicSword(at,w,t,hand)
+      if(hand)fist(x,y)
+      return
+    }
     const tip=at(24,0)
     const shine=6+(t%3)*17
     for(let j=min(-8,round(24*dy)-5);j<=max(8,round(24*dy)+5);j++){
       for(let i=min(-8,round(24*dx)-5);i<=max(8,round(24*dx)+5);i++){
         const u=i*dx+j*dy, v=j*dx-i*dy
-        const r=min(2.7,(24-u)*.52)
+        const width=w.basic?1.8:w.id==='flame'?3.6:w.id==='void'&&u>13&&u<17?1.35:2.7
+        const r=min(width,(24-u)*(w.basic?1.2:.52))
         if(u<4||Math.abs(v)>r+1.12)continue
         let c=ink
-        if(Math.abs(v)<=r)c=v<-.6||Math.abs(u-shine+v*.6)<1?'#f8ffff':v<.35?'#c1fbff':v<1.8?'#54cbff':'#3771ce'
+        if(Math.abs(v)<=r)c=w.basic?(v<0?'#ffdc91':v<1?w.light:w.dark):
+          v<-1.1||Math.abs(u-shine+v*.6)<1?white:v<0?w.light:v<1.7?w.dark:w.id==='void'?'#211843':w.light
         dot(x+i,y+j,c)
       }
     }
     for(const r of [2,1]){
       line(...at(-5,0),...at(5,0),r,r===2?ink:'#91344c')
-      for(const s of [-1,1])line(...at(4,0),...at(6,s*5),r,r===2?ink:gold)
+      for(const s of [-1,1])line(...at(4,0),...at(6,s*5),r,r===2?ink:w.basic?w.dark:gold)
     }
+    if(w.basic){
+      line(...at(4,-4),...at(4,4),0,w.light)
+      if(hand)fist(x,y)
+      return
+    }
+    if(w.id==='flame')for(let i=0;i<3;i++)line(...at(7+i*4,-3),...at(10+i*4,-5),1,i%2?w.dark:w.light)
+    if(w.id==='void')for(const s of [-1,1])line(...at(5,s*4),...at(10,s*5),1,w.light)
     for(const s of [-1,1])line(...at(5,s*2),...at(7,s*5),0,'#fff090')
-    for(const u of [9,12,15])dot(...at(u,0),'#3781db')
+    for(const u of [9,12,15])dot(...at(u,0),w.id==='sword'?'#3781db':white)
     gem(...at(-5,0),1,gold)
     gem(...at(5,0),3,ink)
     gem(...at(5,0),2,'#e7274a')
     gem(...at(5,0),1,'#ff7452')
     dot(...at(5,-1),white)
     if(t%3<.35)spark(...tip,1,white)
-    fist(x,y)
+    if(hand)fist(x,y)
   }
-  function trail(x,y,angle,p) {
+  function trail(x,y,angle,p,w) {
     const fade=clamp((p-.57)/.16)
     const span=(angle+1.55)*(1-fade)
     for(let j=0;j<66;j++){
@@ -1452,15 +1723,16 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       const width=round((1-f*f)*(1-fade)*6)
       for(let k=0;k<=width;k++){
         const dist=r-k
-        dot(x+dist*cos(a),y+dist*sin(a),k===0?'#4976fa':k<=2?ice:k===3?white:'#43bbff')
+        dot(x+dist*cos(a),y+dist*sin(a),k===0?w.dark:k<=2?w.light:k===3?white:w.dark)
       }
     }
     for(let j=0;j<7;j++){
       const a=angle-span*(j+1)/8,r=30+j%3
-      dot(x+r*cos(a),y+r*sin(a),ice)
+      dot(x+r*cos(a),y+r*sin(a),w.light)
     }
   }
-  function fighter(x,y,t,p,pose,enemy){
+  function fighter(x,y,t,p,pose,enemy,w){
+    const ice=w.light
     const prep=ease(p/.28),dash=ease((p-.27)/.24),cut=ease((p-.39)/.22)
     const retreat=ease((p-.78)/.46)
     const active=prep-retreat, stride=dash-retreat
@@ -1479,8 +1751,8 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     const hy=y-air-10-(pose==='up'?1:0)-round(4*active-5*(cut-retreat))
     arm(pivot,y-air,hx,hy)
     const angle=-.91-.62*active+1.78*(cut-retreat)
-    if(p>.4&&p<.73)trail(hx,hy,angle,p)
-    sword(hx,hy,angle,t)
+    if(p>.4&&p<.73)trail(hx,hy,angle,p,w)
+    sword(hx,hy,angle,t,w)
     if(p>.49&&p<.72){
       const f=(p-.49)/.23
       const r=round(12*sin(f*PI))
@@ -1490,7 +1762,7 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     }
   }
   function draw({x,y,t,phase:p,enemy,weapon,reward,elite}){
-    const melee=weapon==='sword', impact=p-(melee ? .535 : .86)
+    const w=ledger.weaponOf(weapon),melee=w.type==='sword', impact=p-(melee ? .535 : .86)
     const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
     const hit=impact>=0&&impact<.42, gone=reward&&impact>=0&&impact<.96
     const jump=t%2.6
@@ -1502,11 +1774,19 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       shadow(enemy+recoil,y,11-lift*.4)
       sprite('slime-'+(elite&&impact<0?1:0)+'-'+frame,enemy-13+recoil,y-23-lift)
     }
-    if(melee)fighter(x,y,t,p,pose,enemy)
-    else caster(x,y,t,p,pose,enemy,y-10-lift)
-    if(hit||gone)burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':melee?ice:'#fff5ac')
+    if(w.id==='heaven')swordRain(enemy,y-10,p)
+    if(w.id==='forge')fissure(enemy,y,p)
+    if(melee)fighter(x,y,t,p,pose,enemy,w)
+    else if(w.type==='bow')archer(x,y,t,p,pose,enemy,w)
+    else caster(x,y,t,p,pose,enemy,y-10-lift,w)
+    if(hit||gone)burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
   }
-  return {draw}
+  function icon(w){
+    if(w.type==='sword')sword(11,25,-PI/4,1,w,false)
+    else if(w.type==='wand')staff(12,25,23,12,w)
+    else {bow(20,16,w,0,-PI/4);line(9,26,26,9,1,ink);line(9,26,26,9,0,white);gem(26,9,2,w.light)}
+  }
+  return {draw,icon}
 }
 
 </script>
@@ -1619,9 +1899,9 @@ const motion = (() => {
     }
   }
   const arsenal=createArsenal({block,glow,spark,sprite,shadow,burst})
-  let weapon='wand', lastSwing=null
+  let weapon='woodBow', lastSwing=null
   function equip(next,preview=false){
-    weapon=next==='sword'?'sword':'wand'
+    weapon=next
     canvas.dataset.equipped=weapon
     if(mode!==0||!visible)return
     const now=performance.now()
@@ -1842,7 +2122,62 @@ const ledger=(()=>{
  const lakeOf=id=>LAKES.find(l=>l.id===id)||LAKES[0]
  const KINDS=LAKES.flatMap(l=>l.fish)
  const TITLES=[[1,'初登岛'],[2,'见习岛民'],[3,'巡林者'],[4,'泉语者'],[6,'观星者'],[8,'守岛人'],[10,'潮汐编织者'],[13,'岛主']]
+ // Four items per family. The three training weapons are always available.
+ const STANDARD_WEAPONS=[
+  ['woodBow','木弓','bow','练习箭','#edaf64','#93502d'],
+  ['leaf','青藤弓','bow','飞叶箭','#91ed72','#15806a'],
+  ['moon','月影弓','bow','弦月箭','#cda1ff','#7244c5'],
+  ['sun','逐日弓','bow','流火箭','#ffca42','#e13b2b'],
+  ['woodSword','木剑','sword','直斩','#e9ae60','#92502c'],
+  ['sword','霜刃剑','sword','冰霜斩','#80f3ff','#3771ce'],
+  ['flame','赤焰剑','sword','烈焰斩','#ff9946','#d63148'],
+  ['void','夜幕剑','sword','暗影斩','#d49bff','#8040cf'],
+  ['woodWand','木法杖','wand','魔法弹','#e3af6e','#935839'],
+  ['tide','潮汐杖','wand','水波弹','#6ef7ea','#1678c3'],
+  ['bloom','花语杖','wand','花瓣弹','#ffaac9','#cc376e'],
+  ['wand','星杖','wand','蓄力星弹','#ffdc43','#ff7823']
+ ].map(([id,name,type,move,light,dark])=>({id,name,type,move,light,dark,basic:id.startsWith('wood')}))
+ // Only the nine regular upgrades can roll. Milestones grant an extra sword.
+ const DRAW_POOL=STANDARD_WEAPONS.filter(w=>!w.basic)
+ const PRIZES=[
+  {id:'forge',name:'熔金重剑',type:'sword',move:'熔金裂地',light:'#ffdc66',dark:'#ef5c24',
+   feat:'arm100',achievement:'百炼成钢',threshold:100,hidden:false},
+  {id:'heaven',name:'太虚剑',type:'sword',move:'万剑归宗',light:'#88ffec',dark:'#138cb7',
+   feat:'arm10000',achievement:'万剑归宗',threshold:10000,hidden:true}
+ ]
+ const WEAPONS=[...STANDARD_WEAPONS,...PRIZES]
+ const weaponOf=id=>WEAPONS.find(w=>w.id===id)
+ const starters=WEAPONS.filter(w=>w.basic).map(w=>w.id)
+ const blankArmory=()=>({owned:[...starters],equipped:'woodBow',draws:0,spentMs:0})
+ const DRAW_STEP=3600000
+ function charge(armory,workMs){
+  const progress=Math.max(0,Math.min(DRAW_STEP,workMs-armory.spentMs))
+  return {ready:progress===DRAW_STEP,remaining:DRAW_STEP-progress,progress}
+ }
+ function armoryStats(a){
+  const counts=['bow','sword','wand'].map(type=>DRAW_POOL.filter(w=>w.type===type&&a.owned.includes(w.id)).length)
+  return {draws:a.draws,versatile:counts.every(n=>n>0),master:counts.some(n=>n===3),complete:STANDARD_WEAPONS.every(w=>a.owned.includes(w.id))}
+ }
+ // Consume the entire charge, including time spent waiting at the one-chest cap.
+ // A failed save can be retried without rerolling. The timer and other reward lines are untouched.
+ function drawWeapon(state,now){
+  const a=state.armory,work=sumsOf(realSegs(segmentsAt(state,now)))[WORK]
+  if(!charge(a,work).ready)return null
+  const draws=a.draws+1
+  const item=DRAW_POOL[Math.floor(seeded(state.growth.seed)('weapon',draws)*DRAW_POOL.length)]
+  const fresh=!a.owned.includes(item.id)
+  const owned=fresh?[...a.owned,item.id]:a.owned
+  const next={...state,armory:{...a,owned,draws,spentMs:work}}
+  const {state:s,result}=applyDue(next,[],now)
+  return {state:s,item,fresh,achieved:result.achieved,rewards:result.rewards}
+ }
  const ACHS=[
+  ...PRIZES.map(w=>({id:w.feat,name:w.achievement,desc:'累计抽取 '+w.threshold+' 把武器',reward:w.id,
+   hidden:w.hidden,check:t=>t.arm.draws>=w.threshold})),
+  {id:'armFirst',name:'初开宝箱',desc:'首次抽取武器',check:t=>t.arm.draws>=1},
+  {id:'armThree',name:'三艺兼修',desc:'弓、剑、法杖各收集一件非初始武器',check:t=>t.arm.versatile},
+  {id:'armSet',name:'独门绝技',desc:'集齐任一类的四件常规武器',check:t=>t.arm.master},
+  {id:'armAll',name:'满架星辉',desc:'集齐十二件常规武器',check:t=>t.arm.complete},
   {id:'first',name:'第一班岗',desc:'专注累计 25 分钟',check:t=>t.min[0]>=25},
   {id:'focus3',name:'入定',desc:'专注达到 Lv.3',check:t=>t.lv[0]>=3},
   {id:'day8',name:'整日行者',desc:'单日专注满 8 小时',check:t=>t.day8},
@@ -1863,7 +2198,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,armory:blankArmory(),lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -1911,6 +2246,7 @@ const ledger=(()=>{
 
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
+  if(!s.armory)s.armory=blankArmory()
   s.lake=lakeOf(s.lake).id
   if(!isObj(s.growth))s.growth=blankGrowth()
   const g=s.growth,b=blankGrowth()
@@ -2258,7 +2594,7 @@ const ledger=(()=>{
   days.forEach(o=>{if(o.ms[WORK]>=GOAL_MIN*60000)day8=true})
   const known=new Set(KINDS.map(k=>k[0]))
   const kinds=Object.keys(g.fish||{}).filter(k=>{const f=g.fish[k];return known.has(k)&&(isObj(f)?f.n:f)>0}).length
-  return{ms,min,lv,total,totalLv:levelOf(total),longest,day8,streak:streakOf(days,now),bestStreak:bestStreakOf(days),
+  return{arm:armoryStats(state.armory||blankArmory()),ms,min,lv,total,totalLv:levelOf(total),longest,day8,streak:streakOf(days,now),bestStreak:bestStreakOf(days),
    kills:g.kills||0,catches:g.catches||0,marks:g.marks||0,kinds,elite:g.elite||0,
    killStep:KILL_STEP/60000,catchStep:CATCH_STEP/60000}
  }
@@ -2268,7 +2604,7 @@ const ledger=(()=>{
   const before=stats(state,now),g=state.growth||blankGrowth()
   const ng={...g,ach:{...g.ach},fish:{},events:[...(g.events||[])]}
   for(const [k,v] of Object.entries(g.fish||{}))ng.fish[k]={...v}
-  const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],levels:[],changed:false}
+  const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],rewards:[],levels:[],changed:false}
   const batch=(g.batch||0)+1
   for(const ev of events){
    // 序号不大于游标说明这一笔已经结算过，重放时直接跳过，保证每个有效序号至多一次。
@@ -2303,9 +2639,15 @@ const ledger=(()=>{
    ng.ach[a.id]={occurredAt:at!=null?at:now,settledAt:now}
    out.achieved.push({...a,occurredAt:ng.ach[a.id].occurredAt,settledAt:now})
   }
+  // Also reconcile saves from before milestone rewards. Never count a gift as a draw.
+  for(const w of PRIZES){
+   if(after.arm.draws<w.threshold||next.armory.owned.includes(w.id))continue
+   next.armory={...next.armory,owned:[...next.armory.owned,w.id]}
+   out.rewards.push(w)
+  }
   LINES.forEach(([name,i])=>{if(after.lv[i]>before.lv[i])out.levels.push({line:name,level:after.lv[i]})})
   if(after.totalLv>before.totalLv)out.levels.push({line:'总等级',level:after.totalLv,title:titleOf(after.totalLv)})
-  out.changed=!!(out.events.length||out.achieved.length||out.levels.length)
+  out.changed=!!(out.rewards.length||out.events.length||out.achieved.length||out.levels.length)
   return{state:next,result:out}
  }
 
@@ -2343,8 +2685,8 @@ const ledger=(()=>{
    marks:{total:grants.length,today:grants.filter(o=>o.day===todayKey).length,cap:MARK_CAP},
    collection:{kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(real,g,1)||0,
     discovered:kinds.filter(k=>k.n>0).length,kinds},
-   achievements:ACHS.map(a=>{const r=ach[a.id]
-    return{id:a.id,name:a.name,desc:a.desc,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
+   achievements:ACHS.filter(a=>!a.hidden||ach[a.id]).map(a=>{const r=ach[a.id]
+    return{id:a.id,name:a.name,desc:a.desc,reward:a.reward,hidden:a.hidden,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
    events:(g.events||[]).slice().reverse(),
    warnings:detectAnomalies(state,now)
   }
@@ -2462,6 +2804,27 @@ const ledger=(()=>{
   const segs=log.map(e=>e.slice())
   if(state.start!=null&&state.start<now)segs.push([state.mode,state.start,now,'timer'])
   const real=segs.filter(e=>e[3]!=='manual'),ms=sumsOf(real)
+  if(s.armory==null){
+   // V5.2 and V5.3 granted both weapons to everyone. Preserve them in old saves.
+   state.armory=blankArmory()
+   state.armory.owned.push('wand','sword')
+   state.armory.equipped='wand'
+  }else{
+   const a=s.armory
+   if(!isObj(a)||!Array.isArray(a.owned)||!a.owned.every(id=>weaponOf(id))||
+      !starters.every(id=>a.owned.includes(id))||new Set(a.owned).size!==a.owned.length||
+      !a.owned.includes(a.equipped)||!isInt(a.draws)||a.draws<0||!isInt(a.spentMs)||a.spentMs<0||
+      a.spentMs<a.draws*DRAW_STEP||(!a.draws&&a.spentMs!==0))return bad('武器库记录有误。')
+   if(a.spentMs>ms[WORK]){
+    if(strict)return bad('武器抽取记录超过实际工作时长。')
+    warnings.push({code:'armory-ahead',message:'抽取记录超过工作时长，请核对设备时间。'})
+   }
+   state.armory={owned:[...a.owned],equipped:a.equipped,draws:a.draws,spentMs:a.spentMs}
+  }
+  for(const w of PRIZES){
+   if(state.armory.draws<w.threshold&&(state.armory.owned.includes(w.id)||state.growth.ach[w.feat]))
+    return bad('成就奖励与累计抽取次数不符。')
+  }
   const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
@@ -2469,10 +2832,10 @@ const ledger=(()=>{
     detail:{killGiven:state.growth.killGiven,capK,catchGiven:state.growth.catchGiven,capC,markGiven:state.growth.markGiven,capM}})
   }
   return{ok:true,state,migrated:ver<SCHEMA,warnings,
-   missing:{saveId:state.saveId==null,seed:state.growth.seed==null}}
+   missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
@@ -2551,7 +2914,7 @@ const growth=(()=>{
   }
   result.levels.forEach(l=>notes.push(()=>toast(l.line+' Lv.'+l.level,l.title||'修行精进','level')))
   notes.forEach(f=>f())
-  result.achieved.forEach(a=>toast(a.name,a.desc,'ach'))
+  result.achieved.forEach(a=>toast(a.name,a.reward?'专属奖励 · '+ledger.weaponOf(a.reward).name+' 已入库':a.desc,'ach'))
   pendingMarks+=result.marks
   update()
   return flushMarks(now,{kills:result.kills,catches:result.catches,marks:result.marks,species:result.species,
@@ -2614,6 +2977,192 @@ const growth=(()=>{
 
 </script>
 <script>
+// Armory panels and combat share the same pixel drawings. This cache is display-only.
+const armoryUI=(()=>{
+ const icons=new Map()
+ function art(id){
+  if(icons.has(id))return icons.get(id)
+  const c=document.createElement('canvas')
+  c.width=c.height=36
+  const g=c.getContext('2d')
+  function block(x,y,w,h,color){
+   g.fillStyle=color
+   g.fillRect(Math.round(x),Math.round(y),w,h)
+  }
+  if(id==='chest'){
+   const k='#200f29',brass='#ffad28',edge='#fff494',red='#a7312a'
+   block(3,10,30,21,k);block(5,7,26,5,k);block(7,5,22,4,k)
+   block(5,11,26,18,'#782337');block(5,10,26,5,red);block(7,8,22,3,'#f25a2b')
+   block(8,7,20,2,brass);block(10,7,15,1,edge)
+   block(5,19,26,7,red);block(6,20,24,2,'#ee5724')
+   for(const x of [5,26]){
+    block(x,10,5,18,'#702641');block(x+1,10,3,17,brass)
+    block(x+1,10,1,15,edge);block(x+1,22,2,2,'#a74118')
+    block(x+1,8,4,2,brass)
+   }
+   block(4,14,28,5,k);block(5,15,26,2,brass);block(6,15,24,1,edge)
+   block(5,26,26,2,brass);block(6,26,24,1,edge)
+   for(let j=-6;j<=6;j++){
+    const a=6-Math.abs(j)
+    block(18-a,17+j,1+a*2,1,k)
+    if(a>0)block(19-a,17+j,a*2-1,1,j<0?edge:brass)
+    if(a>2)block(21-a,17+j,a*2-5,1,j<0?'#a3fff4':'#1498b7')
+   }
+  }else createArsenal({block}).icon(ledger.weaponOf(id))
+  icons.set(id,c.toDataURL())
+  return icons.get(id)
+ }
+ // A small torch-lit display alcove drawn on a 160 × 48 pixel grid.
+ function backdrop(){
+  if(icons.has('room'))return icons.get('room')
+  const c=document.createElement('canvas')
+  c.width=160;c.height=48
+  const g=c.getContext('2d')
+  const b=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+  const stripe=(x,y,r,col)=>b(x-r,y,2*r+1,1,col)
+  b(0,0,160,48,'#10132b')
+  for(let j=0;j<7;j++)for(let i=-1;i<=10;i++){
+   const x=i*16+(j%2)*8
+   b(x,j*7,15,6,['#1c2146','#20254d','#22294b'][(j*23+i*7+12)%3])
+   b(x+1,j*7,10,1,'#2c3054')
+  }
+  for(let i=0;i<40;i++){
+   const r=21+Math.min(9,Math.floor(Math.sqrt(i)*2))
+   stripe(80,i,r+4,'#373769');stripe(80,i,r+2,'#25204a');stripe(80,i,r,'#161534')
+  }
+  for(const x of [23,137]){
+   b(x-6,0,13,44,'#10132b');b(x-4,0,9,42,'#414970');b(x,0,4,42,'#262949')
+   for(const y of [2,33,38]){b(x-7,y,15,5,'#14142e');b(x-6,y,13,3,'#555e86');stripe(x,y,6,'#9294ad')}
+   b(x-2,22,5,8,'#1a0f24');b(x-1,22,3,7,'#9b4231')
+   for(let i=0;i<11;i++){
+    const r=Math.round((10-i)*.38),center=x+Math.round(Math.sin(i*.7))
+    stripe(center,21-i,r,'#ff602e')
+    if(i<7)stripe(center,21-i,Math.max(0,r-1),'#ffcc3e')
+    if(i<4)stripe(center,21-i,1,'#ffffa1')
+   }
+   stripe(x,22,5,'#fbaa35');stripe(x,23,4,'#91312b')
+   const glow=g.createRadialGradient(x,18,0,x,18,18)
+   glow.addColorStop(0,'#ff97379c');glow.addColorStop(1,'#ff7f2000')
+   b(x-18,0,36,36,glow)
+  }
+  b(0,41,160,7,'#12112a')
+  for(let i=0;i<7;i++)stripe(80,40+i,21+Math.floor(i/3)*4,['#fff4a1','#e39c4b','#552e49','#84506a','#302041','#44334d','#1e2036'][i])
+  for(let i=0;i<26;i++){
+   const x=37+(i*31)%88,y=4+(i*13)%34
+   b(x,y,1,1,i%3?'#8865a3':'#ffeda6')
+  }
+  icons.set('room',c.toDataURL())
+  return icons.get('room')
+ }
+ let selected='',won=null
+ const chest=()=>!selected
+ function show(id=''){
+  selected=id;won=null
+  openPanel('armory')
+ }
+ function onSync(){
+  const w=ledger.weaponOf(state.armory.equipped)
+  $('#rack img').src=art(w.id)
+  $('#rack').title='武器库 · 已装备'+w.name
+  $('#chest img').src=art('chest')
+  if($('#actors').dataset.equipped!==w.id)motion.equip(w.id)
+ }
+ function leftText(ms){
+  const s=Math.ceil(ms/1000)
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
+ }
+ function tick(work){
+  const {ready,remaining,progress}=ledger.charge(state.armory,work)
+  const button=$('#chest'),name=ready?'可抽取':'宝箱'
+  if(button.dataset.ready!==String(ready)){
+   button.dataset.ready=ready
+   button.querySelector('span').textContent=name
+   button.setAttribute('aria-label',ready?'宝箱可抽取':'专注宝箱')
+  }
+  const row=$('#charge')
+  if(!row)return
+  row.style.setProperty('--fill',100*progress/ledger.DRAW_STEP+'%')
+  const status=ready?'抽取机会 1 / 1':'还需工作 '+leftText(remaining)
+  if($('#balance').textContent!==status)$('#balance').textContent=status
+  $('#draw').disabled=conflict||blocked||!ready
+ }
+ function view(){
+  const a=state.armory,w=ledger.weaponOf(selected)
+  const owned=a.owned.includes(selected),equipped=a.equipped===selected
+  const title=chest()?'专注宝箱':w.name
+  const sub=chest()?'九件进阶武器等概率抽取，可重复':
+    (w.threshold?'成就专属':w.basic?'初始':'进阶')+' · '+w.move
+  const badge=won?(won.fresh?'新武器入库':'重复抽取 · 已计数'):equipped?'已装备':owned?'已拥有':'未获得'
+  const action=chest()?'':owned?'<button id="wear" '+(conflict||blocked?'disabled':'')+'>'+
+   (state.sprites?(equipped?'试招':'装备并试招'):(equipped?'已装备':'装备'))+'</button>':'<span class="lockedText">'+(w?.threshold?'成就奖励':'宝箱中获得')+'</span>'
+  const collected=ledger.STANDARD_WEAPONS.filter(item=>a.owned.includes(item.id)).length
+  const rewards=ledger.PRIZES.filter(item=>!item.hidden||a.owned.includes(item.id)).map(item=>{
+   const has=a.owned.includes(item.id)
+   const desc=has?(a.equipped===item.id?'已装备':'已入库'):'再抽 '+(item.threshold-a.draws)+' 把可得'
+   return '<button class="relic" style="--shine:'+item.light+'" data-item="'+item.id+'" aria-pressed="'+(selected===item.id)+'"><img alt="" src="'+art(item.id)+'"><span><b>'+item.name+'</b><small>'+item.achievement+' · '+desc+'</small></span></button>'
+  }).join('')
+  const banner=(won?.rewards||[]).map(item=>'<button class="prizeDrop" data-item="'+item.id+'"><img alt="" src="'+art(item.id)+'"><span>★ '+item.achievement+'<small>额外奖励 · '+item.name+' 已入库</small></span><b>查看 ▶</b></button>').join('')
+  const ordinary=won?.achieved.filter(x=>!x.reward)||[]
+  const cards=ledger.STANDARD_WEAPONS.map(item=>{
+   const has=a.owned.includes(item.id),using=a.equipped===item.id
+   return '<button data-item="'+item.id+'" class="'+(has?'owned':'locked')+(using?' inUse':'')+'" aria-pressed="'+(selected===item.id)+'" aria-label="'+item.name+'，'+(using?'已装备':has?'已拥有':'未获得')+'"><img alt="" src="'+art(item.id)+'"><span>'+item.name+'</span></button>'
+  }).join('')
+  return '<div class="armory">'+
+   '<div class="showcase" style="--glow:'+(w?.light||'#ffd264')+';background-image:url('+backdrop()+')">'+
+    '<img class="'+(won?'reveal':'')+'" alt="" src="'+art(selected||'chest')+'">'+
+    (won?'<img class="lid" alt="" src="'+art('chest')+'"><img class="boxBase" alt="" src="'+art('chest')+'"><i class="flash"></i>':'')+
+    (chest()?'':'<span>'+badge+'</span>')+'</div>'+
+   '<div class="itemTitle" role="status"><div><b>'+title+'</b><small>'+sub+'</small></div>'+action+'</div>'+
+   banner+(ordinary.length?'<div class="unlocks">★ 达成成就　'+ordinary.map(x=>x.name).join(' · ')+'</div>':'')+
+   '<div id="charge" role="group" aria-label="专注宝箱"><div><div id="balance"></div><div class="chargeBar"><i></i></div></div><button id="draw" disabled>抽取武器</button></div>'+
+   '<small class="rules">工作满 1 小时可抽一次，机会不叠加。重复抽取也计数。</small>'+
+   '<div id="armError" role="alert"></div>'+
+   '<div class="shelfTitle"><span>成就专属</span><span>累计抽取 '+a.draws+' 把</span></div>'+
+   '<div class="relics">'+rewards+'</div>'+
+   '<div class="shelfTitle regular"><span>常规收藏　'+collected+' / '+ledger.STANDARD_WEAPONS.length+'</span><span>已装备 · '+ledger.weaponOf(a.equipped).name+'</span></div>'+
+   '<div class="armGrid">'+cards+'</div></div>'
+ }
+ function handle(button){
+  if(button.dataset.item){
+   selected=button.dataset.item;won=null
+   renderPanel(true)
+   content.scrollTop=0
+   return
+  }
+  const drawing=button.id==='draw',id=selected
+  if(!drawing&&button.id!=='wear')return
+  button.disabled=true
+  withLock(()=>{
+   if(reconcile()||conflict||blocked||!modal.open||activePanel!=='armory'||state.mode!==ledger.WORK)return
+   const result=drawing?ledger.drawWeapon(state,Date.now()):null
+   if(drawing&&!result){tick(ledger.stats(state,Date.now()).ms[0]);return}
+   if(!drawing&&!state.armory.owned.includes(id))return
+   const next=drawing?result.state:{...state,armory:{...state.armory,equipped:id}}
+   if((drawing||state.armory.equipped!==id)&&!save(next)){
+    $('#armError').textContent=conflict?'其他页面已更新，请刷新。':'未能保存，抽取机会和装备均已保留。'
+    button.disabled=conflict
+    return
+   }
+   state=next
+   if(drawing){
+    selected=result.item.id;won=result
+    renderPanel()
+    $('#wear')?.focus({preventScroll:true})
+   }else{
+    modal.close()
+    onSync()
+    motion.equip(id,true)
+   }
+   tick(ledger.stats(state,Date.now()).ms[0])
+  }).catch(()=>{
+   if($('#armError'))$('#armError').textContent='操作未完成，请刷新后核对武器库。'
+  })
+ }
+ return {view,show,onSync,tick,handle}
+})()
+
+</script>
+<script>
 // One durable timeline. Everything shown by the scene is derived from this store.
 const $=s=>document.querySelector(s), modal=$('dialog'), content=$('#body')
 const modes=[['工作','林间遗迹','gold'],['休息','星落营地','lilac'],['自由','暮光湖畔','aqua']]
@@ -2621,27 +3170,12 @@ const key='eight-island.v1', backupKey=key+'.bak', remindKey=key+'.remind', hour
 const blankState=ledger.blankState
 const sumsOf=ledger.sumsOf
 let state=blankState(), blocked=false, blockedWhy='', unsaved=false, conflict=false, rawStored=null, loadWarnings=[], importWarnings=[], importPrefs=null, importPrefsError=''
-// Weapon choice is a device preference. Never write a timer revision for it.
-const weaponKey=key+'.weapon'
-const slots=[...document.querySelectorAll('[data-weapon]')]
-function selectWeapon(value,preview=false){
- const weapon=value==='sword'?'sword':'wand'
- for(const button of slots)button.setAttribute('aria-pressed',button.dataset.weapon===weapon)
- motion.equip(weapon,preview)
+const slots=[$('#rack'),$('#chest')]
+$('#rack').onclick=()=>armoryUI.show(state.armory.equipped)
+$('#chest').onclick=()=>armoryUI.show()
+function legacyWeapon(){
+ try{return localStorage.getItem(key+'.weapon')}catch{return null}
 }
-function loadWeapon(){
- let weapon='wand'
- try{weapon=localStorage.getItem(weaponKey)}catch{}
- selectWeapon(weapon)
-}
-loadWeapon()
-for(const button of slots)button.addEventListener('click',()=>{
- if(conflict||state.mode!==0||!state.sprites)return
- const weapon=button.dataset.weapon
- selectWeapon(weapon,true)
- try{localStorage.setItem(weaponKey,weapon)}catch{} // Still usable for this visit.
-})
-addEventListener('storage',e=>{if(e.key===weaponKey)loadWeapon()})
 function warn(text){
  const w=$('#warning');w.textContent=text;w.hidden=!text
 }
@@ -2655,6 +3189,7 @@ function exportText(){
 function backupRaw(){try{return localStorage.getItem(backupKey)}catch{return null}}
 function fill(r){
  const s=r.state
+ if(r.missing.armory&&legacyWeapon()==='sword')s.armory.equipped='sword'
  if(r.missing.saveId)s.saveId=ledger.freshId()
  if(r.missing.seed)s.growth.seed=ledger.freshSeed()
  return s
@@ -2686,6 +3221,9 @@ try{
   if(r.migrated){try{localStorage.setItem(backupKey,raw)}catch{}}
   loadWarnings=r.warnings||[]
   state=fill(r)
+ }else if(['sword','wand'].includes(legacyWeapon())){
+  state.armory.owned.push('wand','sword')
+  state.armory.equipped=legacyWeapon()
  }
 }catch(err){
  blocked=true;blockedWhy=err.message||'格式无法识别'
@@ -2813,6 +3351,7 @@ function tick(){
  const sums=sumsOf(ledger.segmentsInDay(segs,ledger.localMidnight(now)))
  // 升级不一定伴随奖励，按真实计时检查等级，只有变化时才重绘。
  const real=sumsOf(ledger.realSegs(segs))
+ armoryUI.tick(real[0])
  const level=ledger.levelOf(ledger.totalMinutesOf(real))
  if(level!==badgeLevel)paintBadges(now)
  tabs.forEach((el,i)=>{
@@ -2843,6 +3382,7 @@ function sync(){
  $('#toggle span').textContent=label
  $('#toggle').setAttribute('aria-label',label)
  motion.sync(state)
+ armoryUI.onSync()
  tick()
 }
 let badgeLevel
@@ -3011,7 +3551,7 @@ let guideLake
 function openPanel(name,initial=0){
  if(modal.open)return
  guideLake=state.lake;activePanel=name;section=initial;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
- $('#panelTitle').textContent={lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
+ $('#panelTitle').textContent={armory:'武器库',lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
@@ -3209,7 +3749,10 @@ function growthView(){
    '<p class="note">再工作 '+Math.ceil(s.nextRewardMs.kill/60000)+' 分钟可讨伐一次，再自由活动 '+Math.ceil(s.nextRewardMs.catch/60000)+' 分钟可钓到一条鱼。中途切换会保留进度。</p>'
  }
  if(section===1)return html+'<div class="rowtitle">已点亮 '+s.achievements.filter(a=>a.earned).length+' / '+s.achievements.length+'</div><div class="achievements">'+s.achievements.map(a=>{
-  return '<div class="'+(a.earned?'earned':'')+'"><b>'+a.name+'</b><small>'+a.desc+'</small>'+(a.earned&&a.occurredAt?'<small>达成于 '+shortDate(a.occurredAt)+' '+local(a.occurredAt)+'</small>':'')+'</div>'
+  const prize=a.reward&&ledger.weaponOf(a.reward)
+  const gift=prize?'<small class="prizeNote">'+(a.earned?'已获得':'奖励')+' · '+prize.name+'</small>':''
+  const status=prize&&!a.earned?'已抽取 '+state.armory.draws+' / '+prize.threshold+' 把':a.desc
+  return '<div class="'+(a.earned?'earned':'')+'"><b>'+(a.hidden?'隐藏 · ':'')+a.name+'</b><small>'+status+'</small>'+gift+(a.earned&&a.occurredAt?'<small>达成于 '+shortDate(a.occurredAt)+' '+local(a.occurredAt)+'</small>':'')+'</div>'
  }).join('')+'</div>'
  const lake=ledger.lakeOf(guideLake),fish=C.kinds.filter(f=>lake.fish.some(k=>k[0]===f.name))
  const tabs=ledger.LAKES.map(l=>'<button data-guide="'+l.id+'" aria-pressed="'+(l.id===lake.id)+'">'+l.name+'</button>').join('')
@@ -3253,11 +3796,12 @@ function settingsView(){
   '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
 }
 function renderPanel(keep=false){
- const html={lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake','item'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
+ if(activePanel==='armory')armoryUI.tick(ledger.stats(state,Date.now()).ms[0])
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
  content.scrollTop=keep?scroll:0
@@ -3265,6 +3809,7 @@ function renderPanel(keep=false){
 content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
+ if(activePanel==='armory'){armoryUI.handle(b);return}
  if(b.dataset.lake){travel(b.dataset.lake);return}
  if(b.dataset.guide){guideLake=b.dataset.guide;renderPanel(true);return}
  if(b.dataset.section!=null){section=Number(b.dataset.section);offset=0;dropArm=null;renderPanel();return}
@@ -3351,7 +3896,7 @@ content.onchange=async e=>{
   const prefs=importPrefs
    ?'<label>同时恢复备份里的提醒设置<small>提醒 '+(importPrefs.enabled?'开':'关')+' · 连续专注 '+importPrefs.minutes+' 分钟 · 声音 '+(importPrefs.sound?'开':'关')+'。不勾选则保留本机当前的提醒设置。</small><input type="checkbox" id="importPrefs"></label>'
    :(importPrefsError?'<p class="note">备份里的提醒设置无法识别（'+esc(importPrefsError)+'），导入后仍使用本机当前的提醒设置。</p>':'')
-  out.innerHTML='备份中有 '+pending.log.length+' 段记录。'+(pending.start?'包含正在进行的计时，将从备份中的开始时间继续累计。':'')+(notes?'<br>注意：'+notes+'。':'')+prefs+'确认后将覆盖当前记录，请先导出备份。<div class="storage"><button id="cancel">取消</button><button id="accept">确认覆盖</button></div>'
+  out.innerHTML='备份中有 '+pending.log.length+' 段记录、'+pending.armory.owned.length+' 件武器。'+(pending.start?'包含正在进行的计时，将从备份中的开始时间继续累计。':'')+(notes?'<br>注意：'+notes+'。':'')+prefs+'确认后将覆盖当前记录，请先导出备份。<div class="storage"><button id="cancel">取消</button><button id="accept">确认覆盖</button></div>'
  }catch(err){out.textContent=err instanceof SyntaxError?'无法解析此文件，请选择 JSON 存档。':err.message}
 }
 setInterval(()=>{
