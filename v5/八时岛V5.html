@@ -2601,10 +2601,10 @@ const ledger=(()=>{
 
  // 纯函数：返回下一份状态，不修改传入的 state。存档写不进去时调用方直接丢弃结果即可。
  function applyDue(state,events,now){
-  const before=stats(state,now),g=state.growth||blankGrowth()
+  const g=state.growth||blankGrowth()
   const ng={...g,ach:{...g.ach},fish:{},events:[...(g.events||[])]}
   for(const [k,v] of Object.entries(g.fish||{}))ng.fish[k]={...v}
-  const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],rewards:[],levels:[],changed:false}
+  const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],rewards:[],changed:false}
   const batch=(g.batch||0)+1
   for(const ev of events){
    // 序号不大于游标说明这一笔已经结算过，重放时直接跳过，保证每个有效序号至多一次。
@@ -2645,10 +2645,16 @@ const ledger=(()=>{
    next.armory={...next.armory,owned:[...next.armory.owned,w.id]}
    out.rewards.push(w)
   }
-  LINES.forEach(([name,i])=>{if(after.lv[i]>before.lv[i])out.levels.push({line:name,level:after.lv[i]})})
-  if(after.totalLv>before.totalLv)out.levels.push({line:'总等级',level:after.totalLv,title:titleOf(after.totalLv)})
-  out.changed=!!(out.rewards.length||out.events.length||out.achieved.length||out.levels.length)
+  out.changed=!!(out.rewards.length||out.events.length||out.achieved.length)
   return{state:next,result:out}
+ }
+
+ // 两个时刻的 stats 相比升了哪些等级。等级只由累计时长决定，同一时刻结算前后必然相等，要拿不同时刻来比。
+ function levelUps(prev,next){
+  const out=[]
+  LINES.forEach(([name,i])=>{if(next.lv[i]>prev.lv[i])out.push({line:name,level:next.lv[i]})})
+  if(next.totalLv>prev.totalLv)out.push({line:'总等级',level:next.totalLv,title:titleOf(next.totalLv)})
+  return out
  }
 
  // 只提示核对，不截短、不切换、不删除任何记录。长休息本身不算异常。
@@ -2825,7 +2831,8 @@ const ledger=(()=>{
    if(state.armory.draws<w.threshold&&(state.armory.owned.includes(w.id)||state.growth.ach[w.feat]))
     return bad('成就奖励与累计抽取次数不符。')
   }
-  const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
+  // 印记每日封顶按本地日算，换个时区重算会变少。校验只用与时区无关的上界，否则出国或换设备后自己的备份导不进来。
+  const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=Math.floor(ms[REST]/MARK_STEP)
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
    warnings.push({code:'cursor-ahead',message:'已发放的奖励多于记录能支撑的数量，请核对记录是否完整。',
@@ -2839,7 +2846,7 @@ const ledger=(()=>{
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
-  computeDue,buildEvents,applyDue,stats,summary,detectAnomalies,achievedAt,
+  computeDue,buildEvents,applyDue,levelUps,stats,summary,detectAnomalies,achievedAt,
   previewBackfill,applyBackfill,removeManual,
   REMIND_MIN,REMIND_MAX,REMIND_DEFAULT,remindBlank,normalizeRemind,reminderDue,reminderClaim,splitRemindPrefs,
   levelOf,rankOf,titleOf,eliteChanceAt,seeded,hash32,freshId,freshSeed}
@@ -2852,8 +2859,8 @@ if(typeof module!=='undefined')module.exports=ledger
 // 本文件不掷随机、不读时钟做结算：settle(now) 的 now 由调用方给一次，全程只用这一个值。
 const growth=(()=>{
  let get=null,set=null,save=null,update=()=>{}
- const blank=()=>({kills:0,catches:0,marks:0,species:[],levels:0,events:[],achieved:[]})
- let eliteQueue=[],pendingMarks=0
+ const blank=()=>({kills:0,catches:0,marks:0,species:[],events:[],achieved:[]})
+ let eliteQueue=[],pendingMarks=0,seen=null
  const counts={}
 
  function toast(head,desc,kind){
@@ -2881,8 +2888,16 @@ const growth=(()=>{
   return out
  }
 
+ // 升级与奖励无关，每次结算都和上次见到的等级比。载入后第一次只记基线，刷新页面不会重复提示。
+ function announceLevels(now){
+  const current=ledger.stats(get(),now),ups=seen?ledger.levelUps(seen,current):[]
+  if(!seen||ups.length)seen=current
+  ups.forEach(l=>toast(l.line+' Lv.'+l.level,l.title||'修行精进','level'))
+ }
+
  // 读取快照 → 计算下一份状态 → 持久化 → 发布提示。写不进去就整笔丢弃，内存状态保持上一个已保存版本。
  function settle(now=Date.now()){
+  announceLevels(now)
   const current=get()
   const {events}=ledger.buildEvents(current,now)
   const {state:next,result}=ledger.applyDue(current,events,now)
@@ -2912,13 +2927,12 @@ const growth=(()=>{
     notes.push(()=>toast('累计上钩 '+result.catches+' 次',parts.join(' · ')||('最新：'+last.name),'fish'))
    }
   }
-  result.levels.forEach(l=>notes.push(()=>toast(l.line+' Lv.'+l.level,l.title||'修行精进','level')))
   notes.forEach(f=>f())
   result.achieved.forEach(a=>toast(a.name,a.reward?'专属奖励 · '+ledger.weaponOf(a.reward).name+' 已入库':a.desc,'ach'))
   pendingMarks+=result.marks
   update()
   return flushMarks(now,{kills:result.kills,catches:result.catches,marks:result.marks,species:result.species,
-   levels:result.levels.length,events:result.events,achieved:result.achieved})
+   events:result.events,achieved:result.achieved})
  }
 
  // 提醒音：只用本机 Web Audio 合成两声短音，不加载任何外部文件。
@@ -2956,7 +2970,7 @@ const growth=(()=>{
  }
 
  return{
-  init(getter,setter,saver,updater){eliteQueue=[];pendingMarks=0;get=getter;set=setter;save=saver;update=updater||(()=>{});update()},
+  init(getter,setter,saver,updater){eliteQueue=[];pendingMarks=0;seen=null;get=getter;set=setter;save=saver;update=updater||(()=>{});update()},
   settle,
   takeElite:()=>eliteQueue.length?eliteQueue.shift():false,
   // 安静提醒只发一条轻量提示：不弹窗、不请求系统通知权限、不暂停、不换景、不发奖。

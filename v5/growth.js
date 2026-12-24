@@ -2,8 +2,8 @@
 // 本文件不掷随机、不读时钟做结算：settle(now) 的 now 由调用方给一次，全程只用这一个值。
 const growth=(()=>{
  let get=null,set=null,save=null,update=()=>{}
- const blank=()=>({kills:0,catches:0,marks:0,species:[],levels:0,events:[],achieved:[]})
- let eliteQueue=[],pendingMarks=0
+ const blank=()=>({kills:0,catches:0,marks:0,species:[],events:[],achieved:[]})
+ let eliteQueue=[],pendingMarks=0,seen=null
  const counts={}
 
  function toast(head,desc,kind){
@@ -31,8 +31,16 @@ const growth=(()=>{
   return out
  }
 
+ // 升级与奖励无关，每次结算都和上次见到的等级比。载入后第一次只记基线，刷新页面不会重复提示。
+ function announceLevels(now){
+  const current=ledger.stats(get(),now),ups=seen?ledger.levelUps(seen,current):[]
+  if(!seen||ups.length)seen=current
+  ups.forEach(l=>toast(l.line+' Lv.'+l.level,l.title||'修行精进','level'))
+ }
+
  // 读取快照 → 计算下一份状态 → 持久化 → 发布提示。写不进去就整笔丢弃，内存状态保持上一个已保存版本。
  function settle(now=Date.now()){
+  announceLevels(now)
   const current=get()
   const {events}=ledger.buildEvents(current,now)
   const {state:next,result}=ledger.applyDue(current,events,now)
@@ -62,13 +70,12 @@ const growth=(()=>{
     notes.push(()=>toast('累计上钩 '+result.catches+' 次',parts.join(' · ')||('最新：'+last.name),'fish'))
    }
   }
-  result.levels.forEach(l=>notes.push(()=>toast(l.line+' Lv.'+l.level,l.title||'修行精进','level')))
   notes.forEach(f=>f())
   result.achieved.forEach(a=>toast(a.name,a.reward?'专属奖励 · '+ledger.weaponOf(a.reward).name+' 已入库':a.desc,'ach'))
   pendingMarks+=result.marks
   update()
   return flushMarks(now,{kills:result.kills,catches:result.catches,marks:result.marks,species:result.species,
-   levels:result.levels.length,events:result.events,achieved:result.achieved})
+   events:result.events,achieved:result.achieved})
  }
 
  // 提醒音：只用本机 Web Audio 合成两声短音，不加载任何外部文件。
@@ -106,7 +113,7 @@ const growth=(()=>{
  }
 
  return{
-  init(getter,setter,saver,updater){eliteQueue=[];pendingMarks=0;get=getter;set=setter;save=saver;update=updater||(()=>{});update()},
+  init(getter,setter,saver,updater){eliteQueue=[];pendingMarks=0;seen=null;get=getter;set=setter;save=saver;update=updater||(()=>{});update()},
   settle,
   takeElite:()=>eliteQueue.length?eliteQueue.shift():false,
   // 安静提醒只发一条轻量提示：不弹窗、不请求系统通知权限、不暂停、不换景、不发奖。

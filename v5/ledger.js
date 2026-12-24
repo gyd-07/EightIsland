@@ -521,10 +521,10 @@ const ledger=(()=>{
 
  // 纯函数：返回下一份状态，不修改传入的 state。存档写不进去时调用方直接丢弃结果即可。
  function applyDue(state,events,now){
-  const before=stats(state,now),g=state.growth||blankGrowth()
+  const g=state.growth||blankGrowth()
   const ng={...g,ach:{...g.ach},fish:{},events:[...(g.events||[])]}
   for(const [k,v] of Object.entries(g.fish||{}))ng.fish[k]={...v}
-  const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],rewards:[],levels:[],changed:false}
+  const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],rewards:[],changed:false}
   const batch=(g.batch||0)+1
   for(const ev of events){
    // 序号不大于游标说明这一笔已经结算过，重放时直接跳过，保证每个有效序号至多一次。
@@ -565,10 +565,16 @@ const ledger=(()=>{
    next.armory={...next.armory,owned:[...next.armory.owned,w.id]}
    out.rewards.push(w)
   }
-  LINES.forEach(([name,i])=>{if(after.lv[i]>before.lv[i])out.levels.push({line:name,level:after.lv[i]})})
-  if(after.totalLv>before.totalLv)out.levels.push({line:'总等级',level:after.totalLv,title:titleOf(after.totalLv)})
-  out.changed=!!(out.rewards.length||out.events.length||out.achieved.length||out.levels.length)
+  out.changed=!!(out.rewards.length||out.events.length||out.achieved.length)
   return{state:next,result:out}
+ }
+
+ // 两个时刻的 stats 相比升了哪些等级。等级只由累计时长决定，同一时刻结算前后必然相等，要拿不同时刻来比。
+ function levelUps(prev,next){
+  const out=[]
+  LINES.forEach(([name,i])=>{if(next.lv[i]>prev.lv[i])out.push({line:name,level:next.lv[i]})})
+  if(next.totalLv>prev.totalLv)out.push({line:'总等级',level:next.totalLv,title:titleOf(next.totalLv)})
+  return out
  }
 
  // 只提示核对，不截短、不切换、不删除任何记录。长休息本身不算异常。
@@ -745,7 +751,8 @@ const ledger=(()=>{
    if(state.armory.draws<w.threshold&&(state.armory.owned.includes(w.id)||state.growth.ach[w.feat]))
     return bad('成就奖励与累计抽取次数不符。')
   }
-  const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
+  // 印记每日封顶按本地日算，换个时区重算会变少。校验只用与时区无关的上界，否则出国或换设备后自己的备份导不进来。
+  const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=Math.floor(ms[REST]/MARK_STEP)
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
    warnings.push({code:'cursor-ahead',message:'已发放的奖励多于记录能支撑的数量，请核对记录是否完整。',
@@ -759,7 +766,7 @@ const ledger=(()=>{
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
-  computeDue,buildEvents,applyDue,stats,summary,detectAnomalies,achievedAt,
+  computeDue,buildEvents,applyDue,levelUps,stats,summary,detectAnomalies,achievedAt,
   previewBackfill,applyBackfill,removeManual,
   REMIND_MIN,REMIND_MAX,REMIND_DEFAULT,remindBlank,normalizeRemind,reminderDue,reminderClaim,splitRemindPrefs,
   levelOf,rankOf,titleOf,eliteChanceAt,seeded,hash32,freshId,freshSeed}

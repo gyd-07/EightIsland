@@ -298,6 +298,18 @@ test('导入校验：重叠、乱序、未来时间、场景编号、游标超�
  assert.equal(run({log:[[0,a,a+MIN]]}).ok,true)
 })
 
+test('印记游标校验与时区无关：别处分两天领到的印记，在本地看是同一天也能导入，超出累计时长仍拒绝',()=>{
+ // 本地同一天休息 10 小时，按本地日历只有 16 枚；若原时区把它分在两天，则可以合法领到 20 枚。
+ const a=at(2026,3,17,9,0),b=a+10*HOUR
+ const run=n=>ledger.normalizeSave(mk([[1,a,b]],{marks:n,markGiven:n}),b)
+ assert.equal(ledger.markGrants(ledger.segmentsAt(mk([[1,a,b]]),b)).length,16)
+ const r=run(20)
+ assert.equal(r.ok,true);assert.deepEqual(r.warnings,[])
+ assert.equal(r.state.growth.marks,20)
+ assert.equal(ledger.computeDue(r.state,b).marks,0)
+ assert.equal(run(21).ok,false)
+})
+
 test('未知鱼种原样保留并可再次导出：导入不再拒绝，只给警告',()=>{
  const a=at(2026,3,17,9,0),now=a+120*MIN
  const raw=JSON.stringify({mode:0,start:null,elapsed:0,log:[[0,a,a+MIN]],growth:{fish:{'不存在的鱼':2}}})

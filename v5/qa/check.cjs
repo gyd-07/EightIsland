@@ -134,6 +134,13 @@ async function titleAndLevel(pg){
  assert.deepEqual(await readLevel(),['Lv.2','Lv.2'])
  assert.notEqual(await pg.locator('#growth').getAttribute('title'),oldTitle)
  assert(await pg.evaluate(()=>modal.open&&state.growth.kills===2))
+ // 升级提示：跨过阈值后专注与总等级各提示一次，再次结算和刷新都不重复。
+ const levelToasts=()=>pg.evaluate(async()=>{await settleLocked();return growth.toastCount('level')})
+ assert.equal(await levelToasts(),2)
+ assert.match(await pg.evaluate(()=>document.querySelector('#toasts').textContent),/专注 Lv\.2.*总等级 Lv\.2/)
+ assert.equal(await levelToasts(),2)
+ await pg.reload()
+ assert.equal(await levelToasts(),0)
 }
 
 async function weekBrowse(pg){
