@@ -41,11 +41,17 @@ function parseSave(raw){
  return fill(r)
 }
 function paintWarning(){
- const n=ledger.summary(state,Date.now()).warnings.length+loadWarnings.length
+ const issues=ledger.detectAnomalies(state,Date.now())
+ const n=issues.length+loadWarnings.length
+ const review=n>0&&!loadWarnings.length&&issues.every(w=>w.code==='long-work')
+ const gear=$('#settings')
+ gear.classList.toggle('review',review)
+ gear.title=review?'设置 · 有 '+n+' 条超长工作记录需要核对':'设置'
+ gear.setAttribute('aria-label',gear.title)
  warn(conflict?'其他标签页已更新存档，本页已改为只读，请刷新页面。'
   :unsaved?'暂未保存，请先在设置中导出备份。'
   :blocked?'未能读取原存档（'+blockedWhy+'），暂用临时模式。请在设置中备份。'
-  :n?'有 '+n+' 条记录需要核对，详见设置。':'')
+  :n&&!review?'有 '+n+' 条记录需要核对，详见设置。':'')
 }
 try{
  const raw=localStorage.getItem(key)
@@ -189,7 +195,11 @@ function tick(){
  const sums=sumsOf(ledger.segmentsInDay(segs,ledger.localMidnight(now)))
  // 升级不一定伴随奖励，按真实计时检查等级，只有变化时才重绘。
  const real=sumsOf(ledger.realSegs(segs))
- armoryUI.tick(real[0])
+ const capped=ledger.dropCapped(state,now),notice=$('#dropLimit')
+ const wasCapped=!notice.hidden
+ notice.hidden=!capped
+ armoryUI.tick(ledger.resourceMs(state,now,segs)[0])
+ if(capped!==wasCapped&&modal.open&&['growth','lakes','places'].includes(activePanel))renderPanel(true)
  const level=ledger.levelOf(ledger.totalMinutesOf(real))
  if(level!==badgeLevel)paintBadges(now)
  tabs.forEach((el,i)=>{

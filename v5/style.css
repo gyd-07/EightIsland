@@ -48,6 +48,7 @@ header{position:absolute;top:max(env(safe-area-inset-top),3.7dvh);left:max(3.2vw
 .tools button{min-width:52px;padding:0 13px;height:52px;font-size:20px;gap:7px;line-height:1;text-shadow:0 2px #100f23}
 .tools img{width:29px}
 #settings{padding:0}
+#settings.review:after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;background:#ffcf72;box-shadow:0 0 0 2px #241932}
 #growth{color:#ffe49e}
 .focus{position:absolute;top:13%;width:100%;flex-direction:column;gap:2.25dvh;pointer-events:none}
 h1{font:normal clamp(22px,3.3dvh,38px)/1.18 var(--head);letter-spacing:.18em;color:var(--accent);margin:0;gap:16px;text-shadow:0 3px #0d1026,2px 0 #0d1026,-2px 0 #0d1026,0 -2px #0d1026}
@@ -536,3 +537,12 @@ dialog .places [aria-pressed=true],dialog .places button:hover{border-color:var(
  #body .smith small{padding:0 8px 7px}
  .stock{gap:4px}
 }
+
+/* Keep the timer and the scene in place when the current session reaches its limit. */
+#dropLimit{
+ position:absolute;top:calc(100% + clamp(10px,2dvh,24px));padding:4px 11px;
+ background:#11162df2;border:2px solid var(--accent);color:var(--paper);
+ font:12px/1.35 var(--head);white-space:nowrap;box-shadow:0 3px #100c25
+}
+#dropLimit:before{content:"";display:inline-block;width:3px;height:9px;background:var(--accent);box-shadow:5px 0 var(--accent);margin-right:12px}
+@media(max-height:520px){#dropLimit{padding:1px 7px;top:calc(100% + 8px)}}

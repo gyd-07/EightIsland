@@ -156,7 +156,7 @@ const armoryUI=(()=>{
   const row=$('#charge')
   if(!row)return
   row.style.setProperty('--fill',100*progress/ledger.DRAW_STEP+'%')
-  const status=ready?'抽取机会 1 / 1':'还需工作 '+leftText(remaining)
+  const status=ready?'抽取机会 1 / 1':ledger.dropCapped(state,Date.now())?'已满 10 小时 · 充能暂停':'还需工作 '+leftText(remaining)
   if($('#balance').textContent!==status)$('#balance').textContent=status
   $('#draw').disabled=conflict||blocked||!ready
  }
@@ -220,7 +220,7 @@ const armoryUI=(()=>{
   withLock(()=>{
    if(reconcile()||conflict||blocked||!modal.open||activePanel!=='armory'||state.mode!==ledger.WORK)return
    const result=drawing?ledger.drawWeapon(state,Date.now()):null
-   if(drawing&&!result){tick(ledger.stats(state,Date.now()).ms[0]);return}
+   if(drawing&&!result){tick(ledger.resourceMs(state,Date.now())[0]);return}
    if(!drawing&&!state.armory.owned.includes(id))return
    const next=drawing?result.state:{...state,armory:{...state.armory,equipped:id}}
    if((drawing||state.armory.equipped!==id)&&!save(next)){
@@ -238,7 +238,7 @@ const armoryUI=(()=>{
     onSync()
     motion.equip(id,ledger.rankOfWeapon(state,id),true)
    }
-   tick(ledger.stats(state,Date.now()).ms[0])
+   tick(ledger.resourceMs(state,Date.now())[0])
   }).catch(()=>{
    if($('#armError'))$('#armError').textContent='操作未完成，请刷新后核对武器库。'
   })

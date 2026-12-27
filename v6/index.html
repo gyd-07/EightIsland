@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10172b">
+  <title>八时岛 · 林间遗迹</title>
+  <link rel="icon" href="art/isle.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="sprites" data-mode="0">
+<main>
+  <canvas id="panorama" aria-hidden="true"></canvas>
+  <div hidden>
+    <img id="sprite-cat-0" alt="" src="art/cat-0.png">
+    <img id="sprite-cat-1" alt="" src="art/cat-1.png">
+    <img id="sprite-cat-2" alt="" src="art/cat-2.png">
+    <img id="sprite-fish-01" alt="" src="art/fish-01.png">
+    <img id="sprite-fish-02" alt="" src="art/fish-02.png">
+    <img id="sprite-fish-03" alt="" src="art/fish-03.png">
+    <img id="sprite-fish-04" alt="" src="art/fish-04.png">
+    <img id="sprite-fish-05" alt="" src="art/fish-05.png">
+    <img id="sprite-fish-06" alt="" src="art/fish-06.png">
+    <img id="sprite-fish-07" alt="" src="art/fish-07.png">
+    <img id="sprite-fish-09" alt="" src="art/fish-09.png">
+    <img id="sprite-fish-10" alt="" src="art/fish-10.png">
+    <img id="sprite-fish-11" alt="" src="art/fish-11.png">
+    <img id="sprite-fish-12" alt="" src="art/fish-12.png">
+    <img id="sprite-fish-13" alt="" src="art/fish-13.png">
+    <img id="sprite-fish-14" alt="" src="art/fish-14.png">
+    <img id="sprite-fish-15" alt="" src="art/fish-15.png">
+    <img id="sprite-fish-16" alt="" src="art/fish-16.png">
+    <img id="sprite-fish-17" alt="" src="art/fish-17.png">
+    <img id="sprite-fish-18" alt="" src="art/fish-18.png">
+    <img id="sprite-fish-19" alt="" src="art/fish-19.png">
+    <img id="sprite-fish-20" alt="" src="art/fish-20.png">
+    <img id="sprite-fish-21" alt="" src="art/fish-21.png">
+    <img id="sprite-fish-22" alt="" src="art/fish-22.png">
+    <img id="sprite-fish-23" alt="" src="art/fish-23.png">
+    <img id="sprite-fish-24" alt="" src="art/fish-24.png">
+    <img id="sprite-fish-08" alt="" src="art/fish-08.png">
+    <img id="sprite-bolt" alt="" src="art/bolt.png">
+    <img id="sprite-heart" alt="" src="art/heart.png">
+    <img id="sprite-mage-angler" alt="" src="art/mage-angler.png">
+    <img id="sprite-mage-brace" alt="" src="art/mage-brace.png">
+    <img id="sprite-mage-stride" alt="" src="art/mage-stride.png">
+    <img id="sprite-mage-slash" alt="" src="art/mage-slash.png">
+    <img id="sprite-mage-cast" alt="" src="art/mage-cast.png">
+    <img id="sprite-mage-idle" alt="" src="art/mage-idle.png">
+    <img id="sprite-mage-sleep" alt="" src="art/mage-sleep.png">
+    <img id="sprite-mage-up" alt="" src="art/mage-up.png">
+    <img id="sprite-mage-wink" alt="" src="art/mage-wink.png">
+    <img id="sprite-slime-0-0" alt="" src="art/slime-0-0.png">
+    <img id="sprite-slime-0-1" alt="" src="art/slime-0-1.png">
+    <img id="sprite-slime-0-2" alt="" src="art/slime-0-2.png">
+    <img id="sprite-slime-1-0" alt="" src="art/slime-1-0.png">
+    <img id="sprite-slime-1-1" alt="" src="art/slime-1-1.png">
+    <img id="sprite-slime-1-2" alt="" src="art/slime-1-2.png">
+    <img id="icon0" src="art/sword.png" alt="">
+    <img id="icon1" src="art/moon.png" alt="">
+    <img id="icon2" src="art/pad.png" alt="">
+  </div>
+  <div id="world" aria-hidden="true"><canvas id="actors"></canvas></div>
+  <header>
+    <button id="home" class="brand" aria-label="八时岛家园" aria-haspopup="dialog"><img src="art/isle.png" alt="">八时岛<small>家园 ▸</small></button>
+    <div class="tools">
+      <button id="growth" aria-label="成长手册" title="成长手册"><img src="art/cup.png" alt=""><span id="level">Lv.1</span></button>
+      <button id="historyBtn" aria-label="时间记录" title="时间记录"><img src="art/book.png" alt=""><span>记录</span></button>
+      <button id="settings" aria-label="设置" title="设置"><img src="art/gear.png" alt=""></button>
+    </div>
+  </header>
+  <section class="focus" aria-label="本次计时">
+    <h1><i></i><button id="changeScene" aria-haspopup="dialog" title="切换场景"><span id="location">林间遗迹</span></button><i></i></h1>
+    <time role="timer"></time>
+    <span id="dropLimit" role="status" hidden>连续计时已满 10 小时 · 掉落暂停</span>
+  </section>
+  <div class="actions" role="group" aria-label="计时与场景操作">
+    <button id="rack" class="loadout" aria-label="武器库"><img alt=""><span>武器库</span></button>
+    <button id="changeLake" class="lakeAction" aria-label="换湖" title="选择湖畔"><img src="art/lakes.png" alt=""><span>换湖</span></button>
+    <button id="visit" class="restAction" aria-label="建设家园" title="建设家园"><img src="art/isle.png" alt=""><span>家园</span></button>
+    <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
+    <button id="tank" class="restAction" aria-label="潮汐鱼缸" title="潮汐鱼缸"><img src="art/fish-02.png" alt=""><span>鱼缸</span></button>
+    <button id="fishGuide" class="lakeAction" aria-label="鱼图鉴" title="本湖鱼图鉴"><img src="art/fish-09.png" alt=""><span>图鉴</span></button>
+    <button id="chest" class="loadout" aria-label="专注宝箱"><img alt=""><span>宝箱</span></button>
+  </div>
+  <nav aria-label="今日时长与场景切换"></nav>
+  <div id="warning" role="status" hidden></div>
+  <dialog aria-labelledby="panelTitle">
+    <div class="panelHead">
+      <h2 id="panelTitle"></h2>
+      <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+    </div>
+    <div id="body"></div>
+  </dialog>
+</main>
+<script src="digits.js"></script>
+<script src="lakes.js"></script>
+<script src="realms.js"></script>
+<script src="slimes.js"></script>
+<script src="scenery.js"></script>
+<script src="weapon-fx.js"></script>
+<script src="weapons.js"></script>
+<script src="motion.js"></script>
+<script src="ledger.js"></script>
+<script src="growth.js"></script>
+<script src="armory.js"></script>
+<script src="app.js"></script>
+<script src="harbor.js"></script>
+<script src="postcard.js"></script>
+<script src="home.js"></script>
+<script src="panels.js"></script>
+</body>
+</html>

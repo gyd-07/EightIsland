@@ -11,7 +11,11 @@ assert.deepEqual(migrated.growth.slimes,{bud:9,crown:2})
 assert.deepEqual([migrated.arena,migrated.haven],['grove','camp'])
 let flags
 for(const a of l.ARENAS){
- const s=l.ensureState({...l.blankState(),arena:a.id,start,growth:{seed:'52'}})
+ const log=Array.from({length:4},(_,i)=>{
+  const end=now-(3-i)*(l.KILL_STEP*20+60000)
+  return [0,end-l.KILL_STEP*20,end,'timer']
+ })
+ const s=l.ensureState({...l.blankState(),arena:a.id,log,growth:{seed:'52'}})
  const {events}=l.buildEvents(s,now)
  const pattern=events.map(e=>e.payload.elite)
  if(flags)assert.deepEqual(pattern,flags)
