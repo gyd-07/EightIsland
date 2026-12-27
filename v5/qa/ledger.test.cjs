@@ -12,6 +12,15 @@ const mk=(segs,extra)=>{
 }
 const settle=(state,now,rng)=>{const {events}=ledger.buildEvents(state,now,rng);return ledger.applyDue(state,events,now)}
 const rewardKey=s=>s.growth.events.map(e=>e.kind+':'+e.seq+':'+JSON.stringify(e.payload)).join('|')
+// Multi-session fixtures for collection and retention tests. Each pause lasts one minute.
+const sessions=(mode,end,duration)=>{
+ const list=[]
+ while(duration>0){
+  const n=Math.min(duration,10*HOUR)
+  list.unshift([mode,end-n,end]);end-=n+MIN;duration-=n
+ }
+ return list
+}
 const tests=[]
 const test=(name,fn)=>tests.push([name,fn])
 
@@ -50,7 +59,11 @@ test('集齐前可重复，重复计数且不占第二格，常规收藏成就�
  let active=s,earlyRepeat=false
  const awards=[]
  for(let i=1;i<=30;i++){
-  const d=ledger.drawWeapon(active,a+i*HOUR)
+  if(i>1&&(i-1)%10===0){
+   const end=active.start+10*HOUR
+   active={...active,log:[...active.log,[0,active.start,end,'timer']],start:end+MIN}
+  }
+  const d=ledger.drawWeapon(active,a+i*HOUR+Math.floor((i-1)/10)*MIN)
   assert.equal(d.fresh,!active.armory.owned.includes(d.item.id))
   assert.equal(d.state.armory.draws,i)
   assert.equal(d.state.armory.owned.length,active.armory.owned.length+Number(d.fresh))
@@ -61,7 +74,7 @@ test('集齐前可重复，重复计数且不占第二格，常规收藏成就�
  }
  assert(earlyRepeat)
  assert.deepEqual(awards.sort(),['armAll','armFirst','armSet','armThree'])
- assert.equal(active.growth.ach.armAll.occurredAt,a+19*HOUR)
+ assert.equal(active.growth.ach.armAll.occurredAt,a+19*HOUR+MIN)
  assert.equal(active.armory.owned.length,12)
  assert.equal(ledger.weekCollection(active,ledger.weekStartOf(a),a+30*HOUR).achievements.filter(x=>x.id.startsWith('arm')).length,4)
 })
@@ -80,7 +93,7 @@ test('百把与万把阈值额外发奖，奖励不入池、不计数、不替�
  assert(ledger.DRAW_POOL.every(w=>!w.basic&&!w.threshold))
  const now=at(2026,3,17)
  for(const reward of ledger.PRIZES){
-  const n=reward.threshold,s=mk([[0,now-n*HOUR,now]])
+  const n=reward.threshold,s=mk(sessions(0,now,n*HOUR))
   s.armory={draws:n-1,spentMs:(n-1)*HOUR,equipped:'woodBow',owned:ledger.STANDARD_WEAPONS.map(w=>w.id)}
   const before=settle(s,now).state
   assert(!before.armory.owned.includes(reward.id))
@@ -105,7 +118,7 @@ test('百把与万把阈值额外发奖，奖励不入池、不计数、不替�
  }
 })
 test('达到门槛的旧档自动补发，专属剑不补足普通剑成就，不占用下一次开箱',()=>{
- const now=at(2026,3,17),s=mk([[0,now-101*HOUR,now]])
+ const now=at(2026,3,17),s=mk(sessions(0,now,101*HOUR))
  s.armory.draws=100;s.armory.spentMs=100*HOUR
  s.armory.owned.push('sword','flame')
  const next=settle(s,now).state
@@ -246,7 +259,7 @@ test('鱼种首次获得时间取阈值跨越的那一刻，不是打开页面�
 
 test('结算记录有上限，不会无限增长',()=>{
  const a=at(2026,3,17,9,0)
- let s=mk([]);s.mode=0;s.start=a
+ let s=mk(sessions(0,a+2000*MIN,2000*MIN))
  for(let t=a+25*MIN;t<=a+2000*MIN;t+=25*MIN)s=settle(s,t).state
  assert.equal(s.growth.kills,80)
  assert.ok(s.growth.events.length<=ledger.MAX_EVENTS)
@@ -414,7 +427,7 @@ test('温泉印记跨零点：23:50 睡到次日 07:50 共 16 枚，前一天记
 
 test('温泉印记封顶：每自然日最多 16 枚，封顶后的分钟不积攒，次日零点从零重新计',()=>{
  const a=at(2026,3,17,6,0),now=a+21*HOUR
- const s=mk([[1,a,a+10*HOUR],[1,a+10*HOUR,now]])
+ const s=mk([[1,a-2*MIN,a+8*HOUR-MIN],[1,a+8*HOUR,a+16*HOUR],[1,a+16*HOUR+MIN,now]])
  const g=ledger.markGrants(ledger.segmentsAt(s,now))
  const per={}
  g.forEach(o=>{per[o.day]=(per[o.day]||0)+1})
@@ -693,9 +706,9 @@ test('周统计只读：查询不修改状态、不结算，重复查询结果�
 })
 
 test('验收：超过 60 条后续事件后，最早发现离开最近列表，回看该周仍能找到它',()=>{
- const mon=at(2026,3,16),later=ledger.shiftDay(mon,7),end=later+40*HOUR
+ const mon=at(2026,3,16),later=ledger.shiftDay(mon,7),end=later+40*HOUR+3*MIN
  const rng=domain=>domain==='catch'?.01:domain==='size'?.5:0
- const s=mk([[2,mon,mon+30*MIN],[2,later,end]])
+ const s=mk([[2,mon,mon+30*MIN],...sessions(2,end,40*HOUR)])
  const r=settle(s,end,rng)
  const name=r.result.species[0].name,firstAt=r.state.growth.fish[name].first
  assert.equal(r.state.growth.catches,81)
@@ -901,6 +914,109 @@ test('导出里的提醒偏好块：只摘出来、不写进存档；缺省、nu
  assert.equal(ledger.normalizeSave(JSON.stringify(base),now).ok,true)
 })
 
+test('三模式按单段封顶：最后 1 毫秒正常发放，之后跨日、离线、刷新都不再增加',()=>{
+ const a=at(2026,3,17,19),edge=a+10*HOUR,end=a+55*HOUR
+ for(const [mode,key,count] of [[0,'kills',24],[1,'marks',20],[2,'catches',20]]){
+  const s=mk([]);s.start=a;s.mode=mode
+  assert.equal(ledger.dropCapped(s,edge-1),false)
+  assert.equal(ledger.computeDue(s,edge-1).earned[key],count-1)
+  const last=settle(s,edge)
+  assert.equal(last.result[key],count)
+  assert.equal(last.result.events.at(-1).occurredAt,edge)
+  assert.equal(ledger.computeDue(last.state,edge+1)[key],0)
+  const offline=settle(s,end)
+  assert.equal(offline.result[key],count)
+  assert.equal(rewardKey(offline.state),rewardKey(last.state))
+  const restored=ledger.normalizeSave(JSON.stringify(offline.state),end)
+  assert(restored.ok)
+  assert.equal(ledger.computeDue(restored.state,end+HOUR)[key],0)
+  const summary=ledger.summary(restored.state,end)
+  assert(summary.dropCapped)
+  assert.equal(summary.totalMs[mode],55*HOUR)
+  assert.equal(summary.levels.minutes[mode],55*60)
+  assert.equal(ledger.resourceMs(s,end)[mode],10*HOUR)
+  if(mode===1)assert.equal(ledger.upgradeInfo(s,'woodBow',end).balance.minutes,600)
+  if(mode===0)assert.equal(ledger.upgradeInfo(offline.state,'woodBow',end).balance.cores,ledger.upgradeInfo(last.state,'woodBow',edge).balance.cores)
+ }
+})
+test('同模式恢复、换模式和长时段余数：上限按每段计算，超时部分永久丢弃',()=>{
+ const a=at(2026,3,17,8),b=a+13*HOUR+17*MIN
+ const s=mk([[0,a-13*MIN,a-3*MIN],[0,a,b],[2,b,b+13*HOUR],[1,b+13*HOUR,b+26*HOUR]])
+ s.mode=0;s.start=b+26*HOUR
+ const after=settle(s,s.start).state
+ assert.equal(after.growth.kills,24);assert.equal(after.growth.catches,20)
+ assert.equal(ledger.summary(after,s.start).nextRewardMs.kill,15*MIN)
+ assert.equal(ledger.computeDue(after,s.start+15*MIN-1).kills,0)
+ const event=ledger.buildEvents(after,s.start+15*MIN).events[0]
+ assert.equal(event.seq,25);assert.equal(event.occurredAt,s.start+15*MIN)
+ assert.equal(ledger.computeDue(after,s.start+12*HOUR).earned.kills,48)
+ assert.equal(ledger.summary(after,s.start+12*HOUR).nextRewardMs.kill,15*MIN)
+})
+test('超时后保留已充好的机会，开箱后不再充能，暂停恢复前的进度不清零',()=>{
+ const a=at(2026,3,17,8),s=mk([]);s.start=a
+ const late=ledger.drawWeapon(s,a+13*HOUR).state
+ assert.equal(late.armory.spentMs,10*HOUR)
+ assert.equal(ledger.drawWeapon(late,a+20*HOUR),null)
+ const partial=ledger.drawWeapon(s,a+9*HOUR+10*MIN).state
+ const b=a+20*HOUR
+ assert.equal(ledger.drawWeapon(partial,b),null)
+ partial.log=[[0,a,b,'timer']];partial.start=b+MIN
+ assert.equal(ledger.drawWeapon(partial,b+11*MIN-1),null)
+ assert.equal(ledger.drawWeapon(partial,b+11*MIN).state.armory.draws,2)
+})
+test('夏令时切换日仍按经过的 10 小时封顶，手动补记不填充掉落时长',()=>{
+ for(const [month,day] of [[3,8],[11,1],[3,29],[10,25]]){
+  const a=at(2026,month,day),s=mk([[2,a,a+15*HOUR]])
+  s.log.unshift([2,a-2*HOUR,a,'manual'])
+  const out=ledger.buildEvents(s,a+15*HOUR)
+  assert.equal(out.events.length,20)
+  assert.equal(out.events.at(-1).occurredAt,a+10*HOUR)
+  assert.equal(ledger.summary(s,a+15*HOUR).totalMs[2],17*HOUR)
+ }
+})
+test('旧版已发掉落与升级不追回，未结算的超时没有补发，新计时正常发奖',()=>{
+ const a=at(2026,3,16,19),h=HOUR,end=a+62*h
+ const s=mk([[0,a,a+23*h],[1,a+23*h,a+43*h],[2,a+43*h,end]],{
+  kills:48,killGiven:48,marks:24,markGiven:24,catches:28,catchGiven:28
+ })
+ delete s.dropHistory
+ s.armory.spentMs=19*h;s.armory.draws=8
+ s.armory.owned.push(...ledger.DRAW_POOL.slice(0,6).map(w=>w.id))
+ s.upgrades=Object.fromEntries(ledger.DRAW_POOL.slice(0,6).map(w=>[w.id,3]))
+ const r=ledger.normalizeSave(s,end)
+ assert(r.ok,r.error)
+ const old=r.state
+ assert.equal(ledger.buildEvents(old,end).events.length,0)
+ assert.equal(ledger.upgradeInfo(old,'woodBow',end).balance.minutes,0)
+ assert.equal(ledger.drawWeapon(old,end),null)
+ assert.equal(ledger.summary(old,end).marks.total,24)
+ const b=end+MIN
+ old.log.push([0,b,b+HOUR,'timer'],[1,b+HOUR,b+2*h,'timer'],[2,b+2*h,b+3*h,'timer'])
+ const next=ledger.normalizeSave(JSON.stringify(old),b+3*h).state
+ const fresh=settle(next,b+3*h)
+ assert.equal(fresh.result.kills,2);assert.equal(fresh.result.catches,2)
+ assert.equal(fresh.result.marks,2)
+ assert.equal(ledger.upgradeInfo(next,'woodBow',b+3*h).balance.minutes,60)
+ assert.equal(ledger.drawWeapon(next,b+3*h).state.armory.draws,9)
+ assert.deepEqual(ledger.normalizeSave(fresh.state,b+3*h).state.dropHistory,old.dropHistory)
+})
+test('讨伐成就按有效掉落时长定位，等级保留实际时长',()=>{
+ const a=at(2026,3,17),b=a+15*HOUR,c=b+17*HOUR
+ const s=mk([[0,a,b],[0,b+MIN,c],[0,c+MIN,c+51*MIN]])
+ const r=settle(s,c+51*MIN)
+ assert.equal(r.state.growth.kills,50)
+ assert.equal(r.state.growth.ach.slime50.occurredAt,c+51*MIN)
+ assert.equal(ledger.summary(r.state,c+51*MIN).totalMs[0],32*HOUR+49*MIN)
+})
+
+test('导入的旧版豁免时间不能超过实际发放进度',()=>{
+ const a=at(2026,3,17),b=a+18*HOUR
+ for(const key of ['kills','chest','marks','rest','catches']){
+  const s=mk([[0,a,b],[1,b,b+18*HOUR],[2,b+18*HOUR,b+36*HOUR]])
+  s.dropHistory[key]=b+36*HOUR
+  assert.equal(ledger.normalizeSave(s,b+36*HOUR).ok,false)
+ }
+})
 if(process.env.LEDGER_TZ){
  let failed=0
  for(const [name,fn] of tests){

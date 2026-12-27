@@ -57,6 +57,7 @@ header{position:absolute;top:max(env(safe-area-inset-top),3.7dvh);left:max(3.2vw
 .tools button{min-width:52px;padding:0 13px;height:52px;font-size:20px;gap:7px;line-height:1;text-shadow:0 2px #100f23}
 .tools img{width:29px}
 #settings{padding:0}
+#settings.review:after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;background:#ffcf72;box-shadow:0 0 0 2px #241932}
 #growth{color:#ffe49e}
 .focus{position:absolute;top:13%;width:100%;flex-direction:column;gap:2.25dvh;pointer-events:none}
 h1{font:normal clamp(22px,3.3dvh,38px)/1.18 var(--head);letter-spacing:.18em;color:var(--accent);margin:0;gap:16px;text-shadow:0 3px #0d1026,2px 0 #0d1026,-2px 0 #0d1026,0 -2px #0d1026}
@@ -546,6 +547,15 @@ dialog .places [aria-pressed=true],dialog .places button:hover{border-color:var(
  .stock{gap:4px}
 }
 
+/* Keep the timer and the scene in place when the current session reaches its limit. */
+#dropLimit{
+ position:absolute;top:calc(100% + clamp(10px,2dvh,24px));padding:4px 11px;
+ background:#11162df2;border:2px solid var(--accent);color:var(--paper);
+ font:12px/1.35 var(--head);white-space:nowrap;box-shadow:0 3px #100c25
+}
+#dropLimit:before{content:"";display:inline-block;width:3px;height:9px;background:var(--accent);box-shadow:5px 0 var(--accent);margin-right:12px}
+@media(max-height:520px){#dropLimit{padding:1px 7px;top:calc(100% + 8px)}}
+
 </style>
 <!--
 Fusion Pixel Font
@@ -711,6 +721,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <section class="focus" aria-label="本次计时">
     <h1><i></i><button id="changeScene" aria-haspopup="dialog" title="切换场景"><span id="location">林间遗迹</span></button><i></i></h1>
     <time role="timer"></time>
+    <span id="dropLimit" role="status" hidden>连续计时已满 10 小时 · 掉落暂停</span>
   </section>
   <div class="actions" role="group" aria-label="计时与场景操作">
     <button id="rack" class="loadout" aria-label="武器库"><img alt=""><span>武器库</span></button>
@@ -3209,7 +3220,7 @@ const motion = (() => {
 const ledger=(()=>{
  const SCHEMA=3,MIN_T=946684800000,FUTURE_SLACK=60000,MAX_EVENTS=60
  const WORK=0,REST=1,FREE=2,MODES=[0,1,2]
- const KILL_STEP=25*60000,CATCH_STEP=30*60000,MARK_STEP=30*60000,LONG_WORK=10*3600000
+ const KILL_STEP=25*60000,CATCH_STEP=30*60000,MARK_STEP=30*60000,DROP_CAP=10*3600000,LONG_WORK=DROP_CAP
  const MARK_CAP=16,GOAL_MIN=480,NIGHT=[23,7]
  const ELITE_LV=3,ELITE_STEP=.02,ELITE_MAX=.1
  const NEED=n=>30*n*(n-1)
@@ -3340,7 +3351,7 @@ const ledger=(()=>{
   if(!item||!s.armory.owned.includes(id))return null
   const rank=rankOfWeapon(s,id),cap=maxRank(item)
   const cost=rank<cap?COST[rank+1]:null
-  const rest=sumsOf(realSegs(segmentsAt(s,now)))[REST]
+  const rest=resourceMs(s,now)[REST]
   const balance=upgradeBalance(s,rest)
   const ready=!!cost&&balance.cores>=cost.cores&&balance.minutes>=cost.minutes
   return {rank,cap,cost,balance,ready}
@@ -3362,7 +3373,7 @@ const ledger=(()=>{
  // Consume the entire charge, including time spent waiting at the one-chest cap.
  // A failed save can be retried without rerolling. The timer and other reward lines are untouched.
  function drawWeapon(state,now){
-  const a=state.armory,work=sumsOf(realSegs(segmentsAt(state,now)))[WORK]
+  const a=state.armory,work=resourceMs(state,now)[WORK]
   if(!charge(a,work).ready)return null
   const draws=a.draws+1
   const item=DRAW_POOL[Math.floor(seeded(state.growth.seed)('weapon',draws)*DRAW_POOL.length)]
@@ -3399,7 +3410,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,dropHistory:{},upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -3501,6 +3512,34 @@ const ledger=(()=>{
  const sumsOf=segs=>segs.reduce((v,[m,a,b])=>{v[m]+=b-a;return v},[0,0,0])
  // 手动补记只进统计，不进结算：等级、成就、连续记录、讨伐、上钩、印记都只认真实计时。
  const realSegs=segs=>segs.filter(s=>s[3]!=='manual')
+ // One timer segment lasts from Start/Resume until Pause or a mode change.
+ // Clip it before calendar splitting. The underlying log, levels and clock stay intact.
+ const dropCapped=(state,now)=>state.start!=null&&now-state.start>=DROP_CAP
+ const dropKeys=['kills','marks','catches'],resourceKeys=['chest','rest','catches']
+ function dropSegs(segs,history={},keys=dropKeys){
+  return realSegs(segs).map(([m,a,b,src])=>[m,a,Math.min(b,Math.max(a+DROP_CAP,history[keys[m]]||0)),src])
+ }
+ const resourceMs=(s,now,segs=segmentsAt(s,now))=>sumsOf(dropSegs(segs,s.dropHistory,resourceKeys))
+ // Before V5.9, long sessions could already have paid rewards. Preserve only
+ // time up to each last committed threshold. In particular, a paid kill
+ // must not charge the chest, nor may a mark create extra upgrade minutes.
+ function legacyHistory(s,real){
+  const g=s.growth,h={}
+  if(!real.some(([,a,b])=>b-a>DROP_CAP))return h
+  const paid=(key,m,ms)=>{
+   const at=ms>0?reachTime(real,m,ms):null
+   if(at&&real.some(([mode,a,b])=>mode===m&&Math.min(b,at)>a+DROP_CAP))h[key]=at
+  }
+  paid('kills',WORK,g.killGiven*KILL_STEP)
+  paid('catches',FREE,g.catchGiven*CATCH_STEP)
+  paid('chest',WORK,s.armory.spentMs)
+  paid('rest',REST,-upgradeBalance(s,0).minutes*60000)
+  if(g.markGiven&&real.some(([m,a,b])=>m===REST&&b-a>DROP_CAP)){
+   const last=markTimeline(real)[g.markGiven-1]
+   if(last)h.marks=last.at
+  }
+  return h
+ }
  const isNight=t=>{const h=new Date(t).getHours();return h>=NIGHT[0]||h<NIGHT[1]}
  // 每项最多贡献 480 分钟，三项合计除以 1440 分钟。
  const goalOf=ms=>{
@@ -3687,10 +3726,10 @@ const ledger=(()=>{
    case 'marathon':return spanReachTime(segs,WORK,240*M)
    case 'streak3':return streakTime(segs,3)
    case 'streak7':return streakTime(segs,7)
-   case 'slime10':return killTimeAt(segs,g,10)
-   case 'slime50':return killTimeAt(segs,g,50)
-   case 'slime100':return killTimeAt(segs,g,100)
-   case 'elite1':return eliteTimeAt(segs,g)
+   case 'slime10':return killTimeAt(dropSegs(segs,state.dropHistory),g,10)
+   case 'slime50':return killTimeAt(dropSegs(segs,state.dropHistory),g,50)
+   case 'slime100':return killTimeAt(dropSegs(segs,state.dropHistory),g,100)
+   case 'elite1':return eliteTimeAt(dropSegs(segs,state.dropHistory),g)
    case 'fish1':return nthFishTime(g,1)
    case 'fish4':return nthFishTime(g,4)
    case 'fish8':return nthFishTime(g,8)
@@ -3712,7 +3751,8 @@ const ledger=(()=>{
 
  // 温泉印记：每累计 30 分钟真实休息一枚，每本地自然日最多 16 枚。
  // 进度跨日保留；当天封顶后不再积攒，次日零点从零重新计。以跨过门槛的那一刻归属日。
- function markGrants(segs){
+ const markGrants=(segs,history)=>markTimeline(dropSegs(segs,history))
+ function markTimeline(segs){
   const out=[],counts=new Map()
   let acc=0
   for(const [m,a,b] of segs){
@@ -3733,11 +3773,11 @@ const ledger=(()=>{
  }
 
  function computeDue(state,now){
-  const segs=realSegs(segmentsAt(state,now)),g=state.growth||blankGrowth(),ms=sumsOf(segs)
+  const segs=dropSegs(segmentsAt(state,now),state.dropHistory),g=state.growth||blankGrowth(),ms=sumsOf(segs)
   const earnedK=Math.floor(ms[WORK]/KILL_STEP),earnedC=Math.floor(ms[FREE]/CATCH_STEP)
   const givenK=Math.max(g.killGiven||0,g.kills||0),givenC=Math.max(g.catchGiven||0,g.catches||0)
   const givenM=Math.max(g.markGiven||0,g.marks||0)
-  const tk=thresholdTimes(segs,WORK,KILL_STEP),tc=thresholdTimes(segs,FREE,CATCH_STEP),tm=markGrants(segs)
+  const tk=thresholdTimes(segs,WORK,KILL_STEP),tc=thresholdTimes(segs,FREE,CATCH_STEP),tm=markTimeline(segs)
   return{
    earned:{kills:earnedK,catches:earnedC,marks:tm.length},given:{kills:givenK,catches:givenC,marks:givenM},
    kills:Math.max(0,earnedK-givenK),catches:Math.max(0,earnedC-givenC),marks:Math.max(0,tm.length-givenM),
@@ -3748,7 +3788,7 @@ const ledger=(()=>{
   }
  }
 
- // 等级取阈值跨越那一刻的值：第 n 次讨伐跨越时累计专注恰好是 25n 分钟，与打开页面的时刻无关。
+ // 等级取阈值跨越那一刻的值：第 n 次讨伐跨越时有效掉落时长恰好是 25n 分钟，与打开页面的时刻无关。
  function buildEvents(state,now,rng){
   const due=computeDue(state,now),g=state.growth||blankGrowth()
   const roll=rng||seeded(g.seed==null?'':g.seed),base=state.saveId||'?',events=[]
@@ -3879,20 +3919,21 @@ const ledger=(()=>{
 
  function summary(state,now){
   const segs=segmentsAt(state,now),days=splitByLocalDay(segs),g=state.growth||blankGrowth()
-  const total=sumsOf(segs),t=stats(state,now),real=realSegs(segs)
+  const total=sumsOf(segs),t=stats(state,now),eligible=dropSegs(segs,state.dropHistory),drops=sumsOf(eligible)
   const kinds=KINDS.map(([name,art,weight])=>{const f=g.fish[name]||{n:0,first:0,max:0}
    return{name,art,weight,n:f.n,first:f.first,max:f.max}})
-  const grants=markGrants(real),todayKey=dayKeyOf(now),ach=normAch(g.ach)
+  const grants=markTimeline(eligible),todayKey=dayKeyOf(now),ach=normAch(g.ach)
   return{
    schemaVersion:state.schemaVersion,saveId:state.saveId,revision:state.revision,now,
    todayMs:(days.get(todayKey)||{ms:[0,0,0]}).ms.slice(),
    totalMs:total,
-   nextRewardMs:{kill:KILL_STEP-t.ms[WORK]%KILL_STEP,catch:CATCH_STEP-t.ms[FREE]%CATCH_STEP},
+   dropCapped:dropCapped(state,now),
+   nextRewardMs:{kill:KILL_STEP-drops[WORK]%KILL_STEP,catch:CATCH_STEP-drops[FREE]%CATCH_STEP},
    levels:{lines:t.lv.slice(),minutes:t.min.slice(),total:t.totalLv,totalMinutes:t.total,
     title:titleOf(t.totalLv),streak:t.streak,rank:rankOf(t.total),
     ranks:LINES.map(([name,mode,tone])=>({name,mode,tone,minutes:t.min[mode],...rankOf(t.min[mode])}))},
    marks:{total:grants.length,today:grants.filter(o=>o.day===todayKey).length,cap:MARK_CAP},
-   collection:{slimes:slimeCounts(g),kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(real,g,1)||0,
+   collection:{slimes:slimeCounts(g),kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(eligible,g,1)||0,
     discovered:kinds.filter(k=>k.n>0).length,kinds},
    achievements:ACHS.filter(a=>!a.hidden||ach[a.id]).map(a=>{const r=ach[a.id]
     return{id:a.id,name:a.name,desc:a.desc,reward:a.reward,hidden:a.hidden,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
@@ -4042,13 +4083,32 @@ const ledger=(()=>{
      return bad('武器等级与收藏不符。')
     state.upgrades[id]=rank
    }
-   const balance=upgradeBalance(state,ms[REST])
+  }
+  // Freeze the migration boundary once, never moving it on future imports.
+  if(s.dropHistory===undefined)state.dropHistory=legacyHistory(state,real)
+  else if(!isObj(s.dropHistory))return bad('历史掉落记录无效。')
+  else if(Object.keys(s.dropHistory).length){
+   // An imported cutoff cannot extend past the corresponding payout.
+   const paid=strict?legacyHistory(state,real):null
+   for(const [key,t] of Object.entries(s.dropHistory)){
+    if(![...dropKeys,...resourceKeys].includes(key)||!isInt(t)||t<MIN_T||t>limit||
+     (strict&&t>(paid[key]||0)))return bad('历史掉落记录无效。')
+   }
+  }
+  const eligible=dropSegs(real,state.dropHistory),drops=sumsOf(eligible)
+  const resources=resourceMs(state,now,real)
+  if(state.armory.spentMs>resources[WORK]&&state.armory.spentMs<=ms[WORK]){
+   if(strict)return bad('抽取进度超过有效专注时长。')
+   warnings.push({code:'charge-ahead',message:'抽取进度超过有效专注时长。'})
+  }
+  if(s.upgrades!==undefined){
+   const balance=upgradeBalance(state,resources[REST])
    if(balance.cores<0||balance.minutes<0){
     if(strict)return bad('武器升级消耗超出讨伐或休息记录。')
     warnings.push({code:'upgrade-ahead',message:'升级消耗超出记录，请核对设备时间。'})
    }
   }
-  const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
+  const capK=Math.floor(drops[WORK]/KILL_STEP),capC=Math.floor(drops[FREE]/CATCH_STEP),capM=markTimeline(eligible).length
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
    warnings.push({code:'cursor-ahead',message:'已发放的奖励多于记录能支撑的数量，请核对记录是否完整。',
@@ -4061,7 +4121,7 @@ const ledger=(()=>{
  return{RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
-  segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
+  DROP_CAP,dropCapped,dropSegs,resourceMs,segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
   computeDue,buildEvents,applyDue,stats,summary,detectAnomalies,achievedAt,
   previewBackfill,applyBackfill,removeManual,
   REMIND_MIN,REMIND_MAX,REMIND_DEFAULT,remindBlank,normalizeRemind,reminderDue,reminderClaim,splitRemindPrefs,
@@ -4357,7 +4417,7 @@ const armoryUI=(()=>{
   const row=$('#charge')
   if(!row)return
   row.style.setProperty('--fill',100*progress/ledger.DRAW_STEP+'%')
-  const status=ready?'抽取机会 1 / 1':'还需工作 '+leftText(remaining)
+  const status=ready?'抽取机会 1 / 1':ledger.dropCapped(state,Date.now())?'已满 10 小时 · 充能暂停':'还需工作 '+leftText(remaining)
   if($('#balance').textContent!==status)$('#balance').textContent=status
   $('#draw').disabled=conflict||blocked||!ready
  }
@@ -4421,7 +4481,7 @@ const armoryUI=(()=>{
   withLock(()=>{
    if(reconcile()||conflict||blocked||!modal.open||activePanel!=='armory'||state.mode!==ledger.WORK)return
    const result=drawing?ledger.drawWeapon(state,Date.now()):null
-   if(drawing&&!result){tick(ledger.stats(state,Date.now()).ms[0]);return}
+   if(drawing&&!result){tick(ledger.resourceMs(state,Date.now())[0]);return}
    if(!drawing&&!state.armory.owned.includes(id))return
    const next=drawing?result.state:{...state,armory:{...state.armory,equipped:id}}
    if((drawing||state.armory.equipped!==id)&&!save(next)){
@@ -4439,7 +4499,7 @@ const armoryUI=(()=>{
     onSync()
     motion.equip(id,ledger.rankOfWeapon(state,id),true)
    }
-   tick(ledger.stats(state,Date.now()).ms[0])
+   tick(ledger.resourceMs(state,Date.now())[0])
   }).catch(()=>{
    if($('#armError'))$('#armError').textContent='操作未完成，请刷新后核对武器库。'
   })
@@ -4492,11 +4552,17 @@ function parseSave(raw){
  return fill(r)
 }
 function paintWarning(){
- const n=ledger.summary(state,Date.now()).warnings.length+loadWarnings.length
+ const issues=ledger.detectAnomalies(state,Date.now())
+ const n=issues.length+loadWarnings.length
+ const review=n>0&&!loadWarnings.length&&issues.every(w=>w.code==='long-work')
+ const gear=$('#settings')
+ gear.classList.toggle('review',review)
+ gear.title=review?'设置 · 有 '+n+' 条超长工作记录需要核对':'设置'
+ gear.setAttribute('aria-label',gear.title)
  warn(conflict?'其他标签页已更新存档，本页已改为只读，请刷新页面。'
   :unsaved?'暂未保存，请先在设置中导出备份。'
   :blocked?'未能读取原存档（'+blockedWhy+'），暂用临时模式。请在设置中备份。'
-  :n?'有 '+n+' 条记录需要核对，详见设置。':'')
+  :n&&!review?'有 '+n+' 条记录需要核对，详见设置。':'')
 }
 try{
  const raw=localStorage.getItem(key)
@@ -4640,7 +4706,11 @@ function tick(){
  const sums=sumsOf(ledger.segmentsInDay(segs,ledger.localMidnight(now)))
  // 升级不一定伴随奖励，按真实计时检查等级，只有变化时才重绘。
  const real=sumsOf(ledger.realSegs(segs))
- armoryUI.tick(real[0])
+ const capped=ledger.dropCapped(state,now),notice=$('#dropLimit')
+ const wasCapped=!notice.hidden
+ notice.hidden=!capped
+ armoryUI.tick(ledger.resourceMs(state,now,segs)[0])
+ if(capped!==wasCapped&&modal.open&&['growth','lakes','places'].includes(activePanel))renderPanel(true)
  const level=ledger.levelOf(ledger.totalMinutesOf(real))
  if(level!==badgeLevel)paintBadges(now)
  tabs.forEach((el,i)=>{
@@ -4882,14 +4952,14 @@ function placeView(){
  return '<div class="places">'+list.map(a=>{
   const sub=work?'<span class="foes">'+a.foes.map(portrait).join('')+'</span>':'<small>'+a.detail+'</small>'
   return '<button data-place="'+a.id+'" aria-pressed="'+(current===a.id)+'"><img class="landscape" alt="" src="'+scenePreview(a,state.mode)+'"><span class="placeName">'+a.name+'</span>'+sub+(current===a.id?'<strong>当前</strong>':'')+'</button>'
- }).join('')+'</div><p class="note">'+(work?'每累计专注 25 分钟讨伐一只，按到点时的战场记录。专注等级达到 3 级后有机会遇见精英。':'切换休息地会保留计时与温泉印记进度。')+'</p>'
+ }).join('')+'</div><p class="note">'+(ledger.dropCapped(state,Date.now())?'本段已满 10 小时，掉落暂停。换地点不会重置上限。':work?'每累计专注 25 分钟讨伐一只，按到点时的战场记录。专注等级达到 3 级后有机会遇见精英。':'切换休息地会保留计时与温泉印记进度。')+'</p>'
 }
 function lakeView(){
- const left=ledger.summary(state,Date.now()).nextRewardMs.catch
+ const s=ledger.summary(state,Date.now()),left=s.nextRewardMs.catch
  return '<div class="lakeList">'+ledger.LAKES.map(l=>{
   const got=l.fish.filter(([name])=>state.growth.fish[name]?.n>0).length
   return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+scenePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'▶')+'</strong></button>'
- }).join('')+'</div><p class="note">再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。</p>'
+ }).join('')+'</div><p class="note">'+(s.dropCapped?'连续自由活动已满 10 小时，上钩暂停。换湖不会重置上限。':'再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。')+'</p>'
 }
 modal.onclick=e=>{
  const r=modal.getBoundingClientRect()
@@ -5062,7 +5132,7 @@ function growthView(){
    '<div>温泉印记 <b>'+s.marks.total+' 枚</b><small>今日 '+s.marks.today+' / '+s.marks.cap+'</small></div></div>'+
    (slimeOpen?slimeView(s):'')+
    recentView(s)+
-   '<p class="note">再工作 '+Math.ceil(s.nextRewardMs.kill/60000)+' 分钟可讨伐一次，再自由活动 '+Math.ceil(s.nextRewardMs.catch/60000)+' 分钟可钓到一条鱼。中途切换会保留进度。</p>'
+   '<p class="note">'+(s.dropCapped?'连续计时已满 10 小时，掉落暂停。暂停后继续或切换模式可恢复。':'再工作 '+Math.ceil(s.nextRewardMs.kill/60000)+' 分钟可讨伐一次，再自由活动 '+Math.ceil(s.nextRewardMs.catch/60000)+' 分钟可钓到一条鱼。中途切换会保留进度。')+'</p>'
  }
  if(section===1)return html+'<div class="rowtitle">已点亮 '+s.achievements.filter(a=>a.earned).length+' / '+s.achievements.length+'</div><div class="achievements">'+s.achievements.map(a=>{
   const prize=a.reward&&ledger.weaponOf(a.reward)
@@ -5109,7 +5179,7 @@ function settingsView(){
   remindView()+
   '<div class="rowtitle">本地存档</div><div class="storage"><button id="export">导出备份</button><button id="import">导入存档</button></div><input id="file" hidden type="file" accept=".json,application/json"><div role="status" id="feedback"></div>'+
   '<p class="note">记录保存在当前浏览器。更换设备、文件地址或清除浏览器数据前，请先导出备份。</p>'+why+restore+check+
-  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
+  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">切换工作、休息、自由会开始新的一段。关闭网页后时间仍会累计，结束请按暂停。</p><div class="rowtitle">连续计时与掉落</div><p class="note">每段只在前 10 小时累计讨伐、晶核、宝箱充能、温泉印记、升级休息额度和渔获。超时仍记录时长和等级，超出部分不补发。暂停后继续或切换模式会重新计算上限。换地点、跨零点和刷新不重置上限。</p>'
 }
 function renderPanel(keep=false){
  const html={places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
@@ -5117,7 +5187,7 @@ function renderPanel(keep=false){
  const attr=['step','section','day','week','guide','lake','item','place','rank'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
- if(activePanel==='armory'){armoryUI.tick(ledger.stats(state,Date.now()).ms[0]);armoryUI.preview()}
+ if(activePanel==='armory'){armoryUI.tick(ledger.resourceMs(state,Date.now())[0]);armoryUI.preview()}
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
  content.scrollTop=keep?scroll:0

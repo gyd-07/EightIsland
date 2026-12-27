@@ -47,6 +47,7 @@ assert.deepEqual(l.upgradeInfo(rare,'leaf',t).balance,{cores:10,minutes:120})
 const old=sample(24000,120*m)
 old.armory={owned:l.WEAPONS.map(w=>w.id),equipped:'heaven',spentMs:10000*3600000,draws:10000}
 delete old.upgrades
+delete old.dropHistory
 const all=l.normalizeSave(old,t).state
 assert.deepEqual(all.armory,old.armory)
 for(const w of l.WEAPONS){

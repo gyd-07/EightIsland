@@ -715,7 +715,7 @@ async function reopenPanel(pg){
   const d=dateStart(-1),min=60000
   adopt({...blankState(),log:[[0,d,d+11*60*min]]})
   settle()
-  return{warn:document.querySelector('#warning').textContent,events:state.growth.events.length}
+  return{warn:document.querySelector('#settings').title,events:state.growth.events.length}
  })
  assert(report.events>0);assert.match(report.warn,/核对/)
  await click('#settings')

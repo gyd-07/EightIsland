@@ -43,14 +43,14 @@ function placeView(){
  return '<div class="places">'+list.map(a=>{
   const sub=work?'<span class="foes">'+a.foes.map(portrait).join('')+'</span>':'<small>'+a.detail+'</small>'
   return '<button data-place="'+a.id+'" aria-pressed="'+(current===a.id)+'"><img class="landscape" alt="" src="'+scenePreview(a,state.mode)+'"><span class="placeName">'+a.name+'</span>'+sub+(current===a.id?'<strong>当前</strong>':'')+'</button>'
- }).join('')+'</div><p class="note">'+(work?'每累计专注 25 分钟讨伐一只，按到点时的战场记录。专注等级达到 3 级后有机会遇见精英。':'切换休息地会保留计时与温泉印记进度。')+'</p>'
+ }).join('')+'</div><p class="note">'+(ledger.dropCapped(state,Date.now())?'本段已满 10 小时，掉落暂停。换地点不会重置上限。':work?'每累计专注 25 分钟讨伐一只，按到点时的战场记录。专注等级达到 3 级后有机会遇见精英。':'切换休息地会保留计时与温泉印记进度。')+'</p>'
 }
 function lakeView(){
- const left=ledger.summary(state,Date.now()).nextRewardMs.catch
+ const s=ledger.summary(state,Date.now()),left=s.nextRewardMs.catch
  return '<div class="lakeList">'+ledger.LAKES.map(l=>{
   const got=l.fish.filter(([name])=>state.growth.fish[name]?.n>0).length
   return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+scenePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'▶')+'</strong></button>'
- }).join('')+'</div><p class="note">再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。</p>'
+ }).join('')+'</div><p class="note">'+(s.dropCapped?'连续自由活动已满 10 小时，上钩暂停。换湖不会重置上限。':'再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。')+'</p>'
 }
 modal.onclick=e=>{
  const r=modal.getBoundingClientRect()
@@ -223,7 +223,7 @@ function growthView(){
    '<div>温泉印记 <b>'+s.marks.total+' 枚</b><small>今日 '+s.marks.today+' / '+s.marks.cap+'</small></div></div>'+
    (slimeOpen?slimeView(s):'')+
    recentView(s)+
-   '<p class="note">再工作 '+Math.ceil(s.nextRewardMs.kill/60000)+' 分钟可讨伐一次，再自由活动 '+Math.ceil(s.nextRewardMs.catch/60000)+' 分钟可钓到一条鱼。中途切换会保留进度。</p>'
+   '<p class="note">'+(s.dropCapped?'连续计时已满 10 小时，掉落暂停。暂停后继续或切换模式可恢复。':'再工作 '+Math.ceil(s.nextRewardMs.kill/60000)+' 分钟可讨伐一次，再自由活动 '+Math.ceil(s.nextRewardMs.catch/60000)+' 分钟可钓到一条鱼。中途切换会保留进度。')+'</p>'
  }
  if(section===1)return html+'<div class="rowtitle">已点亮 '+s.achievements.filter(a=>a.earned).length+' / '+s.achievements.length+'</div><div class="achievements">'+s.achievements.map(a=>{
   const prize=a.reward&&ledger.weaponOf(a.reward)
@@ -270,7 +270,7 @@ function settingsView(){
   remindView()+
   '<div class="rowtitle">本地存档</div><div class="storage"><button id="export">导出备份</button><button id="import">导入存档</button></div><input id="file" hidden type="file" accept=".json,application/json"><div role="status" id="feedback"></div>'+
   '<p class="note">记录保存在当前浏览器。更换设备、文件地址或清除浏览器数据前，请先导出备份。</p>'+why+restore+check+
-  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
+  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">切换工作、休息、自由会开始新的一段。关闭网页后时间仍会累计，结束请按暂停。</p><div class="rowtitle">连续计时与掉落</div><p class="note">每段只在前 10 小时累计讨伐、晶核、宝箱充能、温泉印记、升级休息额度和渔获。超时仍记录时长和等级，超出部分不补发。暂停后继续或切换模式会重新计算上限。换地点、跨零点和刷新不重置上限。</p>'
 }
 function renderPanel(keep=false){
  const html={places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
@@ -278,7 +278,7 @@ function renderPanel(keep=false){
  const attr=['step','section','day','week','guide','lake','item','place','rank'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
- if(activePanel==='armory'){armoryUI.tick(ledger.stats(state,Date.now()).ms[0]);armoryUI.preview()}
+ if(activePanel==='armory'){armoryUI.tick(ledger.resourceMs(state,Date.now())[0]);armoryUI.preview()}
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
  content.scrollTop=keep?scroll:0

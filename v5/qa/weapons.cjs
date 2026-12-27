@@ -92,7 +92,10 @@ const assert=require('node:assert/strict')
   for(const [target,prize] of [[100,'forge'],[10000,'heaven']]){
     await p.evaluate(target=>{
       const s=ledger.blankState(),now=Date.now()
-      s.log=[[0,now-target*3600000,now,'timer']]
+      s.log=Array.from({length:target/10},(_,i)=>{
+        const end=now-(target/10-i-1)*(36000000+60000)
+        return [0,end-36000000,end,'timer']
+      })
       s.armory={draws:target-1,spentMs:(target-1)*3600000,equipped:'woodBow',owned:ledger.STANDARD_WEAPONS.map(w=>w.id)}
       adopt(s);settle();save()
     },target)
