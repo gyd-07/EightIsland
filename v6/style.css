@@ -547,93 +547,161 @@ dialog .places [aria-pressed=true],dialog .places button:hover{border-color:var(
 #dropLimit:before{content:"";display:inline-block;width:3px;height:9px;background:var(--accent);box-shadow:5px 0 var(--accent);margin-right:12px}
 @media(max-height:520px){#dropLimit{padding:1px 7px;top:calc(100% + 8px)}}
 
-/* V6 · 归港 */
+/* Home uses the inventory's ink, clipped corners and three-tone keys. */
 #home{padding:0;white-space:nowrap}
-#home small{font:16px var(--head);color:#ffda85;text-shadow:0 2px #090e20;letter-spacing:0;-webkit-text-stroke:0;background:#19223fe6;padding:5px 7px;border:2px solid #866953}
-#home:hover small{color:var(--ink);background:var(--gold)}
+#home small{
+ display:flex;align-items:center;gap:6px;padding:6px 8px 7px;clip-path:var(--cut);
+ font:16px var(--head);letter-spacing:0;-webkit-text-stroke:0;text-shadow:0 2px #14172b;
+ background:#303e60;color:#ffe193;box-shadow:inset 0 0 0 2px #0f132a,inset 0 4px #8795b1,inset 0 -5px #18223a
+}
+#home small:after{content:"";background:currentColor;width:5px;height:9px;clip-path:polygon(0 0,40% 0,40% 22%,80% 22%,80% 40%,100% 40%,100% 60%,80% 60%,80% 78%,40% 78%,40% 100%,0 100%)}
+#home:hover small{background:#455475;color:var(--gold)}
 body[data-mode="1"] :is(#visit,#tank){display:flex}
 body:not([data-mode="1"]) :is(#visit,#tank){display:none}
 @media(max-width:850px),(max-height:540px){
- #home small{font-size:12px;padding:3px;border:0}
+ #home small{font-size:12px;padding:6px;gap:3px}
 }
-@media(max-width:355px){#home{letter-spacing:0;font-size:17px}#home small{padding:2px}}
+@media(max-width:355px){#home{letter-spacing:0;font-size:17px}#home small:after{display:none}}
 @media(orientation:landscape) and (max-width:600px){#home small{display:none}}
-dialog:has(.homestead){width:min(94vw,740px);max-height:min(93dvh,900px);--accent:#ffcf68;background:#19243e}
+dialog:has(.homestead){width:min(94vw,740px);max-height:min(93dvh,900px);--accent:#ffcf68}
 dialog:has(.homestead) #body{padding:0}
-dialog:has(.homestead) .panelHead{padding:7px 13px 7px 18px;background:#273856}
-.homestead{padding:0 20px 16px;font:16px/1.4 var(--head);--rail:#344565}
-.vista{margin:0 -20px;background:#132040;border-bottom:3px solid #0f142a}
+dialog:has(.homestead) .panelHead{padding:7px 13px 7px 18px}
+dialog:has(.homestead) #panelTitle{font-size:clamp(17px,5.1vw,24px);white-space:nowrap}
+.homestead{
+ padding:0 var(--pad) 16px;font:16px/1.4 var(--head);--pad:18px;
+ --key-up:inset 0 3px #5b6d90,inset 0 -4px #23304b;
+ --key-gold:inset 0 3px #fff3a3,inset 0 -4px #c16b35;
+ --rail:#344565
+}
+.vista{margin:0 calc(-1 * var(--pad));background:#132040;border-bottom:3px solid #0f142a;position:relative}
 #vista{width:100%;display:block;aspect-ratio:288/116}
 .homeBar,.homeRow,.quest,.quest>div>div,.works>div,.stamps,.skies{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.homeBar{padding:10px 0;color:#ffda7b}
-.homeBar>b{font-size:20px}
-.shell{display:inline-block;vertical-align:middle;width:16px;height:14px;margin-right:2px;background:repeating-linear-gradient(72deg,#f49346 0 2px,#ffda68 2px 5px);box-shadow:inset 0 3px #fff4ad,inset 0 -3px #de7149;clip-path:polygon(0 23%,18% 23%,18% 9%,36% 9%,36% 0,67% 0,67% 9%,83% 9%,83% 23%,100% 23%,100% 64%,82% 64%,82% 80%,67% 80%,67% 100%,33% 100%,33% 80%,18% 80%,18% 64%,0 64%)}
-.homestead .skies{gap:3px}
-.homestead .skies button{padding:7px 10px;font:12px var(--head);color:#c8d4f1}
-.homestead .skies [aria-pressed=true]{color:#ffda89;background:#513547;border-color:#ffc964}
-.homestead .segments{gap:4px;margin:0 0 8px;padding:0;background:none}
-.homestead .segments button{font:18px var(--head);padding:9px 0 11px}
-.homeRow{margin:12px 0 7px;color:#ffdd96;font-size:18px}
+.homeBar{padding:8px 0;color:#ffda7b}
+.homeBar>b,.tankCount{display:flex;align-items:center;gap:5px;font-weight:400;font-size:18px}
+.tankCount img{width:34px}
+.shell{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center}
+.shell img{width:21px;height:21px}
+.homeBar .shell img{width:31px;height:31px}
+.homestead .skies{gap:2px;background:#10182f;padding:3px}
+.homestead .skies button{
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ padding:4px 8px;min-height:31px;font:12px var(--head);color:#c8d4f1;border:none;box-shadow:none;background:#24314e
+}
+.homestead .skies button img{width:21px;height:21px}
+.homestead .skies [aria-pressed=true]{color:#ffe6a1;background:#42455b;box-shadow:inset 0 0 0 2px #dcac5f}
+.homestead .segments{gap:5px;margin:0 0 8px;padding:0;background:none}
+.homestead .segments button,.homestead .works button,.homestead #downloadCard{
+ display:flex;align-items:center;justify-content:center;gap:6px;clip-path:var(--cut);border:0;
+ font:17px var(--head);padding:7px 0 9px;box-shadow:var(--key-up);text-shadow:0 2px #141831
+}
+.homestead .segments img{width:26px;height:26px;object-fit:contain}
+.homestead .segments button[aria-pressed=true],.homestead .works button:enabled,.homestead #downloadCard{
+ background:#ffc957;color:#331c32;text-shadow:none;box-shadow:var(--key-gold)
+}
+.homeRow{margin:13px 0 8px;color:#ffdd96;font-size:18px}
 #body .homestead small{font:12px/1.45 var(--head);color:#c2d2eb}
 .homeText:not(:empty){padding:7px 10px;color:#9effdd;background:#194451;margin:10px 0;text-align:center;font-size:14px}
-.quest{gap:14px;padding:7px 0;border-top:1px solid var(--rail)}
+.quest{gap:12px;padding:7px 11px;border:2px solid #101830;background:#283754;box-shadow:inset 0 2px #415170}
+.quest+.quest{border-top:0}
 .quest>div{flex:1}.quest .mini{width:32px;margin:0}
-.quest .bar{margin-top:4px;height:8px}
-.quest b{width:86px;text-align:right;color:var(--gold);font-size:14px}
-.quest.done b{color:#87edd1}
-.stamps span{flex:1;text-align:center;background:#293956;color:#bbc6df;font:14px var(--head);padding:6px 0;border:2px solid transparent}
-.stamps .met{color:#082339;background:#86e1bf}
+.quest .bar{margin-top:4px;height:8px;background:#111a31}
+.quest .bar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#283754 calc(10% - 2px) 10%)}
+.quest b{display:flex;justify-content:center;align-items:center;gap:3px;min-width:64px;background:#19233f;padding:4px;color:var(--gold);font-size:14px}
+.quest.done b{color:#95f4d6;background:#1d414d}
+.stamps span{flex:1;text-align:center;background:#293956;color:#bbc6df;font:14px var(--head);padding:6px 0;border:2px solid #435574;box-shadow:inset 0 -3px #19243e}
+.stamps .met{color:#082339;background:#86e1bf;border-color:#adf2db;box-shadow:inset 0 -3px #319486}
 .stamps .today{border-color:#ffce6d;color:#ffce6d}
 .stamps .met.today{color:#082339}
 .homeHelp{font:12px/1.6 var(--head);color:#aebfda;margin:9px 0 0}
-.works{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.works>div{background:#293956;border:2px solid #465878;padding:12px}
-.works strong,.specimens b,.homeRow strong,.homeBar b,.quest b{font-weight:400}
-.works .pips{font-size:12px;color:var(--gold);margin-left:8px}
+.works{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.works>div{background:#293956;border:2px solid #111931;box-shadow:inset 0 0 0 2px #465878;padding:11px 9px;gap:8px}
+.works>div>div{flex:1}
+.works>div>.homeGlyph{width:46px;height:46px;filter:drop-shadow(0 3px #151c35)}
+.works strong,.specimens b,.homeRow strong,.quest b{font-weight:400}
+.works .pips{font-size:12px;color:var(--gold);margin-left:6px;white-space:nowrap}
 .works small{display:block;margin-top:3px}
-.works button{font-size:15px;padding:11px;min-width:99px}
-.works button:enabled{background:#ffca64;color:#241b33}
-.works button:enabled .shell{filter:brightness(.78)}
+.homestead .works button{font-size:14px;gap:3px;min-width:86px;min-height:40px}
+.homestead .works button:disabled{opacity:1;background:#344566;color:#b4c2dd}
+.homestead .works [data-level="3"] button{color:#8be6cc;box-shadow:inset 0 0 0 2px #30646c;background:#193644}
 .specimens{display:grid;gap:6px;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:10px}
-.specimens button{display:flex;flex-direction:column;align-items:center;padding:5px 0 7px;font-size:14px}
+.homestead .specimens button{display:flex;flex-direction:column;align-items:center;padding:5px 0 7px;font-size:14px;position:relative;background:#2c3c5f;box-shadow:var(--key-up)}
 .specimens button img{width:58px;height:48px;object-fit:contain}
-.specimens button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#534055}
-.specimens button:disabled{background:#243652;opacity:.74}
-.specimens:not(.fishTray) button:disabled img{filter:brightness(.46) saturate(.5)}
+.homestead .specimens button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#443452;box-shadow:inset 0 3px #735165,inset 0 -4px #28243f}
+.specimens button[aria-pressed=true]:after{
+ content:"";position:absolute;right:4px;top:5px;width:12px;height:9px;background:#ffda6e;
+ clip-path:polygon(0 33%,25% 33%,25% 55%,42% 55%,42% 33%,58% 33%,58% 11%,75% 11%,75% 0,100% 0,100% 34%,83% 34%,83% 56%,66% 56%,66% 78%,50% 78%,50% 100%,25% 100%,25% 78%,8% 78%,8% 56%,0 56%)
+}
+#body .specimens [aria-pressed=true] small{color:#ffe4a3}
+.homestead .specimens button:disabled{background:#24334f;opacity:1;box-shadow:inset 0 2px #384867;color:#aebbd6}
+.specimens:not(.fishTray) button:disabled img{filter:brightness(.7) saturate(.46)}
 .specimens.fishTray{grid-template-columns:repeat(6,minmax(0,1fr))}
-.homestead button:enabled:hover{filter:brightness(1.15)}
+.emptyTank{display:flex;align-items:center;justify-content:center;gap:10px;color:#b8d6e9;font-size:14px;margin-top:12px;padding:12px;background:#16213a;border:2px dashed #405373}
+.emptyTank img{width:40px}
+.homestead button:enabled:hover{filter:brightness(1.12)}
+.homestead.report{padding-top:12px}
+#weekCard{width:100%;height:auto;display:block;image-rendering:auto}
+.homestead #downloadCard{padding:9px 15px}
 @media(max-width:680px){
- .homestead{padding:0 11px 12px}
- .vista{margin:0 -11px}
- .homestead .segments button{font-size:15px;padding:10px 0}
+ .homestead{--pad:11px;padding-bottom:12px}
+ .homestead .segments button{font-size:14px;gap:3px}
  .homeBar>b,.homeRow{font-size:16px}
- .homestead .skies button{padding:8px 5px}
- .quest{gap:7px}.quest b{width:74px;font-size:12px}
+ .homestead .skies button{padding:6px;min-width:34px}
+ .quest{gap:7px;padding:7px}.quest b{min-width:55px;font-size:12px}
  .works{grid-template-columns:1fr;gap:6px}
  .works>div{padding:7px 10px}
  .specimens,.specimens.fishTray{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
  .specimens button img{width:48px;height:42px}
  .specimens button{font-size:12px}
 }
+@media(max-width:450px){
+ .homestead .segments button{flex-direction:column;padding:6px 0 8px;font-size:13px;gap:2px}
+ .homestead .segments img{width:22px;height:22px}
+}
 @media(max-width:370px){
- .homestead .segments button,.homeBar>b,.homeRow{font-size:13px}
- .homestead .skies button{padding:8px 3px}
- .shell{width:12px;height:12px}
+ .homestead{--pad:8px}
+ dialog:has(.homestead) .panelHead{padding:6px 9px}
+ .homeBar>b,.homeRow{font-size:13px}
+ .homestead .skies button{padding:6px 4px}
+ .homeBar .shell img{width:23px;height:23px}
+ .works>div>.homeGlyph{width:34px;height:34px}
+ .works>div{gap:5px}
+ .works strong{font-size:14px}
  .specimens,.specimens.fishTray{grid-template-columns:repeat(3,minmax(0,1fr))}
  .quest .mini{width:25px}
  .quest{font-size:14px}
-}
-.homestead.report{padding-top:12px}
-#weekCard{width:100%;height:auto;display:block}
-.homestead #downloadCard{padding:9px 15px;background:var(--gold);color:var(--ink)}
-dialog:has(.homestead) #panelTitle{font-size:clamp(17px,5.1vw,24px);white-space:nowrap}
-@media(max-width:350px){
- dialog:has(.homestead) .panelHead{padding:6px 9px}
- .homeBar>b{font-size:12px}
 }
 @media(max-height:550px) and (orientation:landscape){
  dialog:has(.homestead){width:min(96vw,660px)}
  .homestead .vista{max-height:38dvh;overflow:hidden;display:grid;justify-items:center}
  #vista{height:38dvh;width:auto;max-width:100%}
 }
-#weekCard{image-rendering:auto}
+/* Keep the five sections reachable when the collection scrolls. */
+.homestead .segments{position:sticky;top:0;z-index:2;background:#1b243e;box-shadow:0 5px #1b243e,0 -4px #1b243e}
+.homestead .specimens:not(.fishTray) button:disabled:after{
+ content:"";position:absolute;top:10px;right:6px;width:8px;height:6px;
+ background:#95a4c7;box-shadow:none
+}
+.homestead .specimens:not(.fishTray) button:disabled:before{
+ content:"";position:absolute;top:6px;right:7px;width:6px;height:5px;border:2px solid #95a4c7;border-bottom:none
+}
+@media(max-width:389px){
+ .homeBar>b{font-size:12px;gap:2px}
+ .homestead .skies [data-sky] span{display:none}
+ .homestead .quest b{width:56px;white-space:nowrap;padding:3px 2px}
+ .homestead .quest.done b{font-size:0;gap:0}
+ .homestead .quest.done b:after{content:"已得";font-size:12px}
+}
+@media(max-width:350px){
+ .homestead .quest{gap:5px;padding:6px}
+ .homestead .works button{min-width:76px}
+}
+@media(max-width:680px){
+ .homestead .skies [data-sky]{width:38px;min-height:36px}
+ .homestead .skies [data-sky] span{display:none}
+}
+@media(max-height:735px) and (orientation:portrait){
+ .homestead{padding-bottom:8px}
+ .homestead .homeRow{margin:9px 0 6px}
+ .homeBar{padding:5px 0}
+ .works>div{padding:6px 8px}
+}
