@@ -5,6 +5,7 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
   const clamp=x=>min(1,max(0,x))
   const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
   const dot=(x,y,c)=>block(x,y,1,1,c)
+  const effects=createWeaponEffects({block,glow,spark,gem,line,dot,arrow,star})
   function gem(x,y,r,c) {
     for(let j=-r;j<=r;j++){
       const half=r-Math.abs(j)
@@ -88,23 +89,18 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
   function archer(x,y,t,p,pose,enemy,w){
     const lift=ease(p/.24)-ease((p-.83)/.35)
     const draw=ease(p/.45)-ease((p-.46)/.07)
-    const hx=x+13+round(5*lift),hy=y-12-round(lift*2)-(pose==='up'?1:0)
+    const kick=w.id==='sun'?4*sin(PI*clamp((p-.48)/.2)):0
+    const hx=x+13+round(5*lift-kick),hy=y-12-round(lift*(w.id==='moon'?8:2))-(pose==='up'?1:0)
     shadow(x,y,11)
     sprite('mage-'+(lift>.45?'brace':pose),x-16,y-34)
     arm(x,y,hx,hy)
-    bow(hx,hy,w,draw)
+    bow(hx,hy,w,draw,w.id==='moon'?-.32*draw:0)
     fist(hx,hy)
     if(p<.48||p>1.05){
-      arrow(hx+11-round(10*draw),hy,w)
+      if(w.basic||p<.2||p>1.05)arrow(hx+11-round(10*draw),hy,w)
       if(p<.48)fist(hx-7-round(draw*10),hy)
-    }else if(p<.86){
-      const u=(p-.48)/.38,X=hx+2+(enemy-hx-2)*u,Y=hy+(y-10-hy)*u-4*sin(PI*u)
-      if(!w.basic){
-        glow(X,Y,9,w.light+'99')
-        for(let j=1;j<9;j++)dot(X-j*2,Y+2*sin(j+u*12),j%2?w.dark:w.light)
-      }
-      arrow(X,Y,w)
     }
+    effects.bowFlight(w,hx+2,hy,enemy,y-10,p)
   }
   function staff(x,y,tx,ty,w){
     const bx=x-round((tx-x)*.38),by=y+round((y-ty)*.38)
@@ -150,7 +146,9 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     const held=charge-back, thrust=release-back
     const breath=pose==='up'&&held<.4?1:0
     const hx=x+11+round(held+thrust*3), hy=y-10-breath-round(held*5-thrust*4)
-    const tx=hx+round(6-3*held+8*thrust), ty=hy-round(14+held-thrust*6)
+    const reach=w.id==='wand'?-4:w.id==='bloom'?3:8
+    const drop=w.id==='wand'?-8:w.id==='tide'?12:6
+    const tx=hx+round(6-3*held+reach*thrust), ty=hy-round(14+held-thrust*drop)
     shadow(x,y,11)
     sprite('mage-'+(held>.4?'cast':pose),x-16,y-34)
     arm(x,y,hx,hy)
@@ -158,25 +156,7 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     staff(hx,hy,tx,ty,w)
     fist(hx,hy)
     if (!w.basic&&t%2.4<.28)spark(tx+4,ty-5,1,white)
-    if (p<.47) {
-      for(let i=0;i<5;i++){
-        const a=i*PI*.4+p*5,r=16-12*charge
-        spark(tx+cos(a)*r,ty+sin(a)*r,i%2,white)
-      }
-      if(p>.2)spark(tx,ty,round(charge*3),white)
-    } else if(p<.86){
-      for(let j=7;j>=0;j--){
-        const u=clamp((p-.47)/.39-j*.042)
-        const px=tx+(enemy-tx)*u,py=ty+(targetY-ty)*u-6*sin(PI*u)
-        if(j)gem(px,py,j<4?2:1,j<4?w.light:w.dark)
-        else{
-          glow(px,py,13,w.dark+'bb')
-          gem(px,py,4,w.dark)
-          gem(px,py,3,w.light)
-          spark(px,py,5,white)
-        }
-      }
-    }
+    effects.magic(w,tx,ty,enemy,targetY,p)
   }
   // Distinct silhouettes for the two achievement blades. Icons use the same grip.
   function relicSword(at,w,t,hand){
@@ -325,31 +305,50 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     }
   }
   function fighter(x,y,t,p,pose,enemy,w){
-    const ice=w.light
-    const prep=ease(p/.28),dash=ease((p-.27)/.24),cut=ease((p-.39)/.22)
+    const blink=w.id==='void',leap=w.id==='flame',stab=w.basic
+    const prep=ease(p/.28)
+    const dash=blink?ease((p-.41)/.1):stab?ease((p-.375)/.16):ease((p-.27)/.24)
+    const cut=w.id==='sword'?ease((p-.47)/.21):leap?ease((p-.405)/.16):ease((p-.39)/.22)
     const retreat=ease((p-.78)/.46)
     const active=prep-retreat, stride=dash-retreat
-    const pivot=x+round(-2*(prep-dash)+(enemy-x-32)*stride)
-    const air=round(3*sin(dash*PI)+4*sin(retreat*PI))
+    const reach=stab?39:32
+    const pivot=x+round(-2*(prep-dash)+(enemy-x-reach)*stride)
+    const jump=leap?10*sin(PI*clamp((p-.22)/.32)):blink?0:3*sin(dash*PI)
+    const air=round(jump+4*sin(retreat*PI))
     const leg=active<.19?pose:cut>.58&&retreat<.12?'slash':dash>.15?'stride':'brace'
     shadow(pivot,y,11-air*.42)
-    if(p>.31&&p<.72){
+    if(blink&&p>.34&&p<.69){
+      const fade=1-clamp((p-.5)/.19)
+      for(let j=0;j<10;j++){
+        const py=y-3-j*3
+        const end=pivot+10-(7*j%11)
+        line(end-(end-x+9)*fade,py,end,py,0,j%3?w.dark:w.light)
+      }
+    }else if(w.threshold&&p>.31&&p<.72){
       for(let i=0;i<5;i++){
         const u=clamp((p-.31)*2.5)
-        block(pivot-17-round(u*9)-i%3,y-4-i*3,max(1,round((1-u)*10)),1,i%2?ice:'#ffb68b')
+        block(pivot-17-round(u*9)-i%3,y-4-i*3,max(1,round((1-u)*10)),1,i%2?w.light:'#ffb68b')
       }
     }
     sprite('mage-'+leg,pivot-16,y-34-air)
-    const hx=pivot+11+round(2*active+3*stride)
+    const pull=stab?7*(prep-ease((p-.47)/.065)):0
+    const hx=pivot+11+round(2*active+3*stride-pull)
     const hy=y-air-10-(pose==='up'?1:0)-round(4*active-5*(cut-retreat))
     arm(pivot,y-air,hx,hy)
-    const angle=-.91-.62*active+1.78*(cut-retreat)
-    if(p>.4&&p<.73)trail(hx,hy,angle,p,w)
+    const swing=cut-retreat
+    let angle=-.91-.62*active+1.78*swing
+    if(stab)angle=-.91+.91*active
+    if(w.id==='sword')angle=-.91+1.26*active-1.82*swing
+    if(leap)angle=-.91-1.09*active+2.28*swing
+    if(blink)angle=-.91-.22*active+1.33*swing
+    if(w.threshold){
+      if(p>.4&&p<.73)trail(hx,hy,angle,p,w)
+    }else effects.blade(w,hx,hy,angle,enemy,y,p)
     sword(hx,hy,angle,t,w)
-    if(p>.49&&p<.72){
+    if(w.threshold&&p>.49&&p<.72){
       const f=(p-.49)/.23
       const r=round(12*sin(f*PI))
-      line(enemy-r,y-10-r,enemy+r,y-10+r,1,ice)
+      line(enemy-r,y-10-r,enemy+r,y-10+r,1,w.light)
       line(enemy-r,y-10-r,enemy+r,y-10+r,0,white)
       spark(enemy,y-10,round(6*(1-f)),white)
     }
@@ -372,7 +371,7 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     if(melee)fighter(x,y,t,p,pose,enemy,w)
     else if(w.type==='bow')archer(x,y,t,p,pose,enemy,w)
     else caster(x,y,t,p,pose,enemy,y-10-lift,w)
-    if(hit||gone)burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
+    if(gone||(hit&&w.threshold))burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
   }
   function icon(w){
     if(w.type==='sword')sword(11,25,-PI/4,1,w,false)
