@@ -97,10 +97,12 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     bow(hx,hy,w,draw,w.id==='moon'?-.32*draw:0)
     fist(hx,hy)
     if(p<.48||p>1.05){
-      if(w.basic||p<.2||p>1.05)arrow(hx+11-round(10*draw),hy,w)
+      if(w.basic||w.rank===1||p<.2||p>1.05)arrow(hx+11-round(10*draw),hy,w)
       if(p<.48)fist(hx-7-round(draw*10),hy)
     }
-    effects.bowFlight(w,hx+2,hy,enemy,y-10,p)
+    if(w.rank===3)effects.master(w,hx+2,hy,enemy,y-10,p)
+    if(w.rank===1)effects.novice(w,hx+2,hy,enemy,y-10,p)
+    else effects.bowFlight(w,hx+2,hy,enemy,y-10,p)
   }
   function staff(x,y,tx,ty,w){
     const bx=x-round((tx-x)*.38),by=y+round((y-ty)*.38)
@@ -156,7 +158,9 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     staff(hx,hy,tx,ty,w)
     fist(hx,hy)
     if (!w.basic&&t%2.4<.28)spark(tx+4,ty-5,1,white)
-    effects.magic(w,tx,ty,enemy,targetY,p)
+    if(w.rank===3)effects.master(w,tx,ty,enemy,targetY,p)
+    if(w.rank===1)effects.novice(w,tx,ty,enemy,targetY,p)
+    else effects.magic(w,tx,ty,enemy,targetY,p)
   }
   // Distinct silhouettes for the two achievement blades. Icons use the same grip.
   function relicSword(at,w,t,hand){
@@ -317,14 +321,14 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     const air=round(jump+4*sin(retreat*PI))
     const leg=active<.19?pose:cut>.58&&retreat<.12?'slash':dash>.15?'stride':'brace'
     shadow(pivot,y,11-air*.42)
-    if(blink&&p>.34&&p<.69){
+    if(w.rank>1&&blink&&p>.34&&p<.69){
       const fade=1-clamp((p-.5)/.19)
       for(let j=0;j<10;j++){
         const py=y-3-j*3
         const end=pivot+10-(7*j%11)
         line(end-(end-x+9)*fade,py,end,py,0,j%3?w.dark:w.light)
       }
-    }else if(w.threshold&&p>.31&&p<.72){
+    }else if(w.rank>1&&w.threshold&&p>.31&&p<.72){
       for(let i=0;i<5;i++){
         const u=clamp((p-.31)*2.5)
         block(pivot-17-round(u*9)-i%3,y-4-i*3,max(1,round((1-u)*10)),1,i%2?w.light:'#ffb68b')
@@ -341,11 +345,12 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     if(w.id==='sword')angle=-.91+1.26*active-1.82*swing
     if(leap)angle=-.91-1.09*active+2.28*swing
     if(blink)angle=-.91-.22*active+1.33*swing
-    if(w.threshold){
+    if(w.rank===1)effects.novice(w,hx,hy,enemy,y-10,p)
+    else if(w.threshold){
       if(p>.4&&p<.73)trail(hx,hy,angle,p,w)
     }else effects.blade(w,hx,hy,angle,enemy,y,p)
     sword(hx,hy,angle,t,w)
-    if(w.threshold&&p>.49&&p<.72){
+    if(w.rank>1&&w.threshold&&p>.49&&p<.72){
       const f=(p-.49)/.23
       const r=round(12*sin(f*PI))
       line(enemy-r,y-10-r,enemy+r,y-10+r,1,w.light)
@@ -353,8 +358,8 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       spark(enemy,y-10,round(6*(1-f)),white)
     }
   }
-  function draw({x,y,t,phase:p,enemy,weapon,reward,slime}){
-    const w=ledger.weaponOf(weapon),melee=w.type==='sword', impact=p-(melee ? .535 : .86)
+  function draw({x,y,t,phase:p,enemy,weapon,reward,slime,rank=1}){
+    const w={...ledger.weaponOf(weapon),rank},melee=w.type==='sword', impact=p-(melee ? .535 : .86)
     const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
     const hit=impact>=0&&impact<.42, gone=reward&&impact>=0&&impact<.96
     // Return every species to the same hit point during a weapon strike.
@@ -377,12 +382,13 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       }
       sprite('foe:'+slime+':'+frame,enemy-13+recoil,y-23-lift)
     }
-    if(w.id==='heaven')swordRain(enemy,y-10,p)
-    if(w.id==='forge')fissure(enemy,y,p)
+    if(melee&&rank===3)effects.master(w,x,y,enemy,y-10,p)
+    if(rank>1&&w.id==='heaven')swordRain(enemy,y-10,p)
+    if(rank>1&&w.id==='forge')fissure(enemy,y,p)
     if(melee)fighter(x,y,t,p,pose,enemy,w)
     else if(w.type==='bow')archer(x,y,t,p,pose,enemy,w)
     else caster(x,y,t,p,pose,enemy,y-10-lift,w)
-    if(gone||(hit&&w.threshold))burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
+    if(gone||(hit&&rank>1&&w.threshold))burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
   }
   function icon(w){
     if(w.type==='sword')sword(11,25,-PI/4,1,w,false)

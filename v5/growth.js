@@ -43,8 +43,8 @@ const growth=(()=>{
   const last=ledger.slimeOf(kills.at(-1)?.payload.slime)
   const notes=[]
   if(result.kills)notes.push(()=>toast(result.kills===1?'讨伐史莱姆':'累计讨伐 '+result.kills+' 只史莱姆',
-   result.kills===1?(result.elite?'精英 · ':'')+last.name+'史莱姆被驱散'
-    :(result.elite?'其中 '+result.elite+' 只精英，余数留到下次':'按专注时长结算，余数留到下次'),'kill'))
+   (result.kills===1?(result.elite?'精英 · ':'')+last.name+'史莱姆':result.elite?'精英 '+result.elite+' 只':'讨伐完成')+
+   ' · 晶核 +'+ledger.dropCores(result.kills,result.elite),'kill'))
   if(result.catches){
    // 一条鱼只发一条通知：按结果标签说人话，批量时只报首次发现和刷新纪录的次数。
    const known=new Set(ledger.KINDS.map(k=>k[0]))

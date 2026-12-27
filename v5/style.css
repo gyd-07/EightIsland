@@ -507,3 +507,32 @@ dialog .places [aria-pressed=true],dialog .places button:hover{border-color:var(
 .slimeDex div:last-child b{color:#ffd673}
 @media(max-width:420px){.places{gap:7px}.slimeDex small{letter-spacing:-.5px}}
 .foe.original{aspect-ratio:34/32;object-fit:contain;object-position:50% 100%;transform-origin:center bottom;transform:scale(.765)}
+/* Weapon training room */
+.armory .arenaDemo{height:clamp(128px,22dvh,200px)}
+#technique{position:absolute;height:100%;width:auto;max-width:100%;bottom:0;image-rendering:pixelated}
+.smith{margin-bottom:12px;background:#192039;border:2px solid #455677}
+.steps{display:flex;gap:3px;background:#12172d}
+#body .steps button{flex:1;line-height:1.3;min-height:34px;padding:5px 1px;border:0;background:#354565;color:#ccd9f5}
+#body .steps button[aria-pressed=true]{background:#604775;box-shadow:inset 0 -3px #efc3ff;color:#ffedff}
+.costs,.stock{display:flex;align-items:center}
+.costs{justify-content:space-between;padding:8px 12px;gap:6px}
+.stock{line-height:1.85;gap:6px}
+.stock i{display:inline-block;width:14px;height:16px;flex-shrink:0}
+.core{background:linear-gradient(90deg,#a4fffb 25%,#4becdc 25% 50%,#219bb5 50% 75%,#3565a2 75%);clip-path:polygon(50% 0,100% 43%,100% 60%,50% 100%,0 60%,0 43%)}
+.restGem{background:#e0baff;clip-path:polygon(65% 0,46% 22%,43% 49%,57% 66%,79% 74%,100% 72%,83% 90%,56% 99%,28% 93%,6% 70%,2% 41%,15% 19%,39% 3%)}
+.stock .lack{color:#ff9e84}
+.stock .enough,.forged,.fullRank{color:#8ff6d2}
+#body .smith small{padding:0 12px 8px;font-size:12px}
+.forged{padding:0 12px 5px}
+#body .armory #upgrade{height:40px;padding:0 12px 2px;min-width:96px;clip-path:var(--cut);color:#201633;background:#dbafff;box-shadow:inset 0 3px #f1dbff,inset 0 -4px #8754c6}
+#body .armory #upgrade:disabled{opacity:1;background:#42455f;color:#b3b9d2;box-shadow:inset 0 2px #616988,inset 0 -4px #272d4a}
+#body .armory .rankTag{line-height:1.2;color:#aebfdb}
+#body .armory .r2{color:#75ffe0}
+#body .armory .r3{color:#ffce61}
+@media(max-width:460px){
+ .armory .arenaDemo{height:clamp(119px,37vw,159px)}
+ .costs{padding:6px 8px}
+ #body .armory #upgrade{min-width:84px}
+ #body .smith small{padding:0 8px 7px}
+ .stock{gap:4px}
+}

@@ -21,9 +21,9 @@ function spark(x,y,r){
 const noop=()=>{}
 const tools={block,spark,glow:noop,sprite:noop,shadow:noop,burst:noop}
 const art=env.createArsenal(tools)
-function render(weapon,enemy,phase){
+function render(weapon,enemy,phase,rank=2){
   pixels=new Set()
-  art.draw({x:32,y:70,enemy,weapon,phase,t:1.2,reward:false,elite:false})
+  art.draw({x:32,y:70,enemy,weapon,phase,t:1.2,rank,reward:false,elite:false})
   return pixels
 }
 assert.equal(ledger.STANDARD_WEAPONS.length,12)
@@ -47,3 +47,16 @@ for(const enemy of [76,98]){
   assert.equal(tracks.size,12,'impact geometry must differ even without color')
   console.log('PASS 12 distinct impact sequences and return to idle at distance',enemy-32)
 }
+for(const item of ledger.WEAPONS){
+  const steps=new Set()
+  for(let level=1;level<=ledger.maxRank(item);level++){
+    const masks=[]
+    for(let i=0;i<=30;i++){
+      masks.push([...render(item.id,98,i/24,level)].sort())
+    }
+    steps.add(JSON.stringify(masks))
+    assert.deepEqual(render(item.id,98,1.26,level),render(item.id,98,5,level))
+  }
+  assert.equal(steps.size,ledger.maxRank(item),item.name+' must change shape at each rank')
+}
+console.log('PASS 14 weapons × all available ranks have distinct animations and return to idle')

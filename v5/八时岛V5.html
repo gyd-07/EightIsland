@@ -516,6 +516,35 @@ dialog .places [aria-pressed=true],dialog .places button:hover{border-color:var(
 .slimeDex div:last-child b{color:#ffd673}
 @media(max-width:420px){.places{gap:7px}.slimeDex small{letter-spacing:-.5px}}
 .foe.original{aspect-ratio:34/32;object-fit:contain;object-position:50% 100%;transform-origin:center bottom;transform:scale(.765)}
+/* Weapon training room */
+.armory .arenaDemo{height:clamp(128px,22dvh,200px)}
+#technique{position:absolute;height:100%;width:auto;max-width:100%;bottom:0;image-rendering:pixelated}
+.smith{margin-bottom:12px;background:#192039;border:2px solid #455677}
+.steps{display:flex;gap:3px;background:#12172d}
+#body .steps button{flex:1;line-height:1.3;min-height:34px;padding:5px 1px;border:0;background:#354565;color:#ccd9f5}
+#body .steps button[aria-pressed=true]{background:#604775;box-shadow:inset 0 -3px #efc3ff;color:#ffedff}
+.costs,.stock{display:flex;align-items:center}
+.costs{justify-content:space-between;padding:8px 12px;gap:6px}
+.stock{line-height:1.85;gap:6px}
+.stock i{display:inline-block;width:14px;height:16px;flex-shrink:0}
+.core{background:linear-gradient(90deg,#a4fffb 25%,#4becdc 25% 50%,#219bb5 50% 75%,#3565a2 75%);clip-path:polygon(50% 0,100% 43%,100% 60%,50% 100%,0 60%,0 43%)}
+.restGem{background:#e0baff;clip-path:polygon(65% 0,46% 22%,43% 49%,57% 66%,79% 74%,100% 72%,83% 90%,56% 99%,28% 93%,6% 70%,2% 41%,15% 19%,39% 3%)}
+.stock .lack{color:#ff9e84}
+.stock .enough,.forged,.fullRank{color:#8ff6d2}
+#body .smith small{padding:0 12px 8px;font-size:12px}
+.forged{padding:0 12px 5px}
+#body .armory #upgrade{height:40px;padding:0 12px 2px;min-width:96px;clip-path:var(--cut);color:#201633;background:#dbafff;box-shadow:inset 0 3px #f1dbff,inset 0 -4px #8754c6}
+#body .armory #upgrade:disabled{opacity:1;background:#42455f;color:#b3b9d2;box-shadow:inset 0 2px #616988,inset 0 -4px #272d4a}
+#body .armory .rankTag{line-height:1.2;color:#aebfdb}
+#body .armory .r2{color:#75ffe0}
+#body .armory .r3{color:#ffce61}
+@media(max-width:460px){
+ .armory .arenaDemo{height:clamp(119px,37vw,159px)}
+ .costs{padding:6px 8px}
+ #body .armory #upgrade{min-width:84px}
+ #body .smith small{padding:0 8px 7px}
+ .stock{gap:4px}
+}
 
 </style>
 <!--
@@ -2263,7 +2292,162 @@ function createWeaponEffects({block,glow,spark,gem,line,dot,arrow,star}){
       if(f>0&&f<1)blaze(X,floor-2,f)
     }else if(w.id==='void'&&f>0)rift(X,Y,f)
   }
-  return {bowFlight,magic,blade}
+  // First rank keeps each element's silhouette but has only one projectile
+  // or a short contact effect. Higher ranks share the same impact clock.
+  function novice(w,x,y,X,Y,p){
+    const sword=w.type==='sword',start=w.type==='bow'?.48:.47
+    const h=(p-(sword?.535:.86))/.27
+    if(h>=1||p<start)return
+    if(h<0){
+      if(sword)return
+      const f=unit((p-start)/(.86-start))
+      const a=lerp(x,X,f),b=lerp(y,Y,f)-(w.id==='moon'?7:2)*sin(f*PI)
+      if(w.id==='woodBow')arrow(a,b,w)
+      if(w.id==='leaf')leaf(a,b,-.3)
+      if(w.id==='moon')crescent(a-3,b,5,f-.5)
+      if(w.id==='sun'){
+        line(a-9,b,a,b,1,'#ff7b2c');line(a-6,b,a,b,0,white);gem(a,b,2,gold)
+      }
+      if(w.id==='tide'){
+        gem(a,b,3,w.dark);gem(a,b,2,w.light);dot(a-1,b-1,white)
+      }
+      if(w.id==='woodWand'){gem(a,b,2,'#95de56');dot(a,b,white)}
+      if(w.id==='bloom')petal(a,b,9*f,2)
+      if(w.id==='wand'){gem(a,b,3,'#e78728');spark(a,b,4,gold)}
+      return
+    }
+    const r=round(7*sin(h*PI))
+    if(w.id==='void')line(X-r,Y+r,X+r,Y-r,1,w.light)
+    else if(w.id==='sword')gem(X,Y,round(r*.62),w.light)
+    else if(w.id==='flame'||w.id==='forge'){
+      for(const d of [-1,0,1])line(X,Y+2,X+d*r,Y-r*(d?1:1.6),0,d?gold:w.dark)
+    }else if(w.id==='heaven')line(X,Y-r*2,X,Y+r,1,w.light)
+    else if(!w.basic)rays(X,Y,5,h,2,r,w.light)
+    spark(X,Y,round((1-h)*(w.basic?3:5)),white)
+  }
+
+  // Draw the outer part of each advanced technique behind the familiar
+  // middle-rank effect, leaving the centre free for the original hit.
+  function master(w,x,y,X,Y,p){
+    if(p<.12||p>=1.25)return
+    const melee=w.type==='sword',time=melee?.535:.86
+    const f=unit((p-.48)/.38),h=unit((p-time)/(1.25-time)),k=sin(h*PI)
+    const charge=unit((p-.12)/.32)
+    const a=lerp(x,X,f),b=lerp(y,Y,f)
+    const both=[-1,1]
+    if(w.id==='leaf'){
+      for(const d of both){
+        const end=round(20*charge*(1-h))
+        for(let i=0;i<end;i++){
+          const t=i/20,u=lerp(a,x,t*.75),v=lerp(b,y,t*.75)+d*(5+9*sin(t*PI))*sin(f*PI)-5*sin(t*PI)
+          gem(u,v,1,'#248851');dot(u,v,'#d1ff74')
+        }
+        if(!h)leaf(a-3,b+d*(10+12*sin(PI*f))-6*sin(PI*f),d*(1-2*f))
+        else for(let j=0;j<3;j++){
+          const angle=d*(j*.47+1+h)
+          leaf(X+cos(angle)*17*k,Y-5+sin(angle)*16*k,angle)
+        }
+      }
+    }else if(w.id==='moon'){
+      const cx=a-4,cy=b-14*sin(PI*f)
+      const r=(9+4*charge+7*h)*(1-h*h)
+      arc(cx,cy,r,r,0,tau,0,'#cf9fff90')
+      for(const d of both){
+        const u=p*6+d*PI/2
+        crescent(cx+r*cos(u),cy+r*sin(u),round((4+2*charge)*(1-h)),u)
+        spark(cx+r*cos(u+.7),cy+r*sin(u+.7),1,white)
+      }
+    }else if(w.id==='sun'){
+      if(h<.45)for(const d of both){
+        const r=d*(10+3*sin(p*16))*charge
+        line(x-4,y+r,lerp(x,X,f*f)+11*h,lerp(y,Y,f*f)+r*(1-f),1,'#ff7b15')
+        line(x-4,y+r,lerp(x,X,f*f)+11*h,lerp(y,Y,f*f)+r*(1-f),0,white)
+        spark(x-3,y+r,2,gold)
+      }
+      if(h>0)for(let j=0;j<8;j++){
+        const u=j*PI/4+h
+        line(X+11*cos(u),Y+11*sin(u),X+(11+k*14)*cos(u),Y+(11+k*14)*sin(u),1,'#ff782d')
+        spark(X+(11+k*14)*cos(u),Y+(11+k*14)*sin(u),2,gold)
+      }
+    }else if(w.id==='sword'){
+      const r=(7+15*charge)*(1-h**3)
+      const cy=Y-8
+      for(let i=0;i<6;i++){
+        const u=i*PI/3+.52+p*.6
+        const pos=(s,v=0)=>[X+r*s*cos(u+v),cy+r*s*sin(u+v)]
+        line(...pos(.23),...pos(1),1,'#408bf2')
+        line(...pos(.23),...pos(1),0,'#ddffff')
+        for(const d of both)line(...pos(.78),...pos(.64,d*.33),0,'#9cffff')
+        line(...pos(.55),...pos(.55,PI/3),0,'#7ddcff')
+        gem(...pos(1),1,white)
+      }
+    }else if(w.id==='flame'&&h>0){
+      // Twin fans of tapering feathers rise from the impact.
+      for(const d of both)for(let i=0;i<5;i++){
+        const u=X+d*(25-i*1.4)*k,v=Y-(31-i*7)*k
+        const m=X+d*(12-i*.5)*k,n=Y-(10-i*3)*k
+        for(const [r,c] of [[2,'#bc2346'],[1,'#ff722c'],[0,'#ffeb6f']]){
+          line(X,Y,m,n,r,c);line(m,n,u,v,r,c)
+        }
+        spark(u+d*3,v-3,1,gold)
+      }
+    }else if(w.id==='void'){
+      const r=round((6+14*charge)*(1-h*h))
+      glow(X,Y,r+7,'#6d2cccda')
+      oval(X,Y,r*.82,r*.82,'#150d36de')
+      for(let i=0;i<3;i++){
+        const u=p*6+i*tau/3
+        arc(X,Y,r,r,u,1.45,1,'#9742df')
+        arc(X,Y,r+1,r+1,u,1.25,0,'#fcbeff')
+        spark(X+r*cos(u),Y+r*sin(u),2,white)
+      }
+    }else if(w.id==='tide'){
+      if(f>0)for(let j=0;j<4;j++){
+        const u=(j+1)/4,r=(6+u*9)*(1-h*h)
+        const cy=Y+7-u*(16+19*k),cx=a+sin(tau*(p+u))*4
+        arc(cx,cy,r,3,p*8+j,4.9,1,'#218edc')
+        arc(cx,cy-1,r,3,p*8+j,4.1,0,'#d4ffff')
+        gem(cx+r*cos(p*8+j),cy+3*sin(p*8+j),1,white)
+      }
+    }else if(w.id==='bloom'){
+      const cy=b-7*sin(f*PI)
+      for(let i=0;i<10;i++){
+        const u=i*PI/5-p*3,r=charge*(13+6*k)*(1-h*h*h)
+        if(i%2)leaf(a+r*cos(u),cy+r*sin(u),u+.6)
+        else petal(a+r*cos(u),cy+r*sin(u),u,4*charge)
+      }
+    }else if(w.id==='wand'){
+      for(const d of both)for(let i=0;i<2;i++){
+        const q=unit((p-.33-.12*i)/.56)
+        if(q>=1)continue
+        const u=X+d*(11+10*i)*(1-.52*q),v=Y-(1-q*q)*(36-7*i)
+        line(u,v,u+d*4,v-11*q,1,'#ff8737');line(u,v,u+d*4,v-11*q,0,white)
+        gem(u,v,4,'#e96a25');gem(u,v,3,gold);spark(u,v,4,white)
+      }
+      if(h>0)arc(X,Y,22*k,9*k,0,tau,1,'#ffdf79')
+    }else if(w.id==='forge'){
+      for(const d of both)for(let i=0;i<3;i++){
+        const q=unit((p-.21-.088*i)/.49)
+        if(q===0||q===1)continue
+        const u=X+d*(7+6*i),v=Y-31+q*q*37
+        line(u,v,u,v-12,2,'#de4129');line(u,v,u,v-10,1,gold)
+        gem(u,v,4,'#ff8729');gem(u,v,2,white)
+      }
+      if(h>0)for(let i=0;i<2;i++)arc(X,Y+7,(18+i*6)*k,4+i*2,0,tau,0,i?gold:white)
+    }else if(w.id==='heaven'){
+      const r=charge*(22-18*h)
+      arc(X,Y-8,r,r*.76,0,tau,0,'#91ffec')
+      for(let i=0;i<12;i++){
+        const u=p*2+i*PI/6
+        const at=(s,v=0)=>[X+s*cos(u)-v*sin(u),Y-8+s*sin(u)*.76+v*cos(u)]
+        line(...at(r),...at(r+10),1,'#197da1')
+        line(...at(r),...at(r+10),0,white)
+        line(...at(r+8,-2),...at(r+8,2),0,gold)
+        gem(...at(r+11),1,'#72ffdd')
+      }
+    }
+  }
+  return {bowFlight,magic,blade,novice,master}
 }
 
 </script>
@@ -2367,10 +2551,12 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     bow(hx,hy,w,draw,w.id==='moon'?-.32*draw:0)
     fist(hx,hy)
     if(p<.48||p>1.05){
-      if(w.basic||p<.2||p>1.05)arrow(hx+11-round(10*draw),hy,w)
+      if(w.basic||w.rank===1||p<.2||p>1.05)arrow(hx+11-round(10*draw),hy,w)
       if(p<.48)fist(hx-7-round(draw*10),hy)
     }
-    effects.bowFlight(w,hx+2,hy,enemy,y-10,p)
+    if(w.rank===3)effects.master(w,hx+2,hy,enemy,y-10,p)
+    if(w.rank===1)effects.novice(w,hx+2,hy,enemy,y-10,p)
+    else effects.bowFlight(w,hx+2,hy,enemy,y-10,p)
   }
   function staff(x,y,tx,ty,w){
     const bx=x-round((tx-x)*.38),by=y+round((y-ty)*.38)
@@ -2426,7 +2612,9 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     staff(hx,hy,tx,ty,w)
     fist(hx,hy)
     if (!w.basic&&t%2.4<.28)spark(tx+4,ty-5,1,white)
-    effects.magic(w,tx,ty,enemy,targetY,p)
+    if(w.rank===3)effects.master(w,tx,ty,enemy,targetY,p)
+    if(w.rank===1)effects.novice(w,tx,ty,enemy,targetY,p)
+    else effects.magic(w,tx,ty,enemy,targetY,p)
   }
   // Distinct silhouettes for the two achievement blades. Icons use the same grip.
   function relicSword(at,w,t,hand){
@@ -2587,14 +2775,14 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     const air=round(jump+4*sin(retreat*PI))
     const leg=active<.19?pose:cut>.58&&retreat<.12?'slash':dash>.15?'stride':'brace'
     shadow(pivot,y,11-air*.42)
-    if(blink&&p>.34&&p<.69){
+    if(w.rank>1&&blink&&p>.34&&p<.69){
       const fade=1-clamp((p-.5)/.19)
       for(let j=0;j<10;j++){
         const py=y-3-j*3
         const end=pivot+10-(7*j%11)
         line(end-(end-x+9)*fade,py,end,py,0,j%3?w.dark:w.light)
       }
-    }else if(w.threshold&&p>.31&&p<.72){
+    }else if(w.rank>1&&w.threshold&&p>.31&&p<.72){
       for(let i=0;i<5;i++){
         const u=clamp((p-.31)*2.5)
         block(pivot-17-round(u*9)-i%3,y-4-i*3,max(1,round((1-u)*10)),1,i%2?w.light:'#ffb68b')
@@ -2611,11 +2799,12 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     if(w.id==='sword')angle=-.91+1.26*active-1.82*swing
     if(leap)angle=-.91-1.09*active+2.28*swing
     if(blink)angle=-.91-.22*active+1.33*swing
-    if(w.threshold){
+    if(w.rank===1)effects.novice(w,hx,hy,enemy,y-10,p)
+    else if(w.threshold){
       if(p>.4&&p<.73)trail(hx,hy,angle,p,w)
     }else effects.blade(w,hx,hy,angle,enemy,y,p)
     sword(hx,hy,angle,t,w)
-    if(w.threshold&&p>.49&&p<.72){
+    if(w.rank>1&&w.threshold&&p>.49&&p<.72){
       const f=(p-.49)/.23
       const r=round(12*sin(f*PI))
       line(enemy-r,y-10-r,enemy+r,y-10+r,1,w.light)
@@ -2623,8 +2812,8 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       spark(enemy,y-10,round(6*(1-f)),white)
     }
   }
-  function draw({x,y,t,phase:p,enemy,weapon,reward,slime}){
-    const w=ledger.weaponOf(weapon),melee=w.type==='sword', impact=p-(melee ? .535 : .86)
+  function draw({x,y,t,phase:p,enemy,weapon,reward,slime,rank=1}){
+    const w={...ledger.weaponOf(weapon),rank},melee=w.type==='sword', impact=p-(melee ? .535 : .86)
     const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
     const hit=impact>=0&&impact<.42, gone=reward&&impact>=0&&impact<.96
     // Return every species to the same hit point during a weapon strike.
@@ -2647,12 +2836,13 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       }
       sprite('foe:'+slime+':'+frame,enemy-13+recoil,y-23-lift)
     }
-    if(w.id==='heaven')swordRain(enemy,y-10,p)
-    if(w.id==='forge')fissure(enemy,y,p)
+    if(melee&&rank===3)effects.master(w,x,y,enemy,y-10,p)
+    if(rank>1&&w.id==='heaven')swordRain(enemy,y-10,p)
+    if(rank>1&&w.id==='forge')fissure(enemy,y,p)
     if(melee)fighter(x,y,t,p,pose,enemy,w)
     else if(w.type==='bow')archer(x,y,t,p,pose,enemy,w)
     else caster(x,y,t,p,pose,enemy,y-10-lift,w)
-    if(gone||(hit&&w.threshold))burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
+    if(gone||(hit&&rank>1&&w.threshold))burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
   }
   function icon(w){
     if(w.type==='sword')sword(11,25,-PI/4,1,w,false)
@@ -2722,38 +2912,71 @@ const motion = (() => {
     }
   }
 
-  function sprite(id, x, y) {
-    if(id.startsWith('foe:')){
-      const [,kind,frame]=id.split(':')
-      ctx.drawImage(slimeArt.frame(kind,+frame),round(x)-4,round(y)-8)
-      return
+  // The rack uses its own canvas and cannot trigger a reward or advance a timer.
+  function painter(ctx){
+    function sprite(id, x, y) {
+      if(id.startsWith('foe:')){
+        const [,kind,frame]=id.split(':')
+        ctx.drawImage(slimeArt.frame(kind,+frame),round(x)-4,round(y)-8)
+        return
+      }
+      const img = assets.get(id)
+      if (!img?.naturalWidth) return
+      ctx.drawImage(img, round(x), round(y))
     }
-    const img = assets.get(id)
-    if (!img?.naturalWidth) return
-    ctx.drawImage(img, round(x), round(y))
-  }
-  function block(x,y,w,h,color) {
-    ctx.fillStyle = color
-    ctx.fillRect(round(x), round(y), w, h)
-  }
-  function spark(x,y,r,color) {
-    block(x-r,y,2*r+1,1,color)
-    block(x,y-r,1,2*r+1,color)
-    block(x,y,1,1,'#fffbe6')
-  }
-  function shadow(x,y,r) {
-    const radius=round(r)
-    for(let i=-2;i<=2;i++){
-      const span=radius-i*i
-      block(x-span,y+i,2*span+1,1,'#100c287a')
+    function block(x,y,w,h,color) {
+      ctx.fillStyle = color
+      ctx.fillRect(round(x), round(y), w, h)
     }
+    function spark(x,y,r,color) {
+      block(x-r,y,2*r+1,1,color)
+      block(x,y-r,1,2*r+1,color)
+      block(x,y,1,1,'#fffbe6')
+    }
+    function shadow(x,y,r) {
+      const radius=round(r)
+      for(let i=-2;i<=2;i++){
+        const span=radius-i*i
+        block(x-span,y+i,2*span+1,1,'#100c287a')
+      }
+    }
+    function glow(x,y,r,color) {
+      const aura=ctx.createRadialGradient(x,y,0,x,y,r)
+      aura.addColorStop(0,color)
+      aura.addColorStop(1,'transparent')
+      ctx.fillStyle=aura
+      ctx.fillRect(x-r,y-r,r*2,r*2)
+    }
+    function burst(x,y,progress,color) {
+      for(let i=0; i<13; i++) {
+        const a=i*2*pi/13
+        const r=progress*(17+i%4*3)
+        spark(x+Math.cos(a)*r,y+Math.sin(a)*r+9*progress*progress,progress<.45?1:0,color)
+      }
+    }
+
+    const tools={block,glow,spark,sprite,shadow,burst}
+    return {...tools,arsenal:createArsenal(tools)}
   }
-  function glow(x,y,r,color) {
-    const aura=ctx.createRadialGradient(x,y,0,x,y,r)
-    aura.addColorStop(0,color)
-    aura.addColorStop(1,'transparent')
-    ctx.fillStyle=aura
-    ctx.fillRect(x-r,y-r,r*2,r*2)
+  const {block,glow,spark,sprite,shadow,arsenal}=painter(ctx)
+  function preview(target,id,rank){
+    const pen=target.getContext('2d')
+    const art=painter(pen).arsenal
+    const start=performance.now()
+    const stillPhase=ledger.weaponOf(id).type==='sword'?.71:.69
+    let last=-100
+    function paint(now){
+      if(!target.isConnected||!target.closest('dialog')?.open)return
+      const frozen=still||reduced.matches||!visible
+      if(frozen||now-last>=1000/24){
+        const p=frozen?stillPhase:((now-start)/1000)%2.15
+        last=now
+        pen.clearRect(0,0,target.width,target.height)
+        art.draw({x:46,y:60,t:1+p,phase:p,enemy:111,slime:'bud',weapon:id,rank,reward:false})
+      }
+      if(!frozen)requestAnimationFrame(paint)
+    }
+    requestAnimationFrame(paint)
   }
   function particles(t) {
     const color = ['#daff84','#ffd587','#fff6bf'][mode]
@@ -2769,17 +2992,10 @@ const motion = (() => {
     }
     ctx.globalAlpha = 1
   }
-  function burst(x,y,progress,color) {
-    for(let i=0; i<13; i++) {
-      const a=i*2*pi/13
-      const r=progress*(17+i%4*3)
-      spark(x+Math.cos(a)*r,y+Math.sin(a)*r+9*progress*progress,progress<.45?1:0,color)
-    }
-  }
-  const arsenal=createArsenal({block,glow,spark,sprite,shadow,burst})
-  let weapon='woodBow', lastSwing=null
-  function equip(next,preview=false){
-    weapon=next
+  let weapon='woodBow', rank=1, lastSwing=null
+  function equip(next,level,preview=false){
+    weapon=next;rank=level
+    canvas.dataset.rank=rank
     canvas.dataset.equipped=weapon
     if(mode!==0||!visible)return
     const now=performance.now()
@@ -2799,7 +3015,27 @@ const motion = (() => {
     canvas.dataset.clip=phase<1.26?'attack':'idle'
     const slime=reward&&elapsed<.9?award.value:foe
     canvas.dataset.foe=slime
-    arsenal.draw({slime,x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward})
+    arsenal.draw({slime,rank:award?.rank||rank,x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward})
+    // A visual receipt for an already committed kill.
+    if(reward){
+      const age=elapsed-(ledger.weaponOf(award.weapon).type==='sword'?.535:.86)
+      if(age>0&&age<.95){
+        const n=ledger.slimeOf(award.value).elite?3:1
+        ctx.globalAlpha=Math.min(1,age*8,(.95-age)*6)
+        for(let i=0;i<n;i++){
+          const u=enemy+(i-(n-1)/2)*10*age,v=floor-11-30*age+6*age*age+i%2*5
+          glow(u,v,10,'#53fff396')
+          for(let j=-5;j<=5;j++){
+            const r=Math.round((5-Math.abs(j))*.7)
+            block(u-r-1,v+j,r*2+3,1,'#122547')
+            block(u-r,v+j,r*2+1,1,'#1986ba')
+            block(u-r,v+j,r+1,1,'#75ffdf')
+          }
+          spark(u-1,v-2,1,'#fffac1')
+        }
+        ctx.globalAlpha=1
+      }
+    }
   }
   function rest(t,x) {
     canvas.dataset.clip='rest'
@@ -2936,6 +3172,8 @@ const motion = (() => {
       award=null
       started=performance.now()
     }
+    rank=ledger.rankOfWeapon(s,s.armory.equipped)
+    canvas.dataset.rank=rank
     place=dest
     lakeId=s.lake
     mode=s.mode
@@ -2953,7 +3191,7 @@ const motion = (() => {
     }
     if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) {
       lastSwing=performance.now()
-      award={kind,value,at:lastSwing,weapon}
+      award={kind,value,at:lastSwing,weapon,rank}
     }
   }
   addEventListener('resize',resize)
@@ -2961,7 +3199,7 @@ const motion = (() => {
   document.addEventListener('visibilitychange',schedule)
   reduced.addEventListener('change',schedule)
   for(const image of assets.values()) image.addEventListener('load',schedule)
-  return {sync,play,equip}
+  return {sync,play,equip,preview}
 })()
 
 </script>
@@ -3013,7 +3251,7 @@ const ledger=(()=>{
  function encounter(arena,seq,index,roll){
   const level=levelOf(seq*KILL_STEP/60000),chance=eliteChanceAt(level)
   const elite=roll('kill',seq)<chance
-  return {elite,level,chance,arena:arena.id,slime:arena.foes[elite?2:index%2]}
+  return {elite,level,chance,cores:dropCores(1,Number(elite)),arena:arena.id,slime:arena.foes[elite?2:index%2]}
  }
  const commonCount=(arena,g)=>(g.slimes?.[arena.foes[0]]||0)+(g.slimes?.[arena.foes[1]]||0)
  function nextSlime(s){
@@ -3081,6 +3319,37 @@ const ledger=(()=>{
  const weaponOf=id=>WEAPONS.find(w=>w.id===id)
  const starters=WEAPONS.filter(w=>w.basic).map(w=>w.id)
  const blankArmory=()=>({owned:[...starters],equipped:'woodBow',draws:0,spentMs:0})
+ // Only paid ranks are stored. Every weapon starts at rank 1, including old collections.
+ // Derive both balances from settled kills and real rest, never from animations.
+ const RANKS=['','初级','中级','高级']
+ const COST=[null,null,{cores:2,minutes:30},{cores:6,minutes:90}]
+ const dropCores=(kills,elite)=>kills+elite*2
+ const maxRank=w=>w.basic?2:3
+ const rankOfWeapon=(s,id)=>s.upgrades?.[id]||1
+ function upgradeBalance(s,restMs){
+  let cores=dropCores(s.growth.kills,s.growth.elite),minutes=Math.floor(restMs/60000)
+  for(const rank of Object.values(s.upgrades||{})){
+   for(let i=2;i<=rank;i++){
+    cores-=COST[i].cores;minutes-=COST[i].minutes
+   }
+  }
+  return {cores,minutes}
+ }
+ function upgradeInfo(s,id,now){
+  const item=weaponOf(id)
+  if(!item||!s.armory.owned.includes(id))return null
+  const rank=rankOfWeapon(s,id),cap=maxRank(item)
+  const cost=rank<cap?COST[rank+1]:null
+  const rest=sumsOf(realSegs(segmentsAt(s,now)))[REST]
+  const balance=upgradeBalance(s,rest)
+  const ready=!!cost&&balance.cores>=cost.cores&&balance.minutes>=cost.minutes
+  return {rank,cap,cost,balance,ready}
+ }
+ function upgradeWeapon(s,id,now,expected){
+  const info=upgradeInfo(s,id,now)
+  if(!info?.ready||info.rank!==expected)return null
+  return {...s,upgrades:{...s.upgrades,[id]:info.rank+1}}
+ }
  const DRAW_STEP=3600000
  function charge(armory,workMs){
   const progress=Math.max(0,Math.min(DRAW_STEP,workMs-armory.spentMs))
@@ -3130,7 +3399,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -3179,6 +3448,7 @@ const ledger=(()=>{
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
   if(!s.armory)s.armory=blankArmory()
+  if(!s.upgrades)s.upgrades={}
   s.lake=lakeOf(s.lake).id
   s.arena=arenaOf(s.arena).id;s.haven=havenOf(s.haven).id
   if(!isObj(s.growth))s.growth=blankGrowth()
@@ -3764,6 +4034,20 @@ const ledger=(()=>{
    if(state.armory.draws<w.threshold&&(state.armory.owned.includes(w.id)||state.growth.ach[w.feat]))
     return bad('成就奖励与累计抽取次数不符。')
   }
+  if(s.upgrades!==undefined){
+   if(!isObj(s.upgrades))return bad('武器升级记录格式有误。')
+   state.upgrades={}
+   for(const [id,rank] of Object.entries(s.upgrades)){
+    if(!state.armory.owned.includes(id)||!isInt(rank)||rank<2||rank>maxRank(weaponOf(id)))
+     return bad('武器等级与收藏不符。')
+    state.upgrades[id]=rank
+   }
+   const balance=upgradeBalance(state,ms[REST])
+   if(balance.cores<0||balance.minutes<0){
+    if(strict)return bad('武器升级消耗超出讨伐或休息记录。')
+    warnings.push({code:'upgrade-ahead',message:'升级消耗超出记录，请核对设备时间。'})
+   }
+  }
   const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
@@ -3774,7 +4058,7 @@ const ledger=(()=>{
    missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
@@ -3832,8 +4116,8 @@ const growth=(()=>{
   const last=ledger.slimeOf(kills.at(-1)?.payload.slime)
   const notes=[]
   if(result.kills)notes.push(()=>toast(result.kills===1?'讨伐史莱姆':'累计讨伐 '+result.kills+' 只史莱姆',
-   result.kills===1?(result.elite?'精英 · ':'')+last.name+'史莱姆被驱散'
-    :(result.elite?'其中 '+result.elite+' 只精英，余数留到下次':'按专注时长结算，余数留到下次'),'kill'))
+   (result.kills===1?(result.elite?'精英 · ':'')+last.name+'史莱姆':result.elite?'精英 '+result.elite+' 只':'讨伐完成')+
+   ' · 晶核 +'+ledger.dropCores(result.kills,result.elite),'kill'))
   if(result.catches){
    // 一条鱼只发一条通知：按结果标签说人话，批量时只报首次发现和刷新纪录的次数。
    const known=new Set(ledger.KINDS.map(k=>k[0]))
@@ -3992,18 +4276,71 @@ const armoryUI=(()=>{
   icons.set('room',c.toDataURL())
   return icons.get('room')
  }
+ const techniques={
+  woodBow:['木箭'],leaf:['飞叶','藤影追击'],moon:['月牙','三星绕月'],sun:['火矢','日轮齐射'],
+  woodSword:['突刺'],sword:['寒锋','六芒冰阵'],flame:['火星斩','焰翼天翔'],void:['影切','夜幕吞星'],
+  woodWand:['光点'],tide:['水滴','怒潮龙卷'],bloom:['飞花','花海回旋'],wand:['星火','群星坠落'],
+  forge:['熔金斩','天火铸炉'],heaven:['剑气','太虚剑阵']
+ }
+ const move=(w,n)=>n===2?w.move:techniques[w.id][n===1?0:1]
+ let previewRank=0,success=''
+ function smith(w,info,n){
+  const {rank,cap,cost,balance:b,ready}=info
+  const tabs=Array.from({length:cap},(_,i)=>{
+   const k=i+1
+   return '<button data-rank="'+k+'" aria-pressed="'+(k===n)+'">'+ledger.RANKS[k]+(k===rank?' · 当前':' · 预览')+'</button>'
+  }).join('')
+  const button=cost?'<button id="upgrade" data-from="'+rank+'" '+(!ready||blocked||conflict?'disabled':'')+'>升至'+ledger.RANKS[rank+1]+'</button>':'<b class="fullRank">已满级</b>'
+  const counter=(value,need)=>'<b class="'+(value<need?'lack':'enough')+'">'+value+'</b>'+(need?' / '+need:'')
+  return '<div class="smith">'+
+   '<div class="steps" aria-label="招式预览">'+tabs+'</div>'+
+   '<div class="costs"><div><div class="stock"><i class="core"></i>晶核 '+counter(b.cores,cost?.cores)+'</div>'+
+   '<div class="stock"><i class="restGem"></i>休息 '+counter(b.minutes,cost?.minutes)+' 分钟</div></div>'+button+'</div>'+
+   (success?'<div class="forged" role="status">★ '+success+'</div>':'')+
+   '<small>'+(cost?'可用量 / 所需量。':w.basic?'木质武器最高为中级。':'高级招式已解锁。')+
+    '普通怪掉 1 枚，精英掉 3 枚。仅计真实休息，升级不改历史记录。</small></div>'
+ }
+ function preview(){
+  const c=$('#technique')
+  if(c)motion.preview(c,selected,Number(c.dataset.level))
+ }
+ function refreshMaterials(){
+  if(modal.open&&activePanel==='armory'&&selected&&$('.smith'))renderPanel(true)
+ }
+ function upgrade(button){
+  const id=selected,from=Number(button.dataset.from)
+  button.disabled=true
+  withLock(()=>{
+   if(reconcile()||blocked||conflict||!modal.open||activePanel!=='armory'||state.mode!==ledger.WORK||selected!==id)return
+   const next=ledger.upgradeWeapon(state,id,Date.now(),from)
+   if(!next){renderPanel(true);return}
+   if(!save(next)){
+    $('#armError').textContent=conflict?'存档已更新，请刷新。':'保存失败，未消耗晶核或休息额度。'
+    button.disabled=conflict
+    return
+   }
+   state=next;previewRank=from+1;won=null
+   const item=ledger.weaponOf(id)
+   success=item.name+'已升至'+ledger.RANKS[previewRank]+' · '+move(item,previewRank)
+   onSync();renderPanel()
+   $('#wear')?.focus({preventScroll:true})
+  }).catch(()=>{
+   if($('#armError'))$('#armError').textContent='升级未完成，请重新打开武器库核对。'
+  })
+ }
  let selected='',won=null
  const chest=()=>!selected
  function show(id=''){
-  selected=id;won=null
+  selected=id;won=null;previewRank=0;success=''
   openPanel('armory')
  }
  function onSync(){
   const w=ledger.weaponOf(state.armory.equipped)
   $('#rack img').src=art(w.id)
-  $('#rack').title='武器库 · 已装备'+w.name
+  const rank=ledger.rankOfWeapon(state,w.id)
+  $('#rack').title='武器库 · '+w.name+' · '+ledger.RANKS[rank]
   $('#chest img').src=art('chest')
-  if($('#actors').dataset.equipped!==w.id)motion.equip(w.id)
+  if($('#actors').dataset.equipped!==w.id||Number($('#actors').dataset.rank)!==rank)motion.equip(w.id,rank)
  }
  function leftText(ms){
   const s=Math.ceil(ms/1000)
@@ -4027,42 +4364,53 @@ const armoryUI=(()=>{
  function view(){
   const a=state.armory,w=ledger.weaponOf(selected)
   const owned=a.owned.includes(selected),equipped=a.equipped===selected
+  const info=owned?ledger.upgradeInfo(state,selected,Date.now()):null
+  const n=previewRank||info?.rank||1
+  const demo=owned&&!won
   const title=chest()?'专注宝箱':w.name
   const sub=chest()?'九件进阶武器等概率抽取，可重复':
-    (w.threshold?'成就专属':w.basic?'初始':'进阶')+' · '+w.move
+    (owned?ledger.RANKS[n]+(n!==info.rank?'预览':''):w.threshold?'成就专属':w.basic?'初始':'进阶')+' · '+move(w,n)
   const badge=won?(won.fresh?'新武器入库':'重复抽取 · 已计数'):equipped?'已装备':owned?'已拥有':'未获得'
   const action=chest()?'':owned?'<button id="wear" '+(conflict||blocked?'disabled':'')+'>'+
-   (state.sprites?(equipped?'试招':'装备并试招'):(equipped?'已装备':'装备'))+'</button>':'<span class="lockedText">'+(w?.threshold?'成就奖励':'宝箱中获得')+'</span>'
+   (state.sprites?(equipped?(n!==info.rank?'试招 · '+ledger.RANKS[info.rank]:'试招'):'装备并试招'):(equipped?'已装备':'装备'))+'</button>':'<span class="lockedText">'+(w?.threshold?'成就奖励':'宝箱中获得')+'</span>'
   const collected=ledger.STANDARD_WEAPONS.filter(item=>a.owned.includes(item.id)).length
   const rewards=ledger.PRIZES.filter(item=>!item.hidden||a.owned.includes(item.id)).map(item=>{
    const has=a.owned.includes(item.id)
-   const desc=has?(a.equipped===item.id?'已装备':'已入库'):'再抽 '+(item.threshold-a.draws)+' 把可得'
+   const desc=has?(a.equipped===item.id?'已装备 · ':'')+ledger.RANKS[ledger.rankOfWeapon(state,item.id)]:'再抽 '+(item.threshold-a.draws)+' 把可得'
    return '<button class="relic" style="--shine:'+item.light+'" data-item="'+item.id+'" aria-pressed="'+(selected===item.id)+'"><img alt="" src="'+art(item.id)+'"><span><b>'+item.name+'</b><small>'+item.achievement+' · '+desc+'</small></span></button>'
   }).join('')
   const banner=(won?.rewards||[]).map(item=>'<button class="prizeDrop" data-item="'+item.id+'"><img alt="" src="'+art(item.id)+'"><span>★ '+item.achievement+'<small>额外奖励 · '+item.name+' 已入库</small></span><b>查看 ▶</b></button>').join('')
   const ordinary=won?.achieved.filter(x=>!x.reward)||[]
   const cards=ledger.STANDARD_WEAPONS.map(item=>{
    const has=a.owned.includes(item.id),using=a.equipped===item.id
-   return '<button data-item="'+item.id+'" class="'+(has?'owned':'locked')+(using?' inUse':'')+'" aria-pressed="'+(selected===item.id)+'" aria-label="'+item.name+'，'+(using?'已装备':has?'已拥有':'未获得')+'"><img alt="" src="'+art(item.id)+'"><span>'+item.name+'</span></button>'
+   return '<button data-item="'+item.id+'" class="'+(has?'owned':'locked')+(using?' inUse':'')+'" aria-pressed="'+(selected===item.id)+'" aria-label="'+item.name+'，'+(using?'已装备':has?'已拥有':'未获得')+'"><img alt="" src="'+art(item.id)+'"><span>'+item.name+'</span>'+(has?'<small class="rankTag r'+ledger.rankOfWeapon(state,item.id)+'">'+ledger.RANKS[ledger.rankOfWeapon(state,item.id)]+'</small>':'')+'</button>'
   }).join('')
   return '<div class="armory">'+
-   '<div class="showcase" style="--glow:'+(w?.light||'#ffd264')+';background-image:url('+backdrop()+')">'+
-    '<img class="'+(won?'reveal':'')+'" alt="" src="'+art(selected||'chest')+'">'+
+   '<div class="showcase'+(demo?' arenaDemo':'')+'" style="--glow:'+(w?.light||'#ffd264')+';background-image:url('+backdrop()+')">'+
+    (demo?'<canvas id="technique" width="160" height="70" data-level="'+n+'" aria-label="'+w.name+ledger.RANKS[n]+'招式预览"></canvas>':
+    '<img class="'+(won?'reveal':'')+'" alt="" src="'+art(selected||'chest')+'">')+
     (won?'<img class="lid" alt="" src="'+art('chest')+'"><img class="boxBase" alt="" src="'+art('chest')+'"><i class="flash"></i>':'')+
     (chest()?'':'<span>'+badge+'</span>')+'</div>'+
    '<div class="itemTitle" role="status"><div><b>'+title+'</b><small>'+sub+'</small></div>'+action+'</div>'+
+   (info?smith(w,info,n):'')+
+   '<div id="armError" role="alert"></div>'+
    banner+(ordinary.length?'<div class="unlocks">★ 达成成就　'+ordinary.map(x=>x.name).join(' · ')+'</div>':'')+
    '<div id="charge" role="group" aria-label="专注宝箱"><div><div id="balance"></div><div class="chargeBar"><i></i></div></div><button id="draw" disabled>抽取武器</button></div>'+
    '<small class="rules">工作满 1 小时可抽一次，机会不叠加。重复抽取也计数。</small>'+
-   '<div id="armError" role="alert"></div>'+
    '<div class="shelfTitle"><span>成就专属</span><span>累计抽取 '+a.draws+' 把</span></div>'+
    '<div class="relics">'+rewards+'</div>'+
    '<div class="shelfTitle regular"><span>常规收藏　'+collected+' / '+ledger.STANDARD_WEAPONS.length+'</span><span>已装备 · '+ledger.weaponOf(a.equipped).name+'</span></div>'+
    '<div class="armGrid">'+cards+'</div></div>'
  }
  function handle(button){
+  if(button.dataset.rank){
+   previewRank=Number(button.dataset.rank);success='';won=null
+   renderPanel(true)
+   return
+  }
+  if(button.id==='upgrade'){upgrade(button);return}
   if(button.dataset.item){
-   selected=button.dataset.item;won=null
+   selected=button.dataset.item;won=null;previewRank=0;success=''
    renderPanel(true)
    content.scrollTop=0
    return
@@ -4083,20 +4431,20 @@ const armoryUI=(()=>{
    }
    state=next
    if(drawing){
-    selected=result.item.id;won=result
+    selected=result.item.id;won=result;previewRank=0;success=''
     renderPanel()
     $('#wear')?.focus({preventScroll:true})
    }else{
     modal.close()
     onSync()
-    motion.equip(id,true)
+    motion.equip(id,ledger.rankOfWeapon(state,id),true)
    }
    tick(ledger.stats(state,Date.now()).ms[0])
   }).catch(()=>{
    if($('#armError'))$('#armError').textContent='操作未完成，请刷新后核对武器库。'
   })
  }
- return {view,show,onSync,tick,handle}
+ return {view,show,onSync,tick,handle,preview,refreshMaterials}
 })()
 
 </script>
@@ -4178,6 +4526,7 @@ function setConflict(value=true){
  conflict=value
  $('#toggle').disabled=value
  for(const tab of [...tabs,...slots,$('#changeLake'),$('#changeScene')])tab.disabled=value
+ if(value)for(const b of modal.querySelectorAll('#upgrade,#draw,#wear'))b.disabled=true
  paintWarning()
 }
 // 每次写入都先核对修订号：别的标签页写过就退回只读，不覆盖别人的记录。
@@ -4342,6 +4691,7 @@ function paintBadges(now=Date.now()){
 function settle(now=Date.now()){
  const r=growth.settle(now)
  if(r.kills){
+  armoryUI.refreshMaterials()
   motion.play('kill',r.events.filter(e=>e.kind==='kill').at(-1).payload.slime,ledger.nextSlime(state))
   if(modal.open&&(activePanel==='places'||(activePanel==='growth'&&section===0)))renderPanel(true)
  }
@@ -4676,7 +5026,7 @@ function recentView(s){
   if(e.kind==='catch'){
    if(p.tag==='first'||p.tag==='record')rows.push({at:e.occurredAt,mode:e.mode,what:esc(p.name)+' · '+esc(p.size)+' cm',code:p.tag==='first'?'首次发现':'刷新纪录'})
    else rep.push(e)
-  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:p.elite?'精英':'讨伐'})
+  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:(p.elite?'精英':'讨伐')+' · 晶核 +'+ledger.dropCores(1,Number(!!p.elite))})
   else if(e.kind==='mark')marks.push(e)
  }
  let html='<div class="rowtitle">最近结算<span>共 '+s.events.length+' 条</span></div>'+rows.slice(0,5).map(r=>
@@ -4697,7 +5047,7 @@ function slimeView(s){
   }).join('')+'</div>').join('')+
   '<div class="record"><b>首次讨伐</b><span>'+(C.firstKillAt?shortDate(C.firstKillAt):'未记录')+'</span><code>共 '+C.kills+' 只</code></div>'+
   '<div class="milestones">'+ms.map(([id,t])=>'<div class="'+(got(id)?'earned':'')+'"><b>'+(got(id)?'★ ':'☆ ')+t+'</b></div>').join('')+'</div>'+
-  '<p class="note">只做图鉴标记，不额外发放经验；普通施法不会写入图鉴。</p>'
+  '<p class="note">每次讨伐获得 1 枚晶核，精英掉落 3 枚。试招不会掉落材料。</p>'
 }
 // 界面只读摘要：成长手册的每个数字都来自 ledger.summary，不再直接翻存档里的成长字段。
 function growthView(){
@@ -4764,10 +5114,10 @@ function settingsView(){
 function renderPanel(keep=false){
  const html={places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake','item','place'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake','item','place','rank'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
- if(activePanel==='armory')armoryUI.tick(ledger.stats(state,Date.now()).ms[0])
+ if(activePanel==='armory'){armoryUI.tick(ledger.stats(state,Date.now()).ms[0]);armoryUI.preview()}
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
  content.scrollTop=keep?scroll:0

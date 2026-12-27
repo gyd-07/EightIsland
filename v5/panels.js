@@ -187,7 +187,7 @@ function recentView(s){
   if(e.kind==='catch'){
    if(p.tag==='first'||p.tag==='record')rows.push({at:e.occurredAt,mode:e.mode,what:esc(p.name)+' · '+esc(p.size)+' cm',code:p.tag==='first'?'首次发现':'刷新纪录'})
    else rep.push(e)
-  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:p.elite?'精英':'讨伐'})
+  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:(p.elite?'精英':'讨伐')+' · 晶核 +'+ledger.dropCores(1,Number(!!p.elite))})
   else if(e.kind==='mark')marks.push(e)
  }
  let html='<div class="rowtitle">最近结算<span>共 '+s.events.length+' 条</span></div>'+rows.slice(0,5).map(r=>
@@ -208,7 +208,7 @@ function slimeView(s){
   }).join('')+'</div>').join('')+
   '<div class="record"><b>首次讨伐</b><span>'+(C.firstKillAt?shortDate(C.firstKillAt):'未记录')+'</span><code>共 '+C.kills+' 只</code></div>'+
   '<div class="milestones">'+ms.map(([id,t])=>'<div class="'+(got(id)?'earned':'')+'"><b>'+(got(id)?'★ ':'☆ ')+t+'</b></div>').join('')+'</div>'+
-  '<p class="note">只做图鉴标记，不额外发放经验；普通施法不会写入图鉴。</p>'
+  '<p class="note">每次讨伐获得 1 枚晶核，精英掉落 3 枚。试招不会掉落材料。</p>'
 }
 // 界面只读摘要：成长手册的每个数字都来自 ledger.summary，不再直接翻存档里的成长字段。
 function growthView(){
@@ -275,10 +275,10 @@ function settingsView(){
 function renderPanel(keep=false){
  const html={places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake','item','place'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake','item','place','rank'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
- if(activePanel==='armory')armoryUI.tick(ledger.stats(state,Date.now()).ms[0])
+ if(activePanel==='armory'){armoryUI.tick(ledger.stats(state,Date.now()).ms[0]);armoryUI.preview()}
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
  content.scrollTop=keep?scroll:0

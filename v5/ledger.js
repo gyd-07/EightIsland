@@ -45,7 +45,7 @@ const ledger=(()=>{
  function encounter(arena,seq,index,roll){
   const level=levelOf(seq*KILL_STEP/60000),chance=eliteChanceAt(level)
   const elite=roll('kill',seq)<chance
-  return {elite,level,chance,arena:arena.id,slime:arena.foes[elite?2:index%2]}
+  return {elite,level,chance,cores:dropCores(1,Number(elite)),arena:arena.id,slime:arena.foes[elite?2:index%2]}
  }
  const commonCount=(arena,g)=>(g.slimes?.[arena.foes[0]]||0)+(g.slimes?.[arena.foes[1]]||0)
  function nextSlime(s){
@@ -113,6 +113,37 @@ const ledger=(()=>{
  const weaponOf=id=>WEAPONS.find(w=>w.id===id)
  const starters=WEAPONS.filter(w=>w.basic).map(w=>w.id)
  const blankArmory=()=>({owned:[...starters],equipped:'woodBow',draws:0,spentMs:0})
+ // Only paid ranks are stored. Every weapon starts at rank 1, including old collections.
+ // Derive both balances from settled kills and real rest, never from animations.
+ const RANKS=['','初级','中级','高级']
+ const COST=[null,null,{cores:2,minutes:30},{cores:6,minutes:90}]
+ const dropCores=(kills,elite)=>kills+elite*2
+ const maxRank=w=>w.basic?2:3
+ const rankOfWeapon=(s,id)=>s.upgrades?.[id]||1
+ function upgradeBalance(s,restMs){
+  let cores=dropCores(s.growth.kills,s.growth.elite),minutes=Math.floor(restMs/60000)
+  for(const rank of Object.values(s.upgrades||{})){
+   for(let i=2;i<=rank;i++){
+    cores-=COST[i].cores;minutes-=COST[i].minutes
+   }
+  }
+  return {cores,minutes}
+ }
+ function upgradeInfo(s,id,now){
+  const item=weaponOf(id)
+  if(!item||!s.armory.owned.includes(id))return null
+  const rank=rankOfWeapon(s,id),cap=maxRank(item)
+  const cost=rank<cap?COST[rank+1]:null
+  const rest=sumsOf(realSegs(segmentsAt(s,now)))[REST]
+  const balance=upgradeBalance(s,rest)
+  const ready=!!cost&&balance.cores>=cost.cores&&balance.minutes>=cost.minutes
+  return {rank,cap,cost,balance,ready}
+ }
+ function upgradeWeapon(s,id,now,expected){
+  const info=upgradeInfo(s,id,now)
+  if(!info?.ready||info.rank!==expected)return null
+  return {...s,upgrades:{...s.upgrades,[id]:info.rank+1}}
+ }
  const DRAW_STEP=3600000
  function charge(armory,workMs){
   const progress=Math.max(0,Math.min(DRAW_STEP,workMs-armory.spentMs))
@@ -162,7 +193,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -211,6 +242,7 @@ const ledger=(()=>{
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
   if(!s.armory)s.armory=blankArmory()
+  if(!s.upgrades)s.upgrades={}
   s.lake=lakeOf(s.lake).id
   s.arena=arenaOf(s.arena).id;s.haven=havenOf(s.haven).id
   if(!isObj(s.growth))s.growth=blankGrowth()
@@ -796,6 +828,20 @@ const ledger=(()=>{
    if(state.armory.draws<w.threshold&&(state.armory.owned.includes(w.id)||state.growth.ach[w.feat]))
     return bad('成就奖励与累计抽取次数不符。')
   }
+  if(s.upgrades!==undefined){
+   if(!isObj(s.upgrades))return bad('武器升级记录格式有误。')
+   state.upgrades={}
+   for(const [id,rank] of Object.entries(s.upgrades)){
+    if(!state.armory.owned.includes(id)||!isInt(rank)||rank<2||rank>maxRank(weaponOf(id)))
+     return bad('武器等级与收藏不符。')
+    state.upgrades[id]=rank
+   }
+   const balance=upgradeBalance(state,ms[REST])
+   if(balance.cores<0||balance.minutes<0){
+    if(strict)return bad('武器升级消耗超出讨伐或休息记录。')
+    warnings.push({code:'upgrade-ahead',message:'升级消耗超出记录，请核对设备时间。'})
+   }
+  }
   const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
@@ -806,7 +852,7 @@ const ledger=(()=>{
    missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,

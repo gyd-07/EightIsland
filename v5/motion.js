@@ -56,38 +56,71 @@ const motion = (() => {
     }
   }
 
-  function sprite(id, x, y) {
-    if(id.startsWith('foe:')){
-      const [,kind,frame]=id.split(':')
-      ctx.drawImage(slimeArt.frame(kind,+frame),round(x)-4,round(y)-8)
-      return
+  // The rack uses its own canvas and cannot trigger a reward or advance a timer.
+  function painter(ctx){
+    function sprite(id, x, y) {
+      if(id.startsWith('foe:')){
+        const [,kind,frame]=id.split(':')
+        ctx.drawImage(slimeArt.frame(kind,+frame),round(x)-4,round(y)-8)
+        return
+      }
+      const img = assets.get(id)
+      if (!img?.naturalWidth) return
+      ctx.drawImage(img, round(x), round(y))
     }
-    const img = assets.get(id)
-    if (!img?.naturalWidth) return
-    ctx.drawImage(img, round(x), round(y))
-  }
-  function block(x,y,w,h,color) {
-    ctx.fillStyle = color
-    ctx.fillRect(round(x), round(y), w, h)
-  }
-  function spark(x,y,r,color) {
-    block(x-r,y,2*r+1,1,color)
-    block(x,y-r,1,2*r+1,color)
-    block(x,y,1,1,'#fffbe6')
-  }
-  function shadow(x,y,r) {
-    const radius=round(r)
-    for(let i=-2;i<=2;i++){
-      const span=radius-i*i
-      block(x-span,y+i,2*span+1,1,'#100c287a')
+    function block(x,y,w,h,color) {
+      ctx.fillStyle = color
+      ctx.fillRect(round(x), round(y), w, h)
     }
+    function spark(x,y,r,color) {
+      block(x-r,y,2*r+1,1,color)
+      block(x,y-r,1,2*r+1,color)
+      block(x,y,1,1,'#fffbe6')
+    }
+    function shadow(x,y,r) {
+      const radius=round(r)
+      for(let i=-2;i<=2;i++){
+        const span=radius-i*i
+        block(x-span,y+i,2*span+1,1,'#100c287a')
+      }
+    }
+    function glow(x,y,r,color) {
+      const aura=ctx.createRadialGradient(x,y,0,x,y,r)
+      aura.addColorStop(0,color)
+      aura.addColorStop(1,'transparent')
+      ctx.fillStyle=aura
+      ctx.fillRect(x-r,y-r,r*2,r*2)
+    }
+    function burst(x,y,progress,color) {
+      for(let i=0; i<13; i++) {
+        const a=i*2*pi/13
+        const r=progress*(17+i%4*3)
+        spark(x+Math.cos(a)*r,y+Math.sin(a)*r+9*progress*progress,progress<.45?1:0,color)
+      }
+    }
+
+    const tools={block,glow,spark,sprite,shadow,burst}
+    return {...tools,arsenal:createArsenal(tools)}
   }
-  function glow(x,y,r,color) {
-    const aura=ctx.createRadialGradient(x,y,0,x,y,r)
-    aura.addColorStop(0,color)
-    aura.addColorStop(1,'transparent')
-    ctx.fillStyle=aura
-    ctx.fillRect(x-r,y-r,r*2,r*2)
+  const {block,glow,spark,sprite,shadow,arsenal}=painter(ctx)
+  function preview(target,id,rank){
+    const pen=target.getContext('2d')
+    const art=painter(pen).arsenal
+    const start=performance.now()
+    const stillPhase=ledger.weaponOf(id).type==='sword'?.71:.69
+    let last=-100
+    function paint(now){
+      if(!target.isConnected||!target.closest('dialog')?.open)return
+      const frozen=still||reduced.matches||!visible
+      if(frozen||now-last>=1000/24){
+        const p=frozen?stillPhase:((now-start)/1000)%2.15
+        last=now
+        pen.clearRect(0,0,target.width,target.height)
+        art.draw({x:46,y:60,t:1+p,phase:p,enemy:111,slime:'bud',weapon:id,rank,reward:false})
+      }
+      if(!frozen)requestAnimationFrame(paint)
+    }
+    requestAnimationFrame(paint)
   }
   function particles(t) {
     const color = ['#daff84','#ffd587','#fff6bf'][mode]
@@ -103,17 +136,10 @@ const motion = (() => {
     }
     ctx.globalAlpha = 1
   }
-  function burst(x,y,progress,color) {
-    for(let i=0; i<13; i++) {
-      const a=i*2*pi/13
-      const r=progress*(17+i%4*3)
-      spark(x+Math.cos(a)*r,y+Math.sin(a)*r+9*progress*progress,progress<.45?1:0,color)
-    }
-  }
-  const arsenal=createArsenal({block,glow,spark,sprite,shadow,burst})
-  let weapon='woodBow', lastSwing=null
-  function equip(next,preview=false){
-    weapon=next
+  let weapon='woodBow', rank=1, lastSwing=null
+  function equip(next,level,preview=false){
+    weapon=next;rank=level
+    canvas.dataset.rank=rank
     canvas.dataset.equipped=weapon
     if(mode!==0||!visible)return
     const now=performance.now()
@@ -133,7 +159,27 @@ const motion = (() => {
     canvas.dataset.clip=phase<1.26?'attack':'idle'
     const slime=reward&&elapsed<.9?award.value:foe
     canvas.dataset.foe=slime
-    arsenal.draw({slime,x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward})
+    arsenal.draw({slime,rank:award?.rank||rank,x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward})
+    // A visual receipt for an already committed kill.
+    if(reward){
+      const age=elapsed-(ledger.weaponOf(award.weapon).type==='sword'?.535:.86)
+      if(age>0&&age<.95){
+        const n=ledger.slimeOf(award.value).elite?3:1
+        ctx.globalAlpha=Math.min(1,age*8,(.95-age)*6)
+        for(let i=0;i<n;i++){
+          const u=enemy+(i-(n-1)/2)*10*age,v=floor-11-30*age+6*age*age+i%2*5
+          glow(u,v,10,'#53fff396')
+          for(let j=-5;j<=5;j++){
+            const r=Math.round((5-Math.abs(j))*.7)
+            block(u-r-1,v+j,r*2+3,1,'#122547')
+            block(u-r,v+j,r*2+1,1,'#1986ba')
+            block(u-r,v+j,r+1,1,'#75ffdf')
+          }
+          spark(u-1,v-2,1,'#fffac1')
+        }
+        ctx.globalAlpha=1
+      }
+    }
   }
   function rest(t,x) {
     canvas.dataset.clip='rest'
@@ -270,6 +316,8 @@ const motion = (() => {
       award=null
       started=performance.now()
     }
+    rank=ledger.rankOfWeapon(s,s.armory.equipped)
+    canvas.dataset.rank=rank
     place=dest
     lakeId=s.lake
     mode=s.mode
@@ -287,7 +335,7 @@ const motion = (() => {
     }
     if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) {
       lastSwing=performance.now()
-      award={kind,value,at:lastSwing,weapon}
+      award={kind,value,at:lastSwing,weapon,rank}
     }
   }
   addEventListener('resize',resize)
@@ -295,5 +343,5 @@ const motion = (() => {
   document.addEventListener('visibilitychange',schedule)
   reduced.addEventListener('change',schedule)
   for(const image of assets.values()) image.addEventListener('load',schedule)
-  return {sync,play,equip}
+  return {sync,play,equip,preview}
 })()

@@ -310,5 +310,160 @@ function createWeaponEffects({block,glow,spark,gem,line,dot,arrow,star}){
       if(f>0&&f<1)blaze(X,floor-2,f)
     }else if(w.id==='void'&&f>0)rift(X,Y,f)
   }
-  return {bowFlight,magic,blade}
+  // First rank keeps each element's silhouette but has only one projectile
+  // or a short contact effect. Higher ranks share the same impact clock.
+  function novice(w,x,y,X,Y,p){
+    const sword=w.type==='sword',start=w.type==='bow'?.48:.47
+    const h=(p-(sword?.535:.86))/.27
+    if(h>=1||p<start)return
+    if(h<0){
+      if(sword)return
+      const f=unit((p-start)/(.86-start))
+      const a=lerp(x,X,f),b=lerp(y,Y,f)-(w.id==='moon'?7:2)*sin(f*PI)
+      if(w.id==='woodBow')arrow(a,b,w)
+      if(w.id==='leaf')leaf(a,b,-.3)
+      if(w.id==='moon')crescent(a-3,b,5,f-.5)
+      if(w.id==='sun'){
+        line(a-9,b,a,b,1,'#ff7b2c');line(a-6,b,a,b,0,white);gem(a,b,2,gold)
+      }
+      if(w.id==='tide'){
+        gem(a,b,3,w.dark);gem(a,b,2,w.light);dot(a-1,b-1,white)
+      }
+      if(w.id==='woodWand'){gem(a,b,2,'#95de56');dot(a,b,white)}
+      if(w.id==='bloom')petal(a,b,9*f,2)
+      if(w.id==='wand'){gem(a,b,3,'#e78728');spark(a,b,4,gold)}
+      return
+    }
+    const r=round(7*sin(h*PI))
+    if(w.id==='void')line(X-r,Y+r,X+r,Y-r,1,w.light)
+    else if(w.id==='sword')gem(X,Y,round(r*.62),w.light)
+    else if(w.id==='flame'||w.id==='forge'){
+      for(const d of [-1,0,1])line(X,Y+2,X+d*r,Y-r*(d?1:1.6),0,d?gold:w.dark)
+    }else if(w.id==='heaven')line(X,Y-r*2,X,Y+r,1,w.light)
+    else if(!w.basic)rays(X,Y,5,h,2,r,w.light)
+    spark(X,Y,round((1-h)*(w.basic?3:5)),white)
+  }
+
+  // Draw the outer part of each advanced technique behind the familiar
+  // middle-rank effect, leaving the centre free for the original hit.
+  function master(w,x,y,X,Y,p){
+    if(p<.12||p>=1.25)return
+    const melee=w.type==='sword',time=melee?.535:.86
+    const f=unit((p-.48)/.38),h=unit((p-time)/(1.25-time)),k=sin(h*PI)
+    const charge=unit((p-.12)/.32)
+    const a=lerp(x,X,f),b=lerp(y,Y,f)
+    const both=[-1,1]
+    if(w.id==='leaf'){
+      for(const d of both){
+        const end=round(20*charge*(1-h))
+        for(let i=0;i<end;i++){
+          const t=i/20,u=lerp(a,x,t*.75),v=lerp(b,y,t*.75)+d*(5+9*sin(t*PI))*sin(f*PI)-5*sin(t*PI)
+          gem(u,v,1,'#248851');dot(u,v,'#d1ff74')
+        }
+        if(!h)leaf(a-3,b+d*(10+12*sin(PI*f))-6*sin(PI*f),d*(1-2*f))
+        else for(let j=0;j<3;j++){
+          const angle=d*(j*.47+1+h)
+          leaf(X+cos(angle)*17*k,Y-5+sin(angle)*16*k,angle)
+        }
+      }
+    }else if(w.id==='moon'){
+      const cx=a-4,cy=b-14*sin(PI*f)
+      const r=(9+4*charge+7*h)*(1-h*h)
+      arc(cx,cy,r,r,0,tau,0,'#cf9fff90')
+      for(const d of both){
+        const u=p*6+d*PI/2
+        crescent(cx+r*cos(u),cy+r*sin(u),round((4+2*charge)*(1-h)),u)
+        spark(cx+r*cos(u+.7),cy+r*sin(u+.7),1,white)
+      }
+    }else if(w.id==='sun'){
+      if(h<.45)for(const d of both){
+        const r=d*(10+3*sin(p*16))*charge
+        line(x-4,y+r,lerp(x,X,f*f)+11*h,lerp(y,Y,f*f)+r*(1-f),1,'#ff7b15')
+        line(x-4,y+r,lerp(x,X,f*f)+11*h,lerp(y,Y,f*f)+r*(1-f),0,white)
+        spark(x-3,y+r,2,gold)
+      }
+      if(h>0)for(let j=0;j<8;j++){
+        const u=j*PI/4+h
+        line(X+11*cos(u),Y+11*sin(u),X+(11+k*14)*cos(u),Y+(11+k*14)*sin(u),1,'#ff782d')
+        spark(X+(11+k*14)*cos(u),Y+(11+k*14)*sin(u),2,gold)
+      }
+    }else if(w.id==='sword'){
+      const r=(7+15*charge)*(1-h**3)
+      const cy=Y-8
+      for(let i=0;i<6;i++){
+        const u=i*PI/3+.52+p*.6
+        const pos=(s,v=0)=>[X+r*s*cos(u+v),cy+r*s*sin(u+v)]
+        line(...pos(.23),...pos(1),1,'#408bf2')
+        line(...pos(.23),...pos(1),0,'#ddffff')
+        for(const d of both)line(...pos(.78),...pos(.64,d*.33),0,'#9cffff')
+        line(...pos(.55),...pos(.55,PI/3),0,'#7ddcff')
+        gem(...pos(1),1,white)
+      }
+    }else if(w.id==='flame'&&h>0){
+      // Twin fans of tapering feathers rise from the impact.
+      for(const d of both)for(let i=0;i<5;i++){
+        const u=X+d*(25-i*1.4)*k,v=Y-(31-i*7)*k
+        const m=X+d*(12-i*.5)*k,n=Y-(10-i*3)*k
+        for(const [r,c] of [[2,'#bc2346'],[1,'#ff722c'],[0,'#ffeb6f']]){
+          line(X,Y,m,n,r,c);line(m,n,u,v,r,c)
+        }
+        spark(u+d*3,v-3,1,gold)
+      }
+    }else if(w.id==='void'){
+      const r=round((6+14*charge)*(1-h*h))
+      glow(X,Y,r+7,'#6d2cccda')
+      oval(X,Y,r*.82,r*.82,'#150d36de')
+      for(let i=0;i<3;i++){
+        const u=p*6+i*tau/3
+        arc(X,Y,r,r,u,1.45,1,'#9742df')
+        arc(X,Y,r+1,r+1,u,1.25,0,'#fcbeff')
+        spark(X+r*cos(u),Y+r*sin(u),2,white)
+      }
+    }else if(w.id==='tide'){
+      if(f>0)for(let j=0;j<4;j++){
+        const u=(j+1)/4,r=(6+u*9)*(1-h*h)
+        const cy=Y+7-u*(16+19*k),cx=a+sin(tau*(p+u))*4
+        arc(cx,cy,r,3,p*8+j,4.9,1,'#218edc')
+        arc(cx,cy-1,r,3,p*8+j,4.1,0,'#d4ffff')
+        gem(cx+r*cos(p*8+j),cy+3*sin(p*8+j),1,white)
+      }
+    }else if(w.id==='bloom'){
+      const cy=b-7*sin(f*PI)
+      for(let i=0;i<10;i++){
+        const u=i*PI/5-p*3,r=charge*(13+6*k)*(1-h*h*h)
+        if(i%2)leaf(a+r*cos(u),cy+r*sin(u),u+.6)
+        else petal(a+r*cos(u),cy+r*sin(u),u,4*charge)
+      }
+    }else if(w.id==='wand'){
+      for(const d of both)for(let i=0;i<2;i++){
+        const q=unit((p-.33-.12*i)/.56)
+        if(q>=1)continue
+        const u=X+d*(11+10*i)*(1-.52*q),v=Y-(1-q*q)*(36-7*i)
+        line(u,v,u+d*4,v-11*q,1,'#ff8737');line(u,v,u+d*4,v-11*q,0,white)
+        gem(u,v,4,'#e96a25');gem(u,v,3,gold);spark(u,v,4,white)
+      }
+      if(h>0)arc(X,Y,22*k,9*k,0,tau,1,'#ffdf79')
+    }else if(w.id==='forge'){
+      for(const d of both)for(let i=0;i<3;i++){
+        const q=unit((p-.21-.088*i)/.49)
+        if(q===0||q===1)continue
+        const u=X+d*(7+6*i),v=Y-31+q*q*37
+        line(u,v,u,v-12,2,'#de4129');line(u,v,u,v-10,1,gold)
+        gem(u,v,4,'#ff8729');gem(u,v,2,white)
+      }
+      if(h>0)for(let i=0;i<2;i++)arc(X,Y+7,(18+i*6)*k,4+i*2,0,tau,0,i?gold:white)
+    }else if(w.id==='heaven'){
+      const r=charge*(22-18*h)
+      arc(X,Y-8,r,r*.76,0,tau,0,'#91ffec')
+      for(let i=0;i<12;i++){
+        const u=p*2+i*PI/6
+        const at=(s,v=0)=>[X+s*cos(u)-v*sin(u),Y-8+s*sin(u)*.76+v*cos(u)]
+        line(...at(r),...at(r+10),1,'#197da1')
+        line(...at(r),...at(r+10),0,white)
+        line(...at(r+8,-2),...at(r+8,2),0,gold)
+        gem(...at(r+11),1,'#72ffdd')
+      }
+    }
+  }
+  return {bowFlight,magic,blade,novice,master}
 }

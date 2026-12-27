@@ -75,6 +75,7 @@ function setConflict(value=true){
  conflict=value
  $('#toggle').disabled=value
  for(const tab of [...tabs,...slots,$('#changeLake'),$('#changeScene')])tab.disabled=value
+ if(value)for(const b of modal.querySelectorAll('#upgrade,#draw,#wear'))b.disabled=true
  paintWarning()
 }
 // 每次写入都先核对修订号：别的标签页写过就退回只读，不覆盖别人的记录。
@@ -239,6 +240,7 @@ function paintBadges(now=Date.now()){
 function settle(now=Date.now()){
  const r=growth.settle(now)
  if(r.kills){
+  armoryUI.refreshMaterials()
   motion.play('kill',r.events.filter(e=>e.kind==='kill').at(-1).payload.slime,ledger.nextSlime(state))
   if(modal.open&&(activePanel==='places'||(activePanel==='growth'&&section===0)))renderPanel(true)
  }
