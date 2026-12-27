@@ -57,6 +57,7 @@ header{position:absolute;top:max(env(safe-area-inset-top),3.7dvh);left:max(3.2vw
 .tools button{min-width:52px;padding:0 13px;height:52px;font-size:20px;gap:7px;line-height:1;text-shadow:0 2px #100f23}
 .tools img{width:29px}
 #settings{padding:0}
+#settings.review:after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;background:#ffcf72;box-shadow:0 0 0 2px #241932}
 #growth{color:#ffe49e}
 .focus{position:absolute;top:13%;width:100%;flex-direction:column;gap:2.25dvh;pointer-events:none}
 h1{font:normal clamp(22px,3.3dvh,38px)/1.18 var(--head);letter-spacing:.18em;color:var(--accent);margin:0;gap:16px;text-shadow:0 3px #0d1026,2px 0 #0d1026,-2px 0 #0d1026,0 -2px #0d1026}
@@ -336,29 +337,29 @@ nav button[aria-pressed=true]:after {content:'';position:absolute;top:8%;left:47
 #toggle{min-width:9.4em}
 /* The rack and chest stay usable when the character layer is hidden. */
 body:not([data-mode="0"]) .loadout{display:none}
-.loadout{
+:is(.loadout,.restAction){
   position:relative;isolation:isolate;clip-path:var(--cut);display:flex;align-items:center;justify-content:center;
   width:6.5em;height:clamp(46px,6.4dvh,66px);padding:0;gap:6px;
   font:clamp(17px,2.2dvh,22px)/1 var(--head);
   background:var(--edge);color:#fff4d8;text-shadow:0 2px #151027
 }
-.loadout:before{
+:is(.loadout,.restAction):before{
   content:"";position:absolute;inset:3px;background:#2b3856;z-index:-1;clip-path:var(--cut);
   box-shadow:inset 0 0 0 2px #8392b0,inset 0 5px #485d82,inset 0 -6px #161832
 }
-.loadout[data-ready=true]{color:var(--gold)}
-.loadout[data-ready=true]:before{
+:is(.loadout,.restAction)[data-ready=true]{color:var(--gold)}
+:is(.loadout,.restAction)[data-ready=true]:before{
   background:#633046;box-shadow:inset 0 0 0 3px var(--gold),inset 0 6px #ffffff38,inset 0 -6px #361937
 }
-.loadout[data-ready=true]:after{
+:is(.loadout,.restAction)[data-ready=true]:after{
  content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;background:#fff599;box-shadow:0 0 0 2px #bd4435
 }
-.loadout img{width:clamp(32px,4.4dvh,44px)}
-.loadout:focus-visible:before,#toggle:focus-visible:before{box-shadow:inset 0 0 0 4px #fff}
+:is(.loadout,.restAction) img{width:clamp(32px,4.4dvh,44px)}
+:is(.loadout,.restAction):focus-visible:before,#toggle:focus-visible:before{box-shadow:inset 0 0 0 4px #fff}
 @media(max-width:620px),(max-height:530px){
-  .loadout{height:clamp(44px,6.3dvh,56px);aspect-ratio:1;width:auto;flex:none}
-  .loadout span{display:none}
-  .loadout img{width:85%}
+  :is(.loadout,.restAction){height:clamp(44px,6.3dvh,56px);aspect-ratio:1;width:auto;flex:none}
+  :is(.loadout,.restAction) span{display:none}
+  :is(.loadout,.restAction) img{width:85%}
 }
 @media(max-width:340px){
   .actions{gap:5px}
@@ -546,6 +547,106 @@ dialog .places [aria-pressed=true],dialog .places button:hover{border-color:var(
  .stock{gap:4px}
 }
 
+/* Keep the timer and the scene in place when the current session reaches its limit. */
+#dropLimit{
+ position:absolute;top:calc(100% + clamp(10px,2dvh,24px));padding:4px 11px;
+ background:#11162df2;border:2px solid var(--accent);color:var(--paper);
+ font:12px/1.35 var(--head);white-space:nowrap;box-shadow:0 3px #100c25
+}
+#dropLimit:before{content:"";display:inline-block;width:3px;height:9px;background:var(--accent);box-shadow:5px 0 var(--accent);margin-right:12px}
+@media(max-height:520px){#dropLimit{padding:1px 7px;top:calc(100% + 8px)}}
+
+/* V6 · 归港 */
+#home{padding:0;white-space:nowrap}
+#home small{font:16px var(--head);color:#ffda85;text-shadow:0 2px #090e20;letter-spacing:0;-webkit-text-stroke:0;background:#19223fe6;padding:5px 7px;border:2px solid #866953}
+#home:hover small{color:var(--ink);background:var(--gold)}
+body[data-mode="1"] :is(#visit,#tank){display:flex}
+body:not([data-mode="1"]) :is(#visit,#tank){display:none}
+@media(max-width:850px),(max-height:540px){
+ #home small{font-size:12px;padding:3px;border:0}
+}
+@media(max-width:355px){#home{letter-spacing:0;font-size:17px}#home small{padding:2px}}
+@media(orientation:landscape) and (max-width:600px){#home small{display:none}}
+dialog:has(.homestead){width:min(94vw,740px);max-height:min(93dvh,900px);--accent:#ffcf68;background:#19243e}
+dialog:has(.homestead) #body{padding:0}
+dialog:has(.homestead) .panelHead{padding:7px 13px 7px 18px;background:#273856}
+.homestead{padding:0 20px 16px;font:16px/1.4 var(--head);--rail:#344565}
+.vista{margin:0 -20px;background:#132040;border-bottom:3px solid #0f142a}
+#vista{width:100%;display:block;aspect-ratio:288/116}
+.homeBar,.homeRow,.quest,.quest>div>div,.works>div,.stamps,.skies{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.homeBar{padding:10px 0;color:#ffda7b}
+.homeBar>b{font-size:20px}
+.shell{display:inline-block;vertical-align:middle;width:16px;height:14px;margin-right:2px;background:repeating-linear-gradient(72deg,#f49346 0 2px,#ffda68 2px 5px);box-shadow:inset 0 3px #fff4ad,inset 0 -3px #de7149;clip-path:polygon(0 23%,18% 23%,18% 9%,36% 9%,36% 0,67% 0,67% 9%,83% 9%,83% 23%,100% 23%,100% 64%,82% 64%,82% 80%,67% 80%,67% 100%,33% 100%,33% 80%,18% 80%,18% 64%,0 64%)}
+.homestead .skies{gap:3px}
+.homestead .skies button{padding:7px 10px;font:12px var(--head);color:#c8d4f1}
+.homestead .skies [aria-pressed=true]{color:#ffda89;background:#513547;border-color:#ffc964}
+.homestead .segments{gap:4px;margin:0 0 8px;padding:0;background:none}
+.homestead .segments button{font:18px var(--head);padding:9px 0 11px}
+.homeRow{margin:12px 0 7px;color:#ffdd96;font-size:18px}
+#body .homestead small{font:12px/1.45 var(--head);color:#c2d2eb}
+.homeText:not(:empty){padding:7px 10px;color:#9effdd;background:#194451;margin:10px 0;text-align:center;font-size:14px}
+.quest{gap:14px;padding:7px 0;border-top:1px solid var(--rail)}
+.quest>div{flex:1}.quest .mini{width:32px;margin:0}
+.quest .bar{margin-top:4px;height:8px}
+.quest b{width:86px;text-align:right;color:var(--gold);font-size:14px}
+.quest.done b{color:#87edd1}
+.stamps span{flex:1;text-align:center;background:#293956;color:#bbc6df;font:14px var(--head);padding:6px 0;border:2px solid transparent}
+.stamps .met{color:#082339;background:#86e1bf}
+.stamps .today{border-color:#ffce6d;color:#ffce6d}
+.stamps .met.today{color:#082339}
+.homeHelp{font:12px/1.6 var(--head);color:#aebfda;margin:9px 0 0}
+.works{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.works>div{background:#293956;border:2px solid #465878;padding:12px}
+.works strong,.specimens b,.homeRow strong,.homeBar b,.quest b{font-weight:400}
+.works .pips{font-size:12px;color:var(--gold);margin-left:8px}
+.works small{display:block;margin-top:3px}
+.works button{font-size:15px;padding:11px;min-width:99px}
+.works button:enabled{background:#ffca64;color:#241b33}
+.works button:enabled .shell{filter:brightness(.78)}
+.specimens{display:grid;gap:6px;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:10px}
+.specimens button{display:flex;flex-direction:column;align-items:center;padding:5px 0 7px;font-size:14px}
+.specimens button img{width:58px;height:48px;object-fit:contain}
+.specimens button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#534055}
+.specimens button:disabled{background:#243652;opacity:.74}
+.specimens:not(.fishTray) button:disabled img{filter:brightness(.46) saturate(.5)}
+.specimens.fishTray{grid-template-columns:repeat(6,minmax(0,1fr))}
+.homestead button:enabled:hover{filter:brightness(1.15)}
+@media(max-width:680px){
+ .homestead{padding:0 11px 12px}
+ .vista{margin:0 -11px}
+ .homestead .segments button{font-size:15px;padding:10px 0}
+ .homeBar>b,.homeRow{font-size:16px}
+ .homestead .skies button{padding:8px 5px}
+ .quest{gap:7px}.quest b{width:74px;font-size:12px}
+ .works{grid-template-columns:1fr;gap:6px}
+ .works>div{padding:7px 10px}
+ .specimens,.specimens.fishTray{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .specimens button img{width:48px;height:42px}
+ .specimens button{font-size:12px}
+}
+@media(max-width:370px){
+ .homestead .segments button,.homeBar>b,.homeRow{font-size:13px}
+ .homestead .skies button{padding:8px 3px}
+ .shell{width:12px;height:12px}
+ .specimens,.specimens.fishTray{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .quest .mini{width:25px}
+ .quest{font-size:14px}
+}
+.homestead.report{padding-top:12px}
+#weekCard{width:100%;height:auto;display:block}
+.homestead #downloadCard{padding:9px 15px;background:var(--gold);color:var(--ink)}
+dialog:has(.homestead) #panelTitle{font-size:clamp(17px,5.1vw,24px);white-space:nowrap}
+@media(max-width:350px){
+ dialog:has(.homestead) .panelHead{padding:6px 9px}
+ .homeBar>b{font-size:12px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ dialog:has(.homestead){width:min(96vw,660px)}
+ .homestead .vista{max-height:38dvh;overflow:hidden;display:grid;justify-items:center}
+ #vista{height:38dvh;width:auto;max-width:100%}
+}
+#weekCard{image-rendering:auto}
+
 </style>
 <!--
 Fusion Pixel Font
@@ -701,7 +802,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
   <div id="world" aria-hidden="true"><canvas id="actors"></canvas></div>
   <header>
-    <div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAMAAADXqc3KAAAAMFBMVEVMaXEZDypgOE6Q5k0kk2yB61ctnFP/8ZCsWzf6OTsivNqe////nVnu/4WDSDn2p1nv521qAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAJ5JREFUKJGFkVkOwyAMBfOMwY0hcP/bVmZJA6XqfLC8kQHh4/gHgH3uvd8ZXNe1M/AN2InPQxFqHgBKKaVzGIRgJoQAOo27xIyBVXSDAzTdUTc520hT7pyI5CwiQuKc6wauigaZ6MbEAmrOvObMw3RUtS3GJcxcSmHW2MTnWa+GRrXp8ZegikYloumPu4lrPkz8yu+aTRer2fZ9at1v3ieWBQC/eNrhAAAAAElFTkSuQmCC" alt="">八时岛</div>
+    <button id="home" class="brand" aria-label="八时岛家园" aria-haspopup="dialog"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAMAAADXqc3KAAAAMFBMVEVMaXEZDypgOE6Q5k0kk2yB61ctnFP/8ZCsWzf6OTsivNqe////nVnu/4WDSDn2p1nv521qAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAJ5JREFUKJGFkVkOwyAMBfOMwY0hcP/bVmZJA6XqfLC8kQHh4/gHgH3uvd8ZXNe1M/AN2InPQxFqHgBKKaVzGIRgJoQAOo27xIyBVXSDAzTdUTc520hT7pyI5CwiQuKc6wauigaZ6MbEAmrOvObMw3RUtS3GJcxcSmHW2MTnWa+GRrXp8ZegikYloumPu4lrPkz8yu+aTRer2fZ9at1v3ieWBQC/eNrhAAAAAElFTkSuQmCC" alt="">八时岛<small>家园 ▸</small></button>
     <div class="tools">
       <button id="growth" aria-label="成长手册" title="成长手册"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAFVBMVEVMaXH/sy8ZDyr/8ZDlkDXpdSr//O2RzkmhAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAD1JREFUCJlFjkEOACAMwgCn/3+yYSPaE00IGwAFANAKNjHIWTwkt6gWExl2ej/3NJlpmyW5fKXGVM2r5ZsLRdcA4G25AR0AAAAASUVORK5CYII=" alt=""><span id="level">Lv.1</span></button>
       <button id="historyBtn" aria-label="时间记录" title="时间记录"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAG1BMVEVMaXEZDyrkeDeZQDn/3qH/sy//8ZD6OTv//O05XJeAAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAADpJREFUCJl1zkEKACAIRNFRy+n+J45GkFr0dw8RBQBTUBZKMp+ujoS8kCs/k3enEaNqkAUdJevo9c4GURkBGT562C0AAAAASUVORK5CYII=" alt=""><span>记录</span></button>
@@ -711,11 +812,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <section class="focus" aria-label="本次计时">
     <h1><i></i><button id="changeScene" aria-haspopup="dialog" title="切换场景"><span id="location">林间遗迹</span></button><i></i></h1>
     <time role="timer"></time>
+    <span id="dropLimit" role="status" hidden>连续计时已满 10 小时 · 掉落暂停</span>
   </section>
   <div class="actions" role="group" aria-label="计时与场景操作">
     <button id="rack" class="loadout" aria-label="武器库"><img alt=""><span>武器库</span></button>
     <button id="changeLake" class="lakeAction" aria-label="换湖" title="选择湖畔"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEVMaXE3aJQZDypW1pkyrcT/8ZD//O1n78emKQvLAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAE9JREFUGJVtj0EOwCAIBCko/P/Hza5ri03nNhMlYPaHi8cvobJ9zlXoCVdByMwjBMAXBXrEHutyFu+OwhcjwSArNHqoqmIwf1ff13yPO7gB6+UB4lhCSfEAAAAASUVORK5CYII=" alt=""><span>换湖</span></button>
+    <button id="visit" class="restAction" aria-label="建设家园" title="建设家园"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAMAAADXqc3KAAAAMFBMVEVMaXEZDypgOE6Q5k0kk2yB61ctnFP/8ZCsWzf6OTsivNqe////nVnu/4WDSDn2p1nv521qAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAJ5JREFUKJGFkVkOwyAMBfOMwY0hcP/bVmZJA6XqfLC8kQHh4/gHgH3uvd8ZXNe1M/AN2InPQxFqHgBKKaVzGIRgJoQAOo27xIyBVXSDAzTdUTc520hT7pyI5CwiQuKc6wauigaZ6MbEAmrOvObMw3RUtS3GJcxcSmHW2MTnWa+GRrXp8ZegikYloumPu4lrPkz8yu+aTRer2fZ9at1v3ieWBQC/eNrhAAAAAElFTkSuQmCC" alt=""><span>家园</span></button>
     <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
+    <button id="tank" class="restAction" aria-label="潮汐鱼缸" title="潮汐鱼缸"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXEZDyr/jby5Vc3/8sL/8ZD//O15NPxeAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAHRJREFUKJGl0dsKwCAMA1CTzP7/Jw8v1SpzDJaHyTiomKb0Mag5mGrwYtKyG+0HEj2IO1BX0iznRdEugmhGdnRFu6if6bgqJ8KwKQNiR5GUNHC8F03j8aMMf37RZyvfa2Szsk7cSgjlhvK9Ph/ZOrbjDH/kBkS7Atuzc5g+AAAAAElFTkSuQmCC" alt=""><span>鱼缸</span></button>
     <button id="fishGuide" class="lakeAction" aria-label="鱼图鉴" title="本湖鱼图鉴"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAGFBMVEVMaXEZDyr/msXNSHz/9vr/9ND//O3/8ZCWy4dnAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIVJREFUKJGtkcEOwzAIQ+PYo///x5WBNVurHCbNl0R6AYI9xn8EYI9I4vYAfZDktD44mHeYREQ0byYSA1W0lBSkxKyTbhCe5OK5YABFQVnklI5DybFgawul3OJrJt9tq/QJ14/c4FWa09s1lGxdk9Jlm+xHOtukPGvDr0xyxC4bZ7JN7QedeLUDR01sZSIAAAAASUVORK5CYII=" alt=""><span>图鉴</span></button>
     <button id="chest" class="loadout" aria-label="专注宝箱"><img alt=""><span>宝箱</span></button>
   </div>
@@ -2867,7 +2971,7 @@ const motion = (() => {
   const pi = Math.PI
   let mode = 0, running = false, still = false, visible = false
   let started = 0, award = null, animation = 0, lastPaint = -100
-  let width, height, floor, place, foe
+  let width, height, floor, place, foe, buddy='cat'
 
   function resize() {
     const stage = scene.parentElement
@@ -3145,7 +3249,14 @@ const motion = (() => {
     const catX=x-(mode===1?22:25)
     shadow(catX,floor+1,7)
     const catPose=mode===1?2:Math.floor(t*2)%2
-    sprite('cat-'+catPose,catX-10,floor-16)
+    if(buddy==='cat')sprite('cat-'+catPose,catX-10,floor-16)
+    else {
+      const hop=mode===1?0:Math.max(0,Math.sin(t*4.2))
+      const pose=hop>.3?1:mode===1||Math.sin(t*4.2)<-.75?2:0
+      ctx.imageSmoothingEnabled=false
+      ctx.drawImage(slimeArt.frame(buddy,pose),round(catX)-10,round(floor-19-4*hop),21,20)
+      spark(round(catX),round(floor-21-4*hop),1,'#fff4a2')
+    }
     if(mode===0)battle(t,x,elapsed,now)
     if(mode===1)rest(t,x)
     if(mode===2)fish(t,x,elapsed)
@@ -3163,6 +3274,8 @@ const motion = (() => {
     if (!animation && visible && !document.hidden) animation=requestAnimationFrame(frame)
   }
   function sync(s) {
+    buddy=s.home?.buddy||'cat'
+    canvas.dataset.buddy=buddy
     visible=s.sprites
     still=s.still
     const dest=[s.arena,s.haven,s.lake][s.mode]
@@ -3209,7 +3322,7 @@ const motion = (() => {
 const ledger=(()=>{
  const SCHEMA=3,MIN_T=946684800000,FUTURE_SLACK=60000,MAX_EVENTS=60
  const WORK=0,REST=1,FREE=2,MODES=[0,1,2]
- const KILL_STEP=25*60000,CATCH_STEP=30*60000,MARK_STEP=30*60000,LONG_WORK=10*3600000
+ const KILL_STEP=25*60000,CATCH_STEP=30*60000,MARK_STEP=30*60000,DROP_CAP=10*3600000,LONG_WORK=DROP_CAP
  const MARK_CAP=16,GOAL_MIN=480,NIGHT=[23,7]
  const ELITE_LV=3,ELITE_STEP=.02,ELITE_MAX=.1
  const NEED=n=>30*n*(n-1)
@@ -3340,7 +3453,7 @@ const ledger=(()=>{
   if(!item||!s.armory.owned.includes(id))return null
   const rank=rankOfWeapon(s,id),cap=maxRank(item)
   const cost=rank<cap?COST[rank+1]:null
-  const rest=sumsOf(realSegs(segmentsAt(s,now)))[REST]
+  const rest=resourceMs(s,now)[REST]
   const balance=upgradeBalance(s,rest)
   const ready=!!cost&&balance.cores>=cost.cores&&balance.minutes>=cost.minutes
   return {rank,cap,cost,balance,ready}
@@ -3362,7 +3475,7 @@ const ledger=(()=>{
  // Consume the entire charge, including time spent waiting at the one-chest cap.
  // A failed save can be retried without rerolling. The timer and other reward lines are untouched.
  function drawWeapon(state,now){
-  const a=state.armory,work=sumsOf(realSegs(segmentsAt(state,now)))[WORK]
+  const a=state.armory,work=resourceMs(state,now)[WORK]
   if(!charge(a,work).ready)return null
   const draws=a.draws+1
   const item=DRAW_POOL[Math.floor(seeded(state.growth.seed)('weapon',draws)*DRAW_POOL.length)]
@@ -3372,7 +3485,67 @@ const ledger=(()=>{
   const {state:s,result}=applyDue(next,[],now)
   return {state:s,item,fresh,achieved:result.achieved,rewards:result.rewards}
  }
+ // Home currency is derived, never granted by a click or a polling interval.
+ // Clip before midnight splitting. Legacy payouts don't buy extra commissions.
+ const SITES=['海风磨坊','花园小屋','潮声灯塔','白帆码头']
+ const BUILD_COST=[2,5,9],DAILY=[25,30,30],TANK_SIZE=6
+ const blankHome=()=>({levels:[0,0,0,0],buddy:'cat',tank:[],sky:'auto'})
+ const validBuddy=(g,id)=>id==='cat'||(SLIMES.some(s=>s.id===id)&&g.slimes?.[id]>0)
+ const validFish=(g,id)=>KINDS.some(([name,art])=>art===id&&g.fish?.[name]?.n>0)
+ const validSky=id=>['auto','day','dusk','night'].includes(id)
+ function validHome(h,g){
+  return isObj(h)&&Array.isArray(h.levels)&&h.levels.length===SITES.length&&
+   h.levels.every(n=>isInt(n)&&n>=0&&n<=BUILD_COST.length)&&validBuddy(g,h.buddy)&&validSky(h.sky)&&
+   Array.isArray(h.tank)&&h.tank.length<=TANK_SIZE&&new Set(h.tank).size===h.tank.length&&h.tank.every(id=>validFish(g,id))
+ }
+ function commissions(s,now){
+  const days=splitByLocalDay(dropSegs(segmentsAt(s,now))),weeks=new Map()
+  const week=weekStartOf(now),today=dayKeyOf(now)
+  const current=days.get(today)?.ms||[0,0,0]
+  const progress=current.map(ms=>Math.floor(ms/60000))
+  const nextUpdate=s.start!=null&&!dropCapped(s,now)&&progress[s.mode]<DAILY[s.mode]
+   ?Math.min(nextMidnight(now),now+60000-current[s.mode]%60000,s.start+DROP_CAP)
+   :nextMidnight(now)
+  let income=2,complete=0
+  for(const {ms,list} of days.values()){
+   const n=DAILY.filter((m,i)=>ms[i]>=m*60000).length
+   income+=n
+   if(n!==3)continue
+   income+=2;complete++
+   const monday=weekStartOf(list[0][1]),count=(weeks.get(monday)||0)+1
+   weeks.set(monday,count)
+   if(count===3)income+=5
+  }
+  const levels=(s.home||blankHome()).levels
+  const spent=levels.reduce((sum,n)=>sum+BUILD_COST.slice(0,n).reduce((a,b)=>a+b,0),0)
+  const full=Array.from({length:7},(_,i)=>{
+   const ms=days.get(dayKeyOf(shiftDay(week,i)))?.ms
+   return !!ms&&DAILY.every((m,j)=>ms[j]>=m*60000)
+  })
+  return {progress,nextUpdate,full,income,spent,complete,balance:Math.max(0,income-spent),weekCount:weeks.get(week)||0}
+ }
+ function changeHome(s,now,action,id){
+  const h=s.home||blankHome(),next={...h}
+  if(action==='build'){
+   if(!isInt(id)||id<0||id>=SITES.length)return null
+   const cost=BUILD_COST[h.levels[id]]
+   if(!cost||commissions(s,now).balance<cost)return null
+   next.levels=h.levels.slice();next.levels[id]++
+  }else if(action==='buddy'&&validBuddy(s.growth,id))next.buddy=id
+  else if(action==='sky'&&validSky(id))next.sky=id
+  else if(action==='fish'&&validFish(s.growth,id)){
+   if(h.tank.includes(id))next.tank=h.tank.filter(k=>k!==id)
+   else if(h.tank.length<TANK_SIZE)next.tank=[...h.tank,id]
+   else return null
+  }else return null
+  return applyDue({...s,home:next},[],now)
+ }
  const ACHS=[
+  {id:'homeFirst',name:'第一块瓦',desc:'完成首次家园建设',check:t=>t.home.levels.some(n=>n>0)},
+  {id:'homeAll',name:'海边小镇',desc:'建好全部四处设施',check:t=>t.home.levels.every(n=>n>0)},
+  {id:'homeMax',name:'灯火满岛',desc:'四处设施全部升至三级',check:t=>t.home.levels.every(n=>n===3)},
+  {id:'homePal',name:'化敌为友',desc:'首次带上史莱姆伙伴',check:t=>t.home.buddy!=='cat'},
+  {id:'homeReef',name:'一缸星海',desc:'同时展出六种鱼',check:t=>t.home.tank.length===6},
   ...PRIZES.map(w=>({id:w.feat,name:w.achievement,desc:'累计抽取 '+w.threshold+' 把武器',reward:w.id,
    hidden:w.hidden,check:t=>t.arm.draws>=w.threshold})),
   {id:'armFirst',name:'初开宝箱',desc:'首次抽取武器',check:t=>t.arm.draws>=1},
@@ -3399,7 +3572,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,home:blankHome(),dropHistory:{},upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -3447,6 +3620,7 @@ const ledger=(()=>{
 
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
+  if(!s.home)s.home=blankHome()
   if(!s.armory)s.armory=blankArmory()
   if(!s.upgrades)s.upgrades={}
   s.lake=lakeOf(s.lake).id
@@ -3501,6 +3675,34 @@ const ledger=(()=>{
  const sumsOf=segs=>segs.reduce((v,[m,a,b])=>{v[m]+=b-a;return v},[0,0,0])
  // 手动补记只进统计，不进结算：等级、成就、连续记录、讨伐、上钩、印记都只认真实计时。
  const realSegs=segs=>segs.filter(s=>s[3]!=='manual')
+ // One timer segment lasts from Start/Resume until Pause or a mode change.
+ // Clip it before calendar splitting. The underlying log, levels and clock stay intact.
+ const dropCapped=(state,now)=>state.start!=null&&now-state.start>=DROP_CAP
+ const dropKeys=['kills','marks','catches'],resourceKeys=['chest','rest','catches']
+ function dropSegs(segs,history={},keys=dropKeys){
+  return realSegs(segs).map(([m,a,b,src])=>[m,a,Math.min(b,Math.max(a+DROP_CAP,history[keys[m]]||0)),src])
+ }
+ const resourceMs=(s,now,segs=segmentsAt(s,now))=>sumsOf(dropSegs(segs,s.dropHistory,resourceKeys))
+ // Before V5.9, long sessions could already have paid rewards. Preserve only
+ // time up to each last committed threshold. In particular, a paid kill
+ // must not charge the chest, nor may a mark create extra upgrade minutes.
+ function legacyHistory(s,real){
+  const g=s.growth,h={}
+  if(!real.some(([,a,b])=>b-a>DROP_CAP))return h
+  const paid=(key,m,ms)=>{
+   const at=ms>0?reachTime(real,m,ms):null
+   if(at&&real.some(([mode,a,b])=>mode===m&&Math.min(b,at)>a+DROP_CAP))h[key]=at
+  }
+  paid('kills',WORK,g.killGiven*KILL_STEP)
+  paid('catches',FREE,g.catchGiven*CATCH_STEP)
+  paid('chest',WORK,s.armory.spentMs)
+  paid('rest',REST,-upgradeBalance(s,0).minutes*60000)
+  if(g.markGiven&&real.some(([m,a,b])=>m===REST&&b-a>DROP_CAP)){
+   const last=markTimeline(real)[g.markGiven-1]
+   if(last)h.marks=last.at
+  }
+  return h
+ }
  const isNight=t=>{const h=new Date(t).getHours();return h>=NIGHT[0]||h<NIGHT[1]}
  // 每项最多贡献 480 分钟，三项合计除以 1440 分钟。
  const goalOf=ms=>{
@@ -3687,10 +3889,10 @@ const ledger=(()=>{
    case 'marathon':return spanReachTime(segs,WORK,240*M)
    case 'streak3':return streakTime(segs,3)
    case 'streak7':return streakTime(segs,7)
-   case 'slime10':return killTimeAt(segs,g,10)
-   case 'slime50':return killTimeAt(segs,g,50)
-   case 'slime100':return killTimeAt(segs,g,100)
-   case 'elite1':return eliteTimeAt(segs,g)
+   case 'slime10':return killTimeAt(dropSegs(segs,state.dropHistory),g,10)
+   case 'slime50':return killTimeAt(dropSegs(segs,state.dropHistory),g,50)
+   case 'slime100':return killTimeAt(dropSegs(segs,state.dropHistory),g,100)
+   case 'elite1':return eliteTimeAt(dropSegs(segs,state.dropHistory),g)
    case 'fish1':return nthFishTime(g,1)
    case 'fish4':return nthFishTime(g,4)
    case 'fish8':return nthFishTime(g,8)
@@ -3712,7 +3914,8 @@ const ledger=(()=>{
 
  // 温泉印记：每累计 30 分钟真实休息一枚，每本地自然日最多 16 枚。
  // 进度跨日保留；当天封顶后不再积攒，次日零点从零重新计。以跨过门槛的那一刻归属日。
- function markGrants(segs){
+ const markGrants=(segs,history)=>markTimeline(dropSegs(segs,history))
+ function markTimeline(segs){
   const out=[],counts=new Map()
   let acc=0
   for(const [m,a,b] of segs){
@@ -3733,11 +3936,11 @@ const ledger=(()=>{
  }
 
  function computeDue(state,now){
-  const segs=realSegs(segmentsAt(state,now)),g=state.growth||blankGrowth(),ms=sumsOf(segs)
+  const segs=dropSegs(segmentsAt(state,now),state.dropHistory),g=state.growth||blankGrowth(),ms=sumsOf(segs)
   const earnedK=Math.floor(ms[WORK]/KILL_STEP),earnedC=Math.floor(ms[FREE]/CATCH_STEP)
   const givenK=Math.max(g.killGiven||0,g.kills||0),givenC=Math.max(g.catchGiven||0,g.catches||0)
   const givenM=Math.max(g.markGiven||0,g.marks||0)
-  const tk=thresholdTimes(segs,WORK,KILL_STEP),tc=thresholdTimes(segs,FREE,CATCH_STEP),tm=markGrants(segs)
+  const tk=thresholdTimes(segs,WORK,KILL_STEP),tc=thresholdTimes(segs,FREE,CATCH_STEP),tm=markTimeline(segs)
   return{
    earned:{kills:earnedK,catches:earnedC,marks:tm.length},given:{kills:givenK,catches:givenC,marks:givenM},
    kills:Math.max(0,earnedK-givenK),catches:Math.max(0,earnedC-givenC),marks:Math.max(0,tm.length-givenM),
@@ -3748,7 +3951,7 @@ const ledger=(()=>{
   }
  }
 
- // 等级取阈值跨越那一刻的值：第 n 次讨伐跨越时累计专注恰好是 25n 分钟，与打开页面的时刻无关。
+ // 等级取阈值跨越那一刻的值：第 n 次讨伐跨越时有效掉落时长恰好是 25n 分钟，与打开页面的时刻无关。
  function buildEvents(state,now,rng){
   const due=computeDue(state,now),g=state.growth||blankGrowth()
   const roll=rng||seeded(g.seed==null?'':g.seed),base=state.saveId||'?',events=[]
@@ -3801,7 +4004,7 @@ const ledger=(()=>{
   days.forEach(o=>{if(o.ms[WORK]>=GOAL_MIN*60000)day8=true})
   const known=new Set(KINDS.map(k=>k[0]))
   const kinds=Object.keys(g.fish||{}).filter(k=>{const f=g.fish[k];return known.has(k)&&(isObj(f)?f.n:f)>0}).length
-  return{arm:armoryStats(state.armory||blankArmory()),ms,min,lv,total,totalLv:levelOf(total),longest,day8,streak:streakOf(days,now),bestStreak:bestStreakOf(days),
+  return{home:state.home||blankHome(),arm:armoryStats(state.armory||blankArmory()),ms,min,lv,total,totalLv:levelOf(total),longest,day8,streak:streakOf(days,now),bestStreak:bestStreakOf(days),
    kills:g.kills||0,catches:g.catches||0,marks:g.marks||0,kinds,elite:g.elite||0,
    killStep:KILL_STEP/60000,catchStep:CATCH_STEP/60000}
  }
@@ -3879,20 +4082,21 @@ const ledger=(()=>{
 
  function summary(state,now){
   const segs=segmentsAt(state,now),days=splitByLocalDay(segs),g=state.growth||blankGrowth()
-  const total=sumsOf(segs),t=stats(state,now),real=realSegs(segs)
+  const total=sumsOf(segs),t=stats(state,now),eligible=dropSegs(segs,state.dropHistory),drops=sumsOf(eligible)
   const kinds=KINDS.map(([name,art,weight])=>{const f=g.fish[name]||{n:0,first:0,max:0}
    return{name,art,weight,n:f.n,first:f.first,max:f.max}})
-  const grants=markGrants(real),todayKey=dayKeyOf(now),ach=normAch(g.ach)
+  const grants=markTimeline(eligible),todayKey=dayKeyOf(now),ach=normAch(g.ach)
   return{
    schemaVersion:state.schemaVersion,saveId:state.saveId,revision:state.revision,now,
    todayMs:(days.get(todayKey)||{ms:[0,0,0]}).ms.slice(),
    totalMs:total,
-   nextRewardMs:{kill:KILL_STEP-t.ms[WORK]%KILL_STEP,catch:CATCH_STEP-t.ms[FREE]%CATCH_STEP},
+   dropCapped:dropCapped(state,now),
+   nextRewardMs:{kill:KILL_STEP-drops[WORK]%KILL_STEP,catch:CATCH_STEP-drops[FREE]%CATCH_STEP},
    levels:{lines:t.lv.slice(),minutes:t.min.slice(),total:t.totalLv,totalMinutes:t.total,
     title:titleOf(t.totalLv),streak:t.streak,rank:rankOf(t.total),
     ranks:LINES.map(([name,mode,tone])=>({name,mode,tone,minutes:t.min[mode],...rankOf(t.min[mode])}))},
    marks:{total:grants.length,today:grants.filter(o=>o.day===todayKey).length,cap:MARK_CAP},
-   collection:{slimes:slimeCounts(g),kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(real,g,1)||0,
+   collection:{slimes:slimeCounts(g),kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(eligible,g,1)||0,
     discovered:kinds.filter(k=>k.n>0).length,kinds},
    achievements:ACHS.filter(a=>!a.hidden||ach[a.id]).map(a=>{const r=ach[a.id]
     return{id:a.id,name:a.name,desc:a.desc,reward:a.reward,hidden:a.hidden,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
@@ -4006,6 +4210,13 @@ const ledger=(()=>{
     batch:Number.isInteger(gg.batch)&&gg.batch>0?gg.batch:0,
     killGiven:Math.max(gg.killGiven||0,gg.kills||0),catchGiven:Math.max(gg.catchGiven||0,gg.catches||0),
     markGiven:Math.max(gg.markGiven||0,gg.marks||0)}}
+  if(!validHome(state.home,state.growth))return bad('家园等级、伙伴或鱼缸与收藏不符。')
+  // Local calendar days can change after a time-zone move. Keep built sites
+  // and require the current calendar to cover the cost before another build.
+  if(state.home.levels.some(Boolean)){
+   const c=commissions(state,now)
+   if(c.spent>c.income)warnings.push({code:'home-cost',message:'星贝支出超过当前时区的委托收入，请核对时区和记录。'})
+  }
   if(!isInt(state.revision)||state.revision<0)state.revision=0
   if(typeof state.saveId!=='string'||!state.saveId)state.saveId=null
   if(state.growth.seed!=null&&typeof state.growth.seed!=='string')state.growth.seed=String(state.growth.seed)
@@ -4042,13 +4253,32 @@ const ledger=(()=>{
      return bad('武器等级与收藏不符。')
     state.upgrades[id]=rank
    }
-   const balance=upgradeBalance(state,ms[REST])
+  }
+  // Freeze the migration boundary once, never moving it on future imports.
+  if(s.dropHistory===undefined)state.dropHistory=legacyHistory(state,real)
+  else if(!isObj(s.dropHistory))return bad('历史掉落记录无效。')
+  else if(Object.keys(s.dropHistory).length){
+   // An imported cutoff cannot extend past the corresponding payout.
+   const paid=strict?legacyHistory(state,real):null
+   for(const [key,t] of Object.entries(s.dropHistory)){
+    if(![...dropKeys,...resourceKeys].includes(key)||!isInt(t)||t<MIN_T||t>limit||
+     (strict&&t>(paid[key]||0)))return bad('历史掉落记录无效。')
+   }
+  }
+  const eligible=dropSegs(real,state.dropHistory),drops=sumsOf(eligible)
+  const resources=resourceMs(state,now,real)
+  if(state.armory.spentMs>resources[WORK]&&state.armory.spentMs<=ms[WORK]){
+   if(strict)return bad('抽取进度超过有效专注时长。')
+   warnings.push({code:'charge-ahead',message:'抽取进度超过有效专注时长。'})
+  }
+  if(s.upgrades!==undefined){
+   const balance=upgradeBalance(state,resources[REST])
    if(balance.cores<0||balance.minutes<0){
     if(strict)return bad('武器升级消耗超出讨伐或休息记录。')
     warnings.push({code:'upgrade-ahead',message:'升级消耗超出记录，请核对设备时间。'})
    }
   }
-  const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
+  const capK=Math.floor(drops[WORK]/KILL_STEP),capC=Math.floor(drops[FREE]/CATCH_STEP),capM=markTimeline(eligible).length
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
    warnings.push({code:'cursor-ahead',message:'已发放的奖励多于记录能支撑的数量，请核对记录是否完整。',
@@ -4058,10 +4288,10 @@ const ledger=(()=>{
    missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{SITES,BUILD_COST,DAILY,TANK_SIZE,blankHome,commissions,changeHome,RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
-  segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
+  DROP_CAP,dropCapped,dropSegs,resourceMs,segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
   computeDue,buildEvents,applyDue,stats,summary,detectAnomalies,achievedAt,
   previewBackfill,applyBackfill,removeManual,
   REMIND_MIN,REMIND_MAX,REMIND_DEFAULT,remindBlank,normalizeRemind,reminderDue,reminderClaim,splitRemindPrefs,
@@ -4357,7 +4587,7 @@ const armoryUI=(()=>{
   const row=$('#charge')
   if(!row)return
   row.style.setProperty('--fill',100*progress/ledger.DRAW_STEP+'%')
-  const status=ready?'抽取机会 1 / 1':'还需工作 '+leftText(remaining)
+  const status=ready?'抽取机会 1 / 1':ledger.dropCapped(state,Date.now())?'已满 10 小时 · 充能暂停':'还需工作 '+leftText(remaining)
   if($('#balance').textContent!==status)$('#balance').textContent=status
   $('#draw').disabled=conflict||blocked||!ready
  }
@@ -4421,7 +4651,7 @@ const armoryUI=(()=>{
   withLock(()=>{
    if(reconcile()||conflict||blocked||!modal.open||activePanel!=='armory'||state.mode!==ledger.WORK)return
    const result=drawing?ledger.drawWeapon(state,Date.now()):null
-   if(drawing&&!result){tick(ledger.stats(state,Date.now()).ms[0]);return}
+   if(drawing&&!result){tick(ledger.resourceMs(state,Date.now())[0]);return}
    if(!drawing&&!state.armory.owned.includes(id))return
    const next=drawing?result.state:{...state,armory:{...state.armory,equipped:id}}
    if((drawing||state.armory.equipped!==id)&&!save(next)){
@@ -4439,7 +4669,7 @@ const armoryUI=(()=>{
     onSync()
     motion.equip(id,ledger.rankOfWeapon(state,id),true)
    }
-   tick(ledger.stats(state,Date.now()).ms[0])
+   tick(ledger.resourceMs(state,Date.now())[0])
   }).catch(()=>{
    if($('#armError'))$('#armError').textContent='操作未完成，请刷新后核对武器库。'
   })
@@ -4492,11 +4722,17 @@ function parseSave(raw){
  return fill(r)
 }
 function paintWarning(){
- const n=ledger.summary(state,Date.now()).warnings.length+loadWarnings.length
+ const issues=ledger.detectAnomalies(state,Date.now())
+ const n=issues.length+loadWarnings.length
+ const review=n>0&&!loadWarnings.length&&issues.every(w=>w.code==='long-work')
+ const gear=$('#settings')
+ gear.classList.toggle('review',review)
+ gear.title=review?'设置 · 有 '+n+' 条超长工作记录需要核对':'设置'
+ gear.setAttribute('aria-label',gear.title)
  warn(conflict?'其他标签页已更新存档，本页已改为只读，请刷新页面。'
   :unsaved?'暂未保存，请先在设置中导出备份。'
   :blocked?'未能读取原存档（'+blockedWhy+'），暂用临时模式。请在设置中备份。'
-  :n?'有 '+n+' 条记录需要核对，详见设置。':'')
+  :n&&!review?'有 '+n+' 条记录需要核对，详见设置。':'')
 }
 try{
  const raw=localStorage.getItem(key)
@@ -4640,7 +4876,12 @@ function tick(){
  const sums=sumsOf(ledger.segmentsInDay(segs,ledger.localMidnight(now)))
  // 升级不一定伴随奖励，按真实计时检查等级，只有变化时才重绘。
  const real=sumsOf(ledger.realSegs(segs))
- armoryUI.tick(real[0])
+ const capped=ledger.dropCapped(state,now),notice=$('#dropLimit')
+ const wasCapped=!notice.hidden
+ notice.hidden=!capped
+ armoryUI.tick(ledger.resourceMs(state,now,segs)[0])
+ if(modal.open&&activePanel==='home')homeUI.tick(now)
+ if(capped!==wasCapped&&modal.open&&['growth','lakes','places'].includes(activePanel))renderPanel(true)
  const level=ledger.levelOf(ledger.totalMinutesOf(real))
  if(level!==badgeLevel)paintBadges(now)
  tabs.forEach((el,i)=>{
@@ -4837,6 +5078,458 @@ addEventListener('pageshow',()=>{watchedFrom=Date.now();reconcile();tick();settl
 
 </script>
 <script>
+// 288 × 116 pixel diorama. Every structure has a fixed foundation, so the
+// skyline and shoreline can grow independently without moving the village.
+const harbor=(()=>{
+ const palettes={
+  day:['4b93e3','6dd9fa','ffecca','fff8d5','bddffd','81a9d3','5586ae','3bced6','167fa9','145383','8bdf65','40a463','226276','164463','ffdaa0'],
+  dusk:['604599','f07688','ffd07e','ffdda4','ec9096','b36689','794979','f29880','995493','483973','a8b749','529055','33576b','2e3259','ffbe76'],
+  night:['101637','283d89','9981d6','9cb7f3','596cb3','3d4f94','293470','4c81bd','275496','132552','57b590','308376','225377','16294e','d89580']
+ }
+ const resolve=(sky,h)=>sky!=='auto'?sky:h<6||h>=20?'night':h>=17?'dusk':'day'
+ function paint(canvas,h,t,sky,underwater=false,card=false){
+  const g=canvas.getContext('2d'),W=288,H=116,round=Math.round,sin=Math.sin,cos=Math.cos
+  g.imageSmoothingEnabled=false
+  const [top,mid,bottom,cloud,shade,far,near,sea,deep,abyss,grass,lawn,leaf,pine,sand]=palettes[sky].map(c=>'#'+c)
+  const ink='#231b3e',gold='#ffbd4a',sun='#fff7ac',white='#fffce1',red='#ed5151',wine='#8a334b'
+  const night=sky==='night',lit=sky!=='day',wood='#a25547',cream=night?'#bea4af':'#ffda94'
+  let seed=2647
+  const rand=n=>{seed=(1664525*seed+1013904223)>>>0;return Math.floor(seed/4294967296*n)}
+  const box=(x,y,w,b,c)=>{g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(b))}
+  function line(x,y,X,Y,c,w=1){
+   const n=Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y),1))
+   for(let i=0;i<=n;i++)box(x+(X-x)*i/n,y+(Y-y)*i/n,w,w,c)
+  }
+  function oval(x,y,w,b,c){
+   for(let j=-b;j<=b;j++){
+    const r=round(w*Math.sqrt(1-j*j/((b+.22)*(b+.22))))
+    box(x-r,y+j,2*r+1,1,c)
+   }
+  }
+  function wash(y,n,...colors){
+   const grad=g.createLinearGradient(0,y,0,y+n)
+   colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c))
+   box(0,y,W,n,grad)
+  }
+  function star(x,y,r,c=white){box(x-r,y,r*2+1,1,c);box(x,y-r,1,r*2+1,c)}
+  function glow(x,y,r,c){
+   const a=g.createRadialGradient(x,y,0,x,y,r)
+   a.addColorStop(0,c+'99');a.addColorStop(1,c+'00')
+   box(x-r,y-r,2*r,2*r,a)
+  }
+  function fish(id,x,y,w,right){
+   const img=document.getElementById('sprite-'+id)
+   if(!img?.naturalWidth)return
+   g.save();g.translate(round(x),round(y));g.scale(right?1:-1,1)
+   g.drawImage(img,-w/2,-round(w*.29),w,round(w*.58));g.restore()
+  }
+  if(underwater){
+   wash(0,H,'#4cded9','#187fab','#1a4483','#14224f')
+   for(let i=0;i<16;i++){
+    const x=rand(345),w=rand(20)+4
+    for(let j=0;j<94;j++)box(x-j*.46+sin(t+i)*3,j,w+j*.15,1,'#cfffff0b')
+   }
+   for(let i=0;i<95;i++)box(rand(W),rand(9),rand(21)+1,1,'#c1fff754')
+   for(let i=0;i<40;i++){
+    const x=rand(W),y=(rand(H)+H-t*(3+i%4)%H)%H
+    box(x+sin(t+i)*3,y,1+i%2,1,'#b7ffff99')
+    if(i%5===0)box(x+sin(t+i)*3-1,y+1,1,2,'#b7ffff5a')
+   }
+   for(let i=0;i<40;i++)oval(rand(W),106,14,rand(25)+4,'#153767')
+   for(let i=0;i<26;i++){
+    const x=rand(W),r=rand(23)+8
+    for(let j=0;j<r;j++)box(x+sin(t+j/6+i)*3,105-j,round(4-j/r*3),1,i%3?'#12938d':'#226479')
+   }
+   for(let i=0;i<3;i++)for(let x=0;x<W;x++)box(x,96+i*6+sin(x/24+i)*3+sin(x/8),1,26,['#e6b693','#a66c81','#513965'][i])
+   for(let i=0;i<104;i++)box(rand(W),rand(17)+99,rand(3)+1,1,i%2?'#ffedb38a':'#552a6466')
+   for(const x of [6,49,224,277]){
+    for(let i=-2;i<=2;i++){
+     const y=round(87+rand(14)),X=x+i*5,c=i%2?'#ff816e':'#e15476'
+     line(x,105,X,y,c,3);line(X,y,X,y-5,c,3);box(X,y-5,3,1,'#ffcf8c')
+     line(X,y,X+4,y-2,c,2)
+    }
+   }
+   for(const x of [23,36,204,242,267]){
+    for(let k=0;k<5;k++){
+     const ht=12+rand(18)
+     for(let j=0;j<ht;j++){
+      const u=x+(k-2)*j*.26+sin(t*1.6+j*.24+k)*2
+      box(u,102-j,Math.ceil(3*(1-j/ht)),1,k%2?'#21c3a5':'#12998f')
+     }
+    }
+   }
+   for(const x of [86,179,264]){
+    for(let i=0;i<5;i++)line(x,105,x+7*cos(i*Math.PI*.4+.24),105+6*sin(i*Math.PI*.4+.24),'#ff9054',3)
+    box(x,104,3,3,sun)
+   }
+   h.tank.forEach((id,i)=>{
+    const a=t*(.45+i*.027)+i*2.3
+    fish(id,54+(i%3)*88+sin(a)*24,30+Math.floor(i/3)*40+cos(a*1.8)*8,42,cos(a)>0)
+   })
+   return
+  }
+  const [mill,house,tower,dock]=h.levels
+  wash(0,67,top,mid,bottom)
+  if(night)for(let i=0;i<95;i++)star(rand(W),rand(49),sin(i+t*2)>.91?1:0,i%3?'#a3dbff':white)
+  const sy=sky==='dusk'?45:23
+  glow(45,sy,32,night?'#a8e5ff':'#ffed95')
+  oval(45,sy,10,10,night?'#d6fcff':sun)
+  if(night){oval(41,19,2,1,'#b1def3');oval(48,26,3,2,'#b1def3')}
+  for(let i=0;i<11;i++){
+   const x=(rand(365)+t*(i%3+1)*.8)%365-40,y=rand(34)+18
+   for(let k=0;k<5;k++){
+    const b=rand(7)+2
+    oval(x+7*k,y-b/2,7+k,b+1,shade)
+    oval(x+7*k,y-b/2-1,7+k,b,cloud)
+   }
+   box(x-7,y-1,47,2,cloud);box(x-12,y+1,55,3,shade);box(x+7,y+6,25,1,shade)
+  }
+  for(let i=0;i<2;i++){
+   const c=i?near:far
+   for(let x=0;x<W;x++){
+    const y=57+i*7-8*sin(x/18+i)-4*cos(x/8+i)-2*cos(x*.43)+rand(3)
+    box(x,y,1,Math.max(0,68-y),c)
+    if(i&&rand(4)===0)box(x,y-rand(5),1,5,c)
+   }
+  }
+  wash(64,52,sea,deep,abyss)
+  for(let i=0;i<310;i++){
+   const y=rand(51)+64
+   box(rand(W)+sin(i+t*1.4)*3,y,rand(10)+1,1,i%2?'#ecfeff44':'#161e5d38')
+   if(i%5===0)box(41+rand(36)-18+sin(i+t*2)*2,y,rand(11)+1,1,night?'#99f6ff99':'#fff2a8bb')
+  }
+  for(let i=0;i<3;i++){
+   const x=(244+i*9+t*4)%310-10,y=25+i%2*5+2*sin(t+i)
+   const v=sin(t*4+i)*2
+   line(x-3,y-v,x,y,ink);line(x,y,x+3,y-v,ink)
+  }
+  // The island is built from stepped rock, a grass shelf and a lower beach.
+  oval(140,93,98,13,'#171c4955');oval(140,89,98,12,'#b8ffffb0')
+  oval(140,87,96,13,sand);oval(137,82,92,13,wood)
+  for(let i=0;i<41;i++){
+   const x=50+i*4.3,y=83+10*sin(i/40*Math.PI)
+   box(x,y-12,5,12+rand(3),i%3?pine:leaf)
+   box(x+1,y-6,2,rand(6),leaf)
+  }
+  oval(137,77,91,13,lawn);oval(137,74,90,13,grass)
+  const tree=(x,y,size)=>{
+   box(x-1,y-size,3,size,ink)
+   for(let j=0;j<3;j++){
+    const r=round(size*.48)-j,Y=round(y-size*.5-j*size*.32)
+    for(let k=0;k<=r;k++){
+     box(x-k,Y-r+k,2*k+1,2,pine)
+     box(x-k,Y-r+k,Math.max(1,k+1),1,j===2?lawn:leaf)
+    }
+   }
+  }
+  for(let i=0;i<29;i++)tree(59+rand(149),65+rand(9),10+rand(18))
+  for(let i=0;i<138;i++)box(rand(153)+62,68+rand(15),1+rand(3),1,i%4?lawn:sun)
+  for(let k=0;k<10;k++)box(135+sin(k*.7)*6,70+k*2,11+k,2,sand)
+  line(90,75,189,76,sand,4)
+  const roof=(x,y,r,b,c)=>{
+   for(let j=0;j<=b;j++){
+    const s=round(j*r/b)
+    box(x-s-1,y+j,s*2+3,2,ink)
+    box(x-s,y+j,s*2+1,1,j%4===3?wine:c)
+    box(x-s,y+j,2,1,gold)
+   }
+  }
+  const windowAt=(x,y)=>{
+   box(x-1,y-1,6,7,ink);box(x,y,4,5,lit?gold:'#71c9de')
+   box(x,y,2,3,lit?sun:white);box(x+2,y,1,5,wood)
+   if(lit)glow(x+2,y+2,7,gold)
+  }
+  const flag=(x,y,c)=>{
+   box(x,y,1,12,ink);box(x,y-1,1,1,sun)
+   for(let i=1;i<=10;i++)box(x+i,y+1+sin(i*.51+t*4),1,6-i*.4,c)
+  }
+  function bloom(x,y,r){
+   oval(x,y,r+1,r,wine);oval(x,y-2,r,r-1,'#ed7893')
+   oval(x-2,y-4,r-2,r-3,'#ffb4b3')
+   for(let i=0;i<7;i++)box(x+rand(r)-r/2,y+rand(r)-r/2,2,1,'#ffe4af')
+  }
+  if(mill){
+   const x=88,y=50-mill*3
+   for(let j=y;j<73;j++){
+    const r=6+Math.floor((j-y)/7)
+    box(x-r,j,r*2+1,1,ink);box(x-r+1,j,r*2-1,1,cream);box(x+3,j,r-4,1,wood)
+   }
+   roof(x,y-10,10,10,red);box(x-3,65,6,8,wine);windowAt(x-2,55)
+   if(mill>1){flag(x+6,y-14,gold);box(x-12,61,25,2,ink);box(x-12,60,25,1,gold)}
+   for(let j=0;j<4;j++){
+    const a=t*(.43+.12*mill)+j*Math.PI*.5+.45
+    for(let k=2;k<14+mill*2;k++){
+     const X=x+k*cos(a),Y=y+k*sin(a)
+     if(k>=6)line(X,Y,X-4*sin(a),Y+4*cos(a),k%4===0?gold:mill===3?'#88fada':white,2)
+     box(X,Y,2,2,wood)
+    }
+   }
+   oval(x,y,3,3,ink);oval(x,y,2,2,gold)
+  }else{tree(87,73,22);tree(98,74,16)}
+  // A tent remains visible on a new island.
+  if(!house){
+   roof(137,51,17,21,'#f48b47');roof(137,59,7,13,wood);box(135,64,4,9,ink)
+   flag(137,41,red);box(150,69,2,5,wood);box(149,67,4,3,sun)
+  }else{
+   const y=56-(house-1)*5
+   if(house>1)for(const x of [111,163]){box(x-1,55,3,17,wood);bloom(x,53,10);bloom(x-6,57,7)}
+   box(120,y,36,74-y,ink);box(122,y,32,72-y,cream)
+   box(145,y-11,6,12,wine);box(144,y-12,8,3,ink)
+   for(let k=0;k<4;k++){
+    const p=(k+t*.65)%4;oval(147+p*2,y-15-p*4,round(1+p*.6),2,'#fff6ee99')
+   }
+   roof(138,y-16,21,16,house===3?'#367fa2':red)
+   box(133,60,10,14,wood);box(135,62,6,12,ink);box(139,68,1,1,gold)
+   windowAt(125,62);windowAt(146,62)
+   if(house>1){windowAt(136,y-7);box(119,57,38,2,wood)}
+   if(house===3)for(const x of [124,136,148])windowAt(x,49)
+  }
+  const tx=193
+  if(tower){
+   const y=47-6*tower
+   if(tower===3){
+    const dx=cos(t*.7)*106
+    const steps=Math.max(1,Math.abs(round(dx)))
+    for(let k=0;k<steps;k++)box(tx+k*Math.sign(dx),y-6-16*k/steps,1,5+22*k/steps,'#fff4a548')
+   }
+   for(let j=y;j<73;j++){
+    const r=5+Math.floor((j-y)*.08)
+    box(tx-r-1,j,r*2+3,1,ink);box(tx-r,j,2*r+1,1,Math.floor((j-y)/7)%2?red:cream)
+    box(tx+2,j,r-1,1,'#62184866')
+   }
+   box(190,65,6,8,ink);box(185,y-10,17,11,ink);box(187,y-8,13,7,gold)
+   box(192,y-8,3,7,white);roof(tx,y-17,10,7,red)
+   box(183,y,21,2,ink);glow(tx,y-5,15,gold)
+   if(tower>=2){flag(tx,y-26,red);windowAt(191,50)}
+  }else{tree(tx,72,21);tree(tx+13,73,13)}
+  for(const [x,r] of [[61,7],[107,5],[173,6],[209,5]]){
+   box(x-1,74,3,8,wood);bloom(x,71,r)
+  }
+  for(let x=75;x<186;x+=8)if(x<128||x>153){
+   box(x,78,2,6,wood);box(x,78,2,1,cream);box(x,80,8,2,cream)
+  }
+  for(let i=0;i<6;i++)box(132-i,85+i*2,19+2*i,2,i%2?cream:wood)
+  if(dock){
+   const end=225+8*dock
+   for(let x=180;x<end;x+=7){box(x,84,6,5,wood);box(x,84,6,2,cream);box(x,89,7,2,ink)}
+   for(let x=184;x<end;x+=14){box(x,82,3,13,wine);box(x,82,3,2,gold)}
+   if(dock>=2){
+    const x=253+3*sin(t*.5),y=96+sin(t*2)
+    for(let j=0;j<6;j++)box(x-17+j,y+j,34-2*j,1,j===1?gold:ink)
+    box(x,y-25,1,25,ink)
+    for(let k=0;k<19;k++){
+     box(x+2,y-23+k,1+k*.64,1,white)
+     box(x-2-k*.6,y-21+k,1+k*.6,1,dock===3?red:cream)
+    }
+    if(dock===3){flag(x,y-32,gold);glow(x+2,y,12,gold)}
+   }
+  }
+  const buddy=card?null:h.buddy==='cat'?document.getElementById('sprite-cat-0'):slimeArt.frame(h.buddy)
+  if(buddy?.naturalWidth||buddy?.width)g.drawImage(buddy,148,73+round(sin(t*3)),14,12)
+  if(night)for(let i=0;i<14;i++){
+   const x=65+i*11+sin(t+i)*5,y=63+sin(i*3.4+t*.6)*14
+   if(sin(t+i)>.15){box(x,y,1,1,sun);glow(x,y,3,gold)}
+  }
+  for(let i=0;i<15;i++)if(sin(t*1.7+i*2)>.38)star(11+i*19,103+sin(i*14)*8,1,sun)
+ }
+ return {resolve,paint}
+})()
+
+</script>
+<script>
+// Draw the card from the week ledger and the current island. The landscape
+// uses no DOM images, so even a local file:// source page can export a PNG.
+function postcard(canvas,s,now,offset){
+ const week=ledger.weekStats(s,ledger.shiftDay(now,offset*7),now)
+ const scene=document.createElement('canvas')
+ scene.width=288;scene.height=116
+ const sky=harbor.resolve(s.home.sky,new Date(now).getHours())
+ harbor.paint(scene,s.home,1.8,sky,false,true)
+ canvas.width=1200;canvas.height=1000
+ const g=canvas.getContext('2d'),navy='#15223e',cream='#ffedc5',gold='#ffcb68'
+ const colors=['#ffbe5c','#cfabff','#66e2ce']
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function label(str,x,y,size,c,align='left'){
+  g.textAlign=align;g.font=size+'px Island, sans-serif';g.fillStyle=c;g.fillText(str,x,y)
+ }
+ const date=t=>ledger.dayKeyOf(t).replaceAll('-','.')
+ const clock=ms=>[Math.floor(ms/3600000),Math.floor(ms/60000)%60].map(n=>String(n).padStart(2,'0')).join(':')
+ g.imageSmoothingEnabled=false
+ rect(0,0,1200,1000,cream);rect(16,16,1168,968,navy)
+ g.drawImage(scene,24,24,1152,464)
+ rect(24,488,1152,6,gold)
+ label('八时岛  /  一周手记',54,574,48,cream)
+ label(date(week.start)+' — '+date(ledger.shiftDay(week.end,-1)),1146,571,36,gold,'right')
+ for(let i=0;i<3;i++){
+  const x=54+i*365
+  rect(x,626,12,44,colors[i]);label(['工作','休息','自由'][i],x+30,664,36,colors[i])
+  label(clock(week.totalMs[i]),x+132,668,48,cream)
+ }
+ for(let i=0;i<7;i++){
+  const d=week.days[i],x=54+158*i
+  rect(x,726,142,138,'#243758')
+  let y=864
+  const length=(ledger.nextMidnight(d.day)-d.day)
+  for(let j=0;j<3;j++){
+   const h=Math.round(d.ms[j]/length*138)
+   y-=h;rect(x,y,142,h,colors[j])
+  }
+  label(WEEKDAYS[i],x+71,906,24,d.future?'#778cae':cream,'center')
+ }
+ label('家园建设  '+s.home.levels.reduce((a,b)=>a+b,0)+' / 12',54,957,24,gold)
+ label(week.manualMs?'时长含手动补记   /   时 : 分':'时 : 分',1146,957,24,'#b0c6df','right')
+ return '八时岛周报-'+ledger.dayKeyOf(week.start)+'.png'
+}
+
+</script>
+<script>
+// This panel owns presentation only. All changes pass through the same lock
+// and revision check as the armory. Opening it never interrupts a timer.
+const homeUI=(()=>{
+ const skies={auto:'随时间',day:'晴昼',dusk:'落霞',night:'星夜'}
+ const upgrades=[
+  ['架起风车','挂上风旗','翡翠风叶'],
+  ['帐篷变木屋','种下樱树','加盖阁楼'],
+  ['点亮塔灯','加高塔楼','照亮海面'],
+  ['铺设栈桥','帆船靠岸','升起红帆']
+ ]
+ let nextUpdate=0,week=0,filename='',frame=0,last=0,stamp='',notice='',busy=false
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const title=(a,b)=>'<div class="homeRow"><strong>'+a+'</strong><small>'+b+'</small></div>'
+ const img=id=>'<img alt="" src="'+$('#sprite-'+id).src+'">'
+ const shell='<i class="shell" aria-hidden="true"></i>'
+ function dayView(c){
+  const count=ledger.DAILY.filter((m,i)=>c.progress[i]>=m).length
+  const rows=ledger.DAILY.map((goal,i)=>{
+   const done=c.progress[i]>=goal
+   return '<div class="quest'+(done?' done':'')+'">'+icon(i)+'<div><div>'+modes[i][0]+
+    '<small>'+Math.min(goal,c.progress[i])+' / '+goal+' 分钟</small></div>'+meter(c.progress[i]/goal,modes[i][2])+
+    '</div><b>'+(done?'已得 ':'')+shell+' 1</b></div>'
+  }).join('')
+  const days=c.full.map((done,i)=>'<span class="'+(done?'met':'')+((new Date(Date.now()).getDay()+6)%7===i?' today':'')+'">'+
+   (done?'✓':WEEKDAYS[i].slice(1))+'</span>').join('')
+  return title('今日委托　'+count+' / 3',count===3?'全勤奖励已到账 · +2 星贝':'全部完成再得 2 星贝')+
+   rows+'<div class="weekQuest">'+title('本周全勤　'+c.weekCount+' 天',c.weekCount>=3?'本周已得 5 星贝':'满 3 天再得 5 星贝')+
+   '<div class="stamps">'+days+'</div></div><p class="homeHelp">星贝自动入账，周一刷新周目标。每段只计前 10 小时，补记不计入。'+
+   (ledger.dropCapped(state,Date.now())?'本段已停止累计。':'')+'</p>'
+ }
+ function buildView(c,h){
+  const n=h.levels.reduce((a,b)=>a+b,0)
+  return title('岛屿建设　'+n+' / 12',c.spent?'已用 '+c.spent+' 星贝':'登岛礼物 · 2 星贝')+
+   '<div class="works">'+ledger.SITES.map((name,i)=>{
+    const rank=h.levels[i],cost=ledger.BUILD_COST[rank]
+    const status=rank===3?'已满级':rank?'升级':'建造'
+    const label=cost?status+' '+shell+' '+cost:status
+    return '<div><div><strong>'+name+'</strong><span class="pips">'+'◆'.repeat(rank)+'◇'.repeat(3-rank)+'</span>'+
+    '<small>'+(upgrades[i][rank]||'建设完成')+'</small></div><button data-build="'+i+'" data-rank="'+rank+'" aria-label="'+name+' '+status+(cost?' '+cost+' 星贝':'')+'" '+
+    (!cost||c.balance<cost?'disabled':'')+'>'+label+'</button></div>'
+   }).join('')+'</div><p class="homeHelp">建设会改变岛上的风景。星贝来自委托，升级不会消耗武器材料。</p>'
+ }
+ function palView(h){
+  const list=[{id:'cat',name:'小猫'},...ledger.SLIMES],g=state.growth
+  const n=list.filter(k=>k.id==='cat'||g.slimes[k.id]).length
+  return title('随行伙伴　'+n+' / 13','讨伐一次即可结伴')+'<div class="specimens">'+list.map(k=>{
+   const cat=k.id==='cat',on=k.id===h.buddy,owned=cat||g.slimes[k.id]
+   const where=cat?'初始伙伴':ledger.arenaOf(k.arena).name
+   return '<button data-buddy="'+k.id+'" aria-pressed="'+on+'" '+(owned?'':'disabled')+'>'+
+    (cat?img('cat-0'):portrait(k.id))+'<b>'+k.name+'</b><small>'+(on?'随行中':owned?'可随行':where)+'</small></button>'
+  }).join('')+'</div><p class="homeHelp">伙伴会陪你工作、休息和钓鱼。可以随时换回小猫。</p>'
+ }
+ function tankView(h){
+  const items=ledger.KINDS.filter(([name])=>state.growth.fish[name]?.n)
+  const full=h.tank.length===ledger.TANK_SIZE
+  return title('潮汐鱼缸　'+h.tank.length+' / '+ledger.TANK_SIZE,'已发现 '+items.length+' / 24 种')+
+   '<p class="homeHelp">'+(!items.length?'去自由区的湖畔钓鱼，每累计 30 分钟可收获一尾。':full?'鱼缸已满。点击已展出的鱼可将它收回。':'点击鱼种放入鱼缸，再点一次收回。展出不扣除收藏。')+'</p>'+
+   '<div class="specimens fishTray">'+items.map(([name,id])=>{
+    const on=h.tank.includes(id),size=state.growth.fish[name].max
+    return '<button data-fish="'+id+'" aria-pressed="'+on+'" '+(full&&!on?'disabled':'')+'>'+img(id)+'<b>'+name+'</b><small>'+(on?'展出中':size?size+' cm':'可展出')+'</small></button>'
+   }).join('')+'</div>'
+ }
+ function report(){
+  return '<div class="homestead report">'+segmented(['委托','建设','伙伴','鱼缸','周报'])+
+   '<div class="homeRow"><div class="skies"><button data-report="0" aria-pressed="'+(week===0)+'">本周</button><button data-report="-1" aria-pressed="'+(week===-1)+'">上周</button></div>'+
+   '<button id="downloadCard">保存图片 ↓</button></div><canvas id="weekCard" aria-label="周报预览"></canvas>'+
+   '<p class="homeHelp">配图取自当前家园。每天一列，彩色部分表示当天各项时长，深色部分为未记录时间。</p></div>'
+ }
+ function key(now){return [state.revision,Math.floor(now/60000),conflict,blocked].join('/')}
+ function view(){
+  const now=Date.now(),h=state.home
+  stamp=key(now)
+  if(section===4)return report()
+  const c=ledger.commissions(state,now)
+  nextUpdate=c.nextUpdate
+  const sky=Object.entries(skies).map(([id,label])=>'<button data-sky="'+id+'" aria-pressed="'+(h.sky===id)+'">'+label+'</button>').join('')
+  const page=[()=>dayView(c),()=>buildView(c,h),()=>palView(h),()=>tankView(h)][section]()
+  const text=conflict?'其他页面已更新，请刷新后操作。':blocked?'当前为临时模式，家园只读。':notice
+  return '<div class="homestead"><div class="vista"><canvas id="vista" width="288" height="116" role="img" aria-label="'+
+   (section===3?'海底鱼缸':'八时岛家园全景')+'"></canvas></div><div class="homeBar"><b>'+shell+' '+c.balance+' 星贝</b>'+
+   (section===3?'<small>海底展厅</small>':'<div class="skies">'+sky+'</div>')+'</div>'+
+   segmented(['委托','建设','伙伴','鱼缸','周报'])+'<div class="homeText" role="status">'+esc(text)+'</div>'+page+'</div>'
+ }
+ function animate(){
+  cancelAnimationFrame(frame)
+  if(section===4){
+   const target=$('#weekCard')
+   filename=postcard(target,state,Date.now(),week)
+   if(document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(target.isConnected)filename=postcard(target,state,Date.now(),week)})
+   return
+  }
+  const canvas=$('#vista')
+  function loop(now){
+   if(!canvas.isConnected||!modal.open)return
+   const still=state.still||reduced.matches
+   if(now-last>=1000/16||!last||still){
+    last=now
+    const sky=harbor.resolve(state.home.sky,new Date(Date.now()).getHours())
+    harbor.paint(canvas,state.home,still?0:now/1000,sky,section===3)
+   }
+   if(!still)frame=requestAnimationFrame(loop)
+  }
+  last=0;frame=requestAnimationFrame(loop)
+  if(conflict||blocked)content.querySelectorAll('[data-build],[data-buddy],[data-fish],[data-sky]').forEach(b=>b.disabled=true)
+ }
+ function tick(now){
+  if(modal.open&&activePanel==='home'&&(stamp!==key(now)||(section!==4&&now>=nextUpdate))){
+   renderPanel(true)
+  }
+ }
+ function open(index=0){week=0;notice='';openPanel('home',index)}
+ function act(button){
+  if(button.dataset.report!=null){week=Number(button.dataset.report);renderPanel(true);return}
+  if(button.id==='downloadCard'){
+   const a=document.createElement('a')
+   a.download=filename;a.href=$('#weekCard').toDataURL('image/png');a.click()
+   return
+  }
+  if(button.dataset.section!=null){
+   section=Number(button.dataset.section);notice='';renderPanel();return
+  }
+  const action=['build','fish','buddy','sky'].find(a=>button.dataset[a]!=null)
+  if(!action||busy)return
+  const id=action==='build'?Number(button.dataset.build):button.dataset[action]
+  const old=state.revision
+  busy=true
+  withLock(()=>{
+   reconcile()
+   if(!button.isConnected||!modal.open||activePanel!=='home'||conflict||blocked||state.revision!==old)return
+   if(action==='build'&&state.home.levels[id]!==Number(button.dataset.rank))return
+   const result=ledger.changeHome(state,Date.now(),action,id)
+   if(!result){notice='条件已变化，请重新选择。';return}
+   if(!save(result.state)){notice='保存失败，本次修改未生效。请重试。';return}
+   state=result.state
+   if(action==='buddy')motion.sync(state)
+   const achieved=result.result.achieved.filter(a=>a.id.startsWith('home')).map(a=>a.name)
+   notice=achieved.length?'成就达成 · '+achieved.join('、'):action==='build'?ledger.SITES[id]+' 已升至 '+state.home.levels[id]+' 级':''
+  }).catch(()=>{notice='未能完成操作，请重新打开家园核对。'}).finally(()=>{
+   busy=false
+   if(modal.open&&activePanel==='home')renderPanel(true)
+  })
+ }
+ return {open,view,animate,act,tick}
+})()
+
+</script>
+<script>
 // Views read the durable timeline. User data never enters HTML without sanitization.
 let activePanel='',section=0,offset=0,pending=null
 let slimeOpen=false,bf={open:false},dropArm=null,weekOffset=0,weekDayKey='',remindNote='',remindPending=null
@@ -4849,10 +5542,13 @@ let guideLake
 function openPanel(name,initial=0){
  if(modal.open)return
  guideLake=state.lake;activePanel=name;section=initial;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
- $('#panelTitle').textContent={places:state.mode===0?'选择战场':'选择休息地',armory:'武器库',lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
+ $('#panelTitle').textContent={home:'八时岛 · 归港',places:state.mode===0?'选择战场':'选择休息地',armory:'武器库',lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
+$('#home').onclick=()=>homeUI.open()
+$('#visit').onclick=()=>homeUI.open(1)
+$('#tank').onclick=()=>homeUI.open(3)
 $('#changeScene').onclick=()=>openPanel(state.mode===2?'lakes':'places')
 $('#changeLake').onclick=()=>openPanel('lakes')
 $('#fishGuide').onclick=()=>openPanel('growth',2)
@@ -4882,14 +5578,14 @@ function placeView(){
  return '<div class="places">'+list.map(a=>{
   const sub=work?'<span class="foes">'+a.foes.map(portrait).join('')+'</span>':'<small>'+a.detail+'</small>'
   return '<button data-place="'+a.id+'" aria-pressed="'+(current===a.id)+'"><img class="landscape" alt="" src="'+scenePreview(a,state.mode)+'"><span class="placeName">'+a.name+'</span>'+sub+(current===a.id?'<strong>当前</strong>':'')+'</button>'
- }).join('')+'</div><p class="note">'+(work?'每累计专注 25 分钟讨伐一只，按到点时的战场记录。专注等级达到 3 级后有机会遇见精英。':'切换休息地会保留计时与温泉印记进度。')+'</p>'
+ }).join('')+'</div><p class="note">'+(ledger.dropCapped(state,Date.now())?'本段已满 10 小时，掉落暂停。换地点不会重置上限。':work?'每累计专注 25 分钟讨伐一只，按到点时的战场记录。专注等级达到 3 级后有机会遇见精英。':'切换休息地会保留计时与温泉印记进度。')+'</p>'
 }
 function lakeView(){
- const left=ledger.summary(state,Date.now()).nextRewardMs.catch
+ const s=ledger.summary(state,Date.now()),left=s.nextRewardMs.catch
  return '<div class="lakeList">'+ledger.LAKES.map(l=>{
   const got=l.fish.filter(([name])=>state.growth.fish[name]?.n>0).length
   return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+scenePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'▶')+'</strong></button>'
- }).join('')+'</div><p class="note">再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。</p>'
+ }).join('')+'</div><p class="note">'+(s.dropCapped?'连续自由活动已满 10 小时，上钩暂停。换湖不会重置上限。':'再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。')+'</p>'
 }
 modal.onclick=e=>{
  const r=modal.getBoundingClientRect()
@@ -5062,7 +5758,7 @@ function growthView(){
    '<div>温泉印记 <b>'+s.marks.total+' 枚</b><small>今日 '+s.marks.today+' / '+s.marks.cap+'</small></div></div>'+
    (slimeOpen?slimeView(s):'')+
    recentView(s)+
-   '<p class="note">再工作 '+Math.ceil(s.nextRewardMs.kill/60000)+' 分钟可讨伐一次，再自由活动 '+Math.ceil(s.nextRewardMs.catch/60000)+' 分钟可钓到一条鱼。中途切换会保留进度。</p>'
+   '<p class="note">'+(s.dropCapped?'连续计时已满 10 小时，掉落暂停。暂停后继续或切换模式可恢复。':'再工作 '+Math.ceil(s.nextRewardMs.kill/60000)+' 分钟可讨伐一次，再自由活动 '+Math.ceil(s.nextRewardMs.catch/60000)+' 分钟可钓到一条鱼。中途切换会保留进度。')+'</p>'
  }
  if(section===1)return html+'<div class="rowtitle">已点亮 '+s.achievements.filter(a=>a.earned).length+' / '+s.achievements.length+'</div><div class="achievements">'+s.achievements.map(a=>{
   const prize=a.reward&&ledger.weaponOf(a.reward)
@@ -5109,15 +5805,16 @@ function settingsView(){
   remindView()+
   '<div class="rowtitle">本地存档</div><div class="storage"><button id="export">导出备份</button><button id="import">导入存档</button></div><input id="file" hidden type="file" accept=".json,application/json"><div role="status" id="feedback"></div>'+
   '<p class="note">记录保存在当前浏览器。更换设备、文件地址或清除浏览器数据前，请先导出备份。</p>'+why+restore+check+
-  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
+  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">切换工作、休息、自由会开始新的一段。关闭网页后时间仍会累计，结束请按暂停。</p><div class="rowtitle">连续计时与掉落</div><p class="note">每段只在前 10 小时累计讨伐、晶核、宝箱充能、温泉印记、升级休息额度和渔获。超时仍记录时长和等级，超出部分不补发。暂停后继续或切换模式会重新计算上限。换地点、跨零点和刷新不重置上限。</p>'
 }
 function renderPanel(keep=false){
- const html={places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={home:homeUI.view,places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake','item','place','rank'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake','item','place','rank','build','buddy','fish','sky','report'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
- if(activePanel==='armory'){armoryUI.tick(ledger.stats(state,Date.now()).ms[0]);armoryUI.preview()}
+ if(activePanel==='home')homeUI.animate()
+ if(activePanel==='armory'){armoryUI.tick(ledger.resourceMs(state,Date.now())[0]);armoryUI.preview()}
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
  content.scrollTop=keep?scroll:0
@@ -5125,6 +5822,7 @@ function renderPanel(keep=false){
 content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
+ if(activePanel==='home'){homeUI.act(b);return}
  if(activePanel==='armory'){armoryUI.handle(b);return}
  if(b.dataset.place){travel(b.dataset.place,state.mode);return}
  if(b.dataset.lake){travel(b.dataset.lake);return}
