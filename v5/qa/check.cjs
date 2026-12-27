@@ -637,7 +637,7 @@ async function reopenPanel(pg){
  assert.equal(await pg.locator('.loot div').count(),2)
  assert.match(await read(()=>document.querySelector('#body').textContent),/温泉印记/)
  await click('#slimeToggle')
- assert.equal(await pg.locator('.slimeDex div').count(),2)
+ assert.equal(await pg.locator('.slimeDex div').count(),12)
  assert.equal(await pg.locator('.milestones div').count(),4)
  assert.match(await read(()=>document.querySelector('#body').textContent),/首次讨伐/)
  await click('#slimeToggle')

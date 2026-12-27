@@ -75,18 +75,71 @@ const armoryUI=(()=>{
   icons.set('room',c.toDataURL())
   return icons.get('room')
  }
+ const techniques={
+  woodBow:['木箭'],leaf:['飞叶','藤影追击'],moon:['月牙','三星绕月'],sun:['火矢','日轮齐射'],
+  woodSword:['突刺'],sword:['寒锋','六芒冰阵'],flame:['火星斩','焰翼天翔'],void:['影切','夜幕吞星'],
+  woodWand:['光点'],tide:['水滴','怒潮龙卷'],bloom:['飞花','花海回旋'],wand:['星火','群星坠落'],
+  forge:['熔金斩','天火铸炉'],heaven:['剑气','太虚剑阵']
+ }
+ const move=(w,n)=>n===2?w.move:techniques[w.id][n===1?0:1]
+ let previewRank=0,success=''
+ function smith(w,info,n){
+  const {rank,cap,cost,balance:b,ready}=info
+  const tabs=Array.from({length:cap},(_,i)=>{
+   const k=i+1
+   return '<button data-rank="'+k+'" aria-pressed="'+(k===n)+'">'+ledger.RANKS[k]+(k===rank?' · 当前':' · 预览')+'</button>'
+  }).join('')
+  const button=cost?'<button id="upgrade" data-from="'+rank+'" '+(!ready||blocked||conflict?'disabled':'')+'>升至'+ledger.RANKS[rank+1]+'</button>':'<b class="fullRank">已满级</b>'
+  const counter=(value,need)=>'<b class="'+(value<need?'lack':'enough')+'">'+value+'</b>'+(need?' / '+need:'')
+  return '<div class="smith">'+
+   '<div class="steps" aria-label="招式预览">'+tabs+'</div>'+
+   '<div class="costs"><div><div class="stock"><i class="core"></i>晶核 '+counter(b.cores,cost?.cores)+'</div>'+
+   '<div class="stock"><i class="restGem"></i>休息 '+counter(b.minutes,cost?.minutes)+' 分钟</div></div>'+button+'</div>'+
+   (success?'<div class="forged" role="status">★ '+success+'</div>':'')+
+   '<small>'+(cost?'可用量 / 所需量。':w.basic?'木质武器最高为中级。':'高级招式已解锁。')+
+    '普通怪掉 1 枚，精英掉 3 枚。仅计真实休息，升级不改历史记录。</small></div>'
+ }
+ function preview(){
+  const c=$('#technique')
+  if(c)motion.preview(c,selected,Number(c.dataset.level))
+ }
+ function refreshMaterials(){
+  if(modal.open&&activePanel==='armory'&&selected&&$('.smith'))renderPanel(true)
+ }
+ function upgrade(button){
+  const id=selected,from=Number(button.dataset.from)
+  button.disabled=true
+  withLock(()=>{
+   if(reconcile()||blocked||conflict||!modal.open||activePanel!=='armory'||state.mode!==ledger.WORK||selected!==id)return
+   const next=ledger.upgradeWeapon(state,id,Date.now(),from)
+   if(!next){renderPanel(true);return}
+   if(!save(next)){
+    $('#armError').textContent=conflict?'存档已更新，请刷新。':'保存失败，未消耗晶核或休息额度。'
+    button.disabled=conflict
+    return
+   }
+   state=next;previewRank=from+1;won=null
+   const item=ledger.weaponOf(id)
+   success=item.name+'已升至'+ledger.RANKS[previewRank]+' · '+move(item,previewRank)
+   onSync();renderPanel()
+   $('#wear')?.focus({preventScroll:true})
+  }).catch(()=>{
+   if($('#armError'))$('#armError').textContent='升级未完成，请重新打开武器库核对。'
+  })
+ }
  let selected='',won=null
  const chest=()=>!selected
  function show(id=''){
-  selected=id;won=null
+  selected=id;won=null;previewRank=0;success=''
   openPanel('armory')
  }
  function onSync(){
   const w=ledger.weaponOf(state.armory.equipped)
   $('#rack img').src=art(w.id)
-  $('#rack').title='武器库 · 已装备'+w.name
+  const rank=ledger.rankOfWeapon(state,w.id)
+  $('#rack').title='武器库 · '+w.name+' · '+ledger.RANKS[rank]
   $('#chest img').src=art('chest')
-  if($('#actors').dataset.equipped!==w.id)motion.equip(w.id)
+  if($('#actors').dataset.equipped!==w.id||Number($('#actors').dataset.rank)!==rank)motion.equip(w.id,rank)
  }
  function leftText(ms){
   const s=Math.ceil(ms/1000)
@@ -110,42 +163,53 @@ const armoryUI=(()=>{
  function view(){
   const a=state.armory,w=ledger.weaponOf(selected)
   const owned=a.owned.includes(selected),equipped=a.equipped===selected
+  const info=owned?ledger.upgradeInfo(state,selected,Date.now()):null
+  const n=previewRank||info?.rank||1
+  const demo=owned&&!won
   const title=chest()?'专注宝箱':w.name
   const sub=chest()?'九件进阶武器等概率抽取，可重复':
-    (w.threshold?'成就专属':w.basic?'初始':'进阶')+' · '+w.move
+    (owned?ledger.RANKS[n]+(n!==info.rank?'预览':''):w.threshold?'成就专属':w.basic?'初始':'进阶')+' · '+move(w,n)
   const badge=won?(won.fresh?'新武器入库':'重复抽取 · 已计数'):equipped?'已装备':owned?'已拥有':'未获得'
   const action=chest()?'':owned?'<button id="wear" '+(conflict||blocked?'disabled':'')+'>'+
-   (state.sprites?(equipped?'试招':'装备并试招'):(equipped?'已装备':'装备'))+'</button>':'<span class="lockedText">'+(w?.threshold?'成就奖励':'宝箱中获得')+'</span>'
+   (state.sprites?(equipped?(n!==info.rank?'试招 · '+ledger.RANKS[info.rank]:'试招'):'装备并试招'):(equipped?'已装备':'装备'))+'</button>':'<span class="lockedText">'+(w?.threshold?'成就奖励':'宝箱中获得')+'</span>'
   const collected=ledger.STANDARD_WEAPONS.filter(item=>a.owned.includes(item.id)).length
   const rewards=ledger.PRIZES.filter(item=>!item.hidden||a.owned.includes(item.id)).map(item=>{
    const has=a.owned.includes(item.id)
-   const desc=has?(a.equipped===item.id?'已装备':'已入库'):'再抽 '+(item.threshold-a.draws)+' 把可得'
+   const desc=has?(a.equipped===item.id?'已装备 · ':'')+ledger.RANKS[ledger.rankOfWeapon(state,item.id)]:'再抽 '+(item.threshold-a.draws)+' 把可得'
    return '<button class="relic" style="--shine:'+item.light+'" data-item="'+item.id+'" aria-pressed="'+(selected===item.id)+'"><img alt="" src="'+art(item.id)+'"><span><b>'+item.name+'</b><small>'+item.achievement+' · '+desc+'</small></span></button>'
   }).join('')
   const banner=(won?.rewards||[]).map(item=>'<button class="prizeDrop" data-item="'+item.id+'"><img alt="" src="'+art(item.id)+'"><span>★ '+item.achievement+'<small>额外奖励 · '+item.name+' 已入库</small></span><b>查看 ▶</b></button>').join('')
   const ordinary=won?.achieved.filter(x=>!x.reward)||[]
   const cards=ledger.STANDARD_WEAPONS.map(item=>{
    const has=a.owned.includes(item.id),using=a.equipped===item.id
-   return '<button data-item="'+item.id+'" class="'+(has?'owned':'locked')+(using?' inUse':'')+'" aria-pressed="'+(selected===item.id)+'" aria-label="'+item.name+'，'+(using?'已装备':has?'已拥有':'未获得')+'"><img alt="" src="'+art(item.id)+'"><span>'+item.name+'</span></button>'
+   return '<button data-item="'+item.id+'" class="'+(has?'owned':'locked')+(using?' inUse':'')+'" aria-pressed="'+(selected===item.id)+'" aria-label="'+item.name+'，'+(using?'已装备':has?'已拥有':'未获得')+'"><img alt="" src="'+art(item.id)+'"><span>'+item.name+'</span>'+(has?'<small class="rankTag r'+ledger.rankOfWeapon(state,item.id)+'">'+ledger.RANKS[ledger.rankOfWeapon(state,item.id)]+'</small>':'')+'</button>'
   }).join('')
   return '<div class="armory">'+
-   '<div class="showcase" style="--glow:'+(w?.light||'#ffd264')+';background-image:url('+backdrop()+')">'+
-    '<img class="'+(won?'reveal':'')+'" alt="" src="'+art(selected||'chest')+'">'+
+   '<div class="showcase'+(demo?' arenaDemo':'')+'" style="--glow:'+(w?.light||'#ffd264')+';background-image:url('+backdrop()+')">'+
+    (demo?'<canvas id="technique" width="160" height="70" data-level="'+n+'" aria-label="'+w.name+ledger.RANKS[n]+'招式预览"></canvas>':
+    '<img class="'+(won?'reveal':'')+'" alt="" src="'+art(selected||'chest')+'">')+
     (won?'<img class="lid" alt="" src="'+art('chest')+'"><img class="boxBase" alt="" src="'+art('chest')+'"><i class="flash"></i>':'')+
     (chest()?'':'<span>'+badge+'</span>')+'</div>'+
    '<div class="itemTitle" role="status"><div><b>'+title+'</b><small>'+sub+'</small></div>'+action+'</div>'+
+   (info?smith(w,info,n):'')+
+   '<div id="armError" role="alert"></div>'+
    banner+(ordinary.length?'<div class="unlocks">★ 达成成就　'+ordinary.map(x=>x.name).join(' · ')+'</div>':'')+
    '<div id="charge" role="group" aria-label="专注宝箱"><div><div id="balance"></div><div class="chargeBar"><i></i></div></div><button id="draw" disabled>抽取武器</button></div>'+
    '<small class="rules">工作满 1 小时可抽一次，机会不叠加。重复抽取也计数。</small>'+
-   '<div id="armError" role="alert"></div>'+
    '<div class="shelfTitle"><span>成就专属</span><span>累计抽取 '+a.draws+' 把</span></div>'+
    '<div class="relics">'+rewards+'</div>'+
    '<div class="shelfTitle regular"><span>常规收藏　'+collected+' / '+ledger.STANDARD_WEAPONS.length+'</span><span>已装备 · '+ledger.weaponOf(a.equipped).name+'</span></div>'+
    '<div class="armGrid">'+cards+'</div></div>'
  }
  function handle(button){
+  if(button.dataset.rank){
+   previewRank=Number(button.dataset.rank);success='';won=null
+   renderPanel(true)
+   return
+  }
+  if(button.id==='upgrade'){upgrade(button);return}
   if(button.dataset.item){
-   selected=button.dataset.item;won=null
+   selected=button.dataset.item;won=null;previewRank=0;success=''
    renderPanel(true)
    content.scrollTop=0
    return
@@ -166,18 +230,18 @@ const armoryUI=(()=>{
    }
    state=next
    if(drawing){
-    selected=result.item.id;won=result
+    selected=result.item.id;won=result;previewRank=0;success=''
     renderPanel()
     $('#wear')?.focus({preventScroll:true})
    }else{
     modal.close()
     onSync()
-    motion.equip(id,true)
+    motion.equip(id,ledger.rankOfWeapon(state,id),true)
    }
    tick(ledger.stats(state,Date.now()).ms[0])
   }).catch(()=>{
    if($('#armError'))$('#armError').textContent='操作未完成，请刷新后核对武器库。'
   })
  }
- return {view,show,onSync,tick,handle}
+ return {view,show,onSync,tick,handle,preview,refreshMaterials}
 })()

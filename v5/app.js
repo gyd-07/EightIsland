@@ -74,7 +74,8 @@ function storedRevision(){
 function setConflict(value=true){
  conflict=value
  $('#toggle').disabled=value
- for(const tab of [...tabs,...slots,$('#changeLake')])tab.disabled=value
+ for(const tab of [...tabs,...slots,$('#changeLake'),$('#changeScene')])tab.disabled=value
+ if(value)for(const b of modal.querySelectorAll('#upgrade,#draw,#wear'))b.disabled=true
  paintWarning()
 }
 // 每次写入都先核对修订号：别的标签页写过就退回只读，不覆盖别人的记录。
@@ -150,20 +151,22 @@ function transition(next,running){
  state=candidate
  sync();paintWarning();settleLocked()
 }
-// A catch already due must use the old pool, even between two five-second polls.
+// Resolve due rewards in the old place, even between two five-second polls.
 // Keep start, elapsed, log and reminder segment intact when travelling.
-function travel(id){
+function travel(id,mode=ledger.FREE){
  return withLock(()=>{
-  if(reconcile()||conflict||state.mode!==ledger.FREE)return
-  const lake=ledger.lakeOf(id).id
-  if(lake===state.lake){modal.close();return}
+  if(reconcile()||conflict||state.mode!==mode)return
+  const field=['arena','haven','lake'][mode]
+  const dest=[ledger.arenaOf,ledger.havenOf,ledger.lakeOf][mode](id).id
+  if(dest===state[field]){modal.close();return}
   const now=Date.now()
   if(now<(state.start||state.log.at(-1)?.[2]||0))return warn('请先核对设备时间。')
-  if(ledger.computeDue(state,now).catches){
+  const dueKey=['kills','marks','catches'][mode]
+  if(ledger.computeDue(state,now)[dueKey]){
    settle(now)
-   if(ledger.computeDue(state,now).catches)return
+   if(ledger.computeDue(state,now)[dueKey])return
   }
-  const next={...state,lake}
+  const next={...state,[field]:dest}
   if(!blocked&&!save(next))return
   state=next
   const notices=modal.querySelector('#toasts')
@@ -199,7 +202,12 @@ function tick(){
  })
 }
 function sync(){
- const sceneChanged=document.body.dataset.mode!==String(state.mode)||document.body.dataset.lake!==state.lake
+ const place=[ledger.arenaOf(state.arena),ledger.havenOf(state.haven),ledger.lakeOf(state.lake)]
+ const sceneChanged=document.body.dataset.scene!==place[state.mode].id
+ document.body.dataset.scene=place[state.mode].id
+ modes[0][1]=place[0].name
+ modes[1][1]=place[1].name
+ $('#changeScene').setAttribute('aria-label',place[state.mode].name+'，切换'+['战场','休息地','湖畔'][state.mode])
  document.body.dataset.lake=state.lake
  const lake=ledger.lakeOf(state.lake)
  modes[2][1]=lake.name
@@ -231,7 +239,11 @@ function paintBadges(now=Date.now()){
 }
 function settle(now=Date.now()){
  const r=growth.settle(now)
- if(r.kills)motion.play('kill',growth.takeElite())
+ if(r.kills){
+  armoryUI.refreshMaterials()
+  motion.play('kill',r.events.filter(e=>e.kind==='kill').at(-1).payload.slime,ledger.nextSlime(state))
+  if(modal.open&&(activePanel==='places'||(activePanel==='growth'&&section===0)))renderPanel(true)
+ }
  if(r.catches){
   motion.play('catch',r.species.at(-1)?.art)
   if(modal.open&&(activePanel==='lakes'||(activePanel==='growth'&&section===2)))renderPanel(true)
