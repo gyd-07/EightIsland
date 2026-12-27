@@ -353,18 +353,29 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       spark(enemy,y-10,round(6*(1-f)),white)
     }
   }
-  function draw({x,y,t,phase:p,enemy,weapon,reward,elite}){
+  function draw({x,y,t,phase:p,enemy,weapon,reward,slime}){
     const w=ledger.weaponOf(weapon),melee=w.type==='sword', impact=p-(melee ? .535 : .86)
     const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
     const hit=impact>=0&&impact<.42, gone=reward&&impact>=0&&impact<.96
-    const jump=t%2.6
+    // Return every species to the same hit point during a weapon strike.
+    const flying=slime==='puff'||slime==='halo'
+    const heavy=slime==='horn'||slime==='lava'||slime==='snow'
+    const jump=t%(slime==='bolt'?1.45:heavy?3.2:2.6)
     const jumping=jump>.38&&jump<.86
-    const lift=jumping?8*sin(PI*(jump-.38)/.48)*(1-ease(p/.35)+ease((p-1)/.28)):0
+    const idle=flying?5+3*sin(t*3):jumping?(heavy?4:8)*sin(PI*(jump-.38)/.48):0
+    const lift=idle*(1-ease(p/.35)+ease((p-1)/.28))
     const frame=hit||(jump>.18&&jump<.38)||(jump>.86&&jump<1.01)?1:lift>.01?2:0
     if(!gone){
       const recoil=hit?sin(impact*7.5)*(melee?6:4):0
       shadow(enemy+recoil,y,11-lift*.4)
-      sprite('slime-'+(elite&&impact<0?1:0)+'-'+frame,enemy-13+recoil,y-23-lift)
+      if(slime==='horn'||slime==='lava'||slime==='coal')glow(enemy+recoil,y-13-lift,21,'#ff531f87')
+      if(slime==='queen'||slime==='halo'||slime==='crown'||slime==='horn'){
+        for(let j=0;j<4;j++){
+          const a=t*2+j*PI/2
+          spark(enemy+recoil+cos(a)*14,y-15-lift+sin(a)*13,round(.5+.5*sin(a*3)),gold)
+        }
+      }
+      sprite('foe:'+slime+':'+frame,enemy-13+recoil,y-23-lift)
     }
     if(w.id==='heaven')swordRain(enemy,y-10,p)
     if(w.id==='forge')fissure(enemy,y,p)

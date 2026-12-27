@@ -480,3 +480,30 @@ dialog:has(.armory) #body{padding:12px 16px 16px}
  #body .relic img,#body .prizeDrop img{width:36px;height:36px}
  .armGrid img{width:clamp(34px,5dvh,44px)}
 }
+/* The location is also the scene selector. */
+#changeScene{pointer-events:auto;font:inherit;letter-spacing:inherit;text-shadow:inherit;padding:0 .24em;display:flex;align-items:center;gap:.37em;position:relative}
+#changeScene:before{content:"";position:absolute;inset:-.35em 0}
+#changeScene:after{content:"";width:.48em;height:.3em;background:currentColor;clip-path:polygon(0 0,100% 0,100% 35%,80% 35%,80% 68%,60% 68%,60% 100%,40% 100%,40% 68%,20% 68%,20% 35%,0 35%)}
+#changeScene:hover{color:var(--light)}
+body[data-scene=forge]{--accent:#ffac62;--light:#ffe9a0;--rim:#ec532c;--key:#5a192b}
+body[data-scene=frost]{--accent:#9ff8ff;--light:#ebffff;--rim:#449ce3;--key:#182c63}
+body[data-scene=cloud]{--accent:#fff09a;--light:#fffade;--rim:#df8b43;--key:#57314c}
+body[data-scene=spa]{--accent:#ffb5d2;--light:#fff3df;--rim:#da5182;--key:#552341}
+body[data-scene=loft]{--accent:#ffce80;--light:#fffacc;--rim:#c56036;--key:#592334}
+body[data-scene=port]{--accent:#ffc394;--light:#ffefd9;--rim:#e67154;--key:#57243a}
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+dialog .places button{position:relative;padding:3px 3px 8px;background:#283550;display:grid;justify-items:center;gap:5px;align-content:start;border:2px solid #52617d}
+dialog .places [aria-pressed=true],dialog .places button:hover{border-color:var(--accent);color:var(--accent);background:#324463}
+.places strong{position:absolute;right:3px;top:3px;font-size:12px;padding:2px 6px;background:var(--accent);color:var(--ink)}
+.places .landscape{width:100%;max-height:17dvh;object-fit:cover}
+.places .placeName{font:clamp(18px,4.6vw,24px)/1.15 var(--head)}
+.foes{display:flex;justify-content:center;gap:2px;width:100%}
+.foes .foe{width:min(30%,48px)}
+.dexHead{color:var(--accent);text-align:center;margin:14px 0 4px}
+.slimeDex{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px auto}
+.slimeDex div{padding:5px 1px 8px}
+.slimeDex .known{border-color:var(--accent)}
+.slimeDex .unknown img{filter:grayscale(.8);opacity:.6}
+.slimeDex div:last-child b{color:#ffd673}
+@media(max-width:420px){.places{gap:7px}.slimeDex small{letter-spacing:-.5px}}
+.foe.original{aspect-ratio:34/32;object-fit:contain;object-position:50% 100%;transform-origin:center bottom;transform:scale(.765)}

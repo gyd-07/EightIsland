@@ -3,7 +3,7 @@
 const growth=(()=>{
  let get=null,set=null,save=null,update=()=>{}
  const blank=()=>({kills:0,catches:0,marks:0,species:[],levels:0,events:[],achieved:[]})
- let eliteQueue=[],pendingMarks=0
+ let pendingMarks=0
  const counts={}
 
  function toast(head,desc,kind){
@@ -40,10 +40,10 @@ const growth=(()=>{
   if(!save(next))return blank()
   set(next)
   const kills=result.events.filter(e=>e.kind==='kill')
-  if(kills.length)eliteQueue=[!!kills.at(-1).payload.elite]
+  const last=ledger.slimeOf(kills.at(-1)?.payload.slime)
   const notes=[]
   if(result.kills)notes.push(()=>toast(result.kills===1?'讨伐史莱姆':'累计讨伐 '+result.kills+' 只史莱姆',
-   result.kills===1?(result.elite?'叶冠史莱姆被驱散':'绿意被驱散')
+   result.kills===1?(result.elite?'精英 · ':'')+last.name+'史莱姆被驱散'
     :(result.elite?'其中 '+result.elite+' 只精英，余数留到下次':'按专注时长结算，余数留到下次'),'kill'))
   if(result.catches){
    // 一条鱼只发一条通知：按结果标签说人话，批量时只报首次发现和刷新纪录的次数。
@@ -106,9 +106,8 @@ const growth=(()=>{
  }
 
  return{
-  init(getter,setter,saver,updater){eliteQueue=[];pendingMarks=0;get=getter;set=setter;save=saver;update=updater||(()=>{});update()},
+  init(getter,setter,saver,updater){pendingMarks=0;get=getter;set=setter;save=saver;update=updater||(()=>{});update()},
   settle,
-  takeElite:()=>eliteQueue.length?eliteQueue.shift():false,
   // 安静提醒只发一条轻量提示：不弹窗、不请求系统通知权限、不暂停、不换景、不发奖。
   // 文字提示先发，声音后放：音频不可用时用户仍然看得到提醒。
   remind(info){

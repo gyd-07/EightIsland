@@ -1,5 +1,5 @@
 // All scenery and actors use one grid. Round once when placing each block.
-function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
+function drawScenery(canvas, mode, floor, safeY, safeX, placeId='dusk') {
   const g = canvas.getContext('2d')
   const {width:w, height:h} = canvas
   const center = Math.floor(w/2)
@@ -404,9 +404,9 @@ function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
     for(let i=0;i<16;i++)grass(rand(w),floor+12+rand(7),'#24203c','#643956')
   }
   function lake() {
-    if(lakeId==='dusk')outdoors(true)
-    else paintLake(lakeId,{g,w,h,floor,safeY,rand,choose,box,stripe,oval,bevel,line,glint,light,pine})
-    const frost=lakeId==='ice',night=lakeId==='lights'
+    if(placeId==='dusk')outdoors(true)
+    else paintLake(placeId,{g,w,h,floor,safeY,rand,choose,box,stripe,oval,bevel,line,glint,light,pine})
+    const frost=placeId==='ice',night=placeId==='lights'
     const deck=frost?['#3e567d','#768ead','#ddffff','#b1e4ff']:night?['#762438','#b94737','#ffad48','#ef692c']:['#9e4e3f','#d98550','#ffde84','#f8a75f']
     const end=center-3
     box(0,floor+4,end+1,6,ink)
@@ -448,12 +448,15 @@ function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
       }
     }
   }
-  if(mode===0)ruins()
-  else if(mode===1)camp()
-  else lake()
+  const custom=mode!==2&&drawRealm(placeId,{w,h,floor,safeY,safeX,center,narrow,ink,rand,choose,box,stripe,bevel,oval,line,diamond,glint,light,grass,crystal,fire,bricks,pine})
+  if(!custom){
+    if(mode===0)ruins()
+    else if(mode===1)camp()
+    else lake()
+  }
   // The foreground keeps a consistent silhouette behind all three control bars.
-  const leaves=['#103c44','#312649','#1c2448'][mode]
-  const rim=['#196057','#513255','#314166'][mode]
+  const leaves=custom?.[0]||['#103c44','#312649','#1c2448'][mode]
+  const rim=custom?.[1]||['#196057','#513255','#314166'][mode]
   for(let x=-6;x<w+7;x+=3+rand(5)){
     const y=floor+21+rand(4)+round(5*Math.sin(x*3.14/w))
     const r=5+rand(5)
@@ -466,7 +469,7 @@ function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
     box(x,y,3,h-y,ink)
     if(!rand(4))box(x,y-1,2,1,ink)
   }
-  if(!mode)for(let x of [round(w*.084),round(w*.916)]) {
+  if(!mode&&!custom)for(let x of [round(w*.084),round(w*.916)]) {
     crystal(x-5,floor+28,10)
     crystal(x+4,floor+27,14)
     crystal(x+8,floor+29,8)

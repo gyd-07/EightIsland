@@ -11,7 +11,7 @@ const motion = (() => {
   const pi = Math.PI
   let mode = 0, running = false, still = false, visible = false
   let started = 0, award = null, animation = 0, lastPaint = -100
-  let width, height, floor
+  let width, height, floor, place, foe
 
   function resize() {
     const stage = scene.parentElement
@@ -30,13 +30,13 @@ const motion = (() => {
     const clock=document.querySelector('time').getBoundingClientRect()
     const safeY=Math.ceil((clock.bottom+clock.height*.15)/scale)+2
     const safeX=Math.ceil(clock.width/(2*scale))+2
-    const key=[mode,lakeId,width,height,floor,safeY,safeX].join(':')
+    const key=[mode,place,width,height,floor,safeY,safeX].join(':')
     if(key!==layout){
       layout=key
       scene.width=canvas.width=width
       scene.height=canvas.height=height
       ctx.imageSmoothingEnabled=false
-      fires=drawScenery(scene,mode,floor,safeY,safeX,lakeId)
+      fires=drawScenery(scene,mode,floor,safeY,safeX,place)
     }
     schedule()
   }
@@ -57,6 +57,11 @@ const motion = (() => {
   }
 
   function sprite(id, x, y) {
+    if(id.startsWith('foe:')){
+      const [,kind,frame]=id.split(':')
+      ctx.drawImage(slimeArt.frame(kind,+frame),round(x)-4,round(y)-8)
+      return
+    }
     const img = assets.get(id)
     if (!img?.naturalWidth) return
     ctx.drawImage(img, round(x), round(y))
@@ -126,7 +131,9 @@ const motion = (() => {
     const auto=running?(lastSwing==null?(t+1.9)%5.2:since%5.2):5
     const phase=reward?elapsed:since<1.3?since:auto
     canvas.dataset.clip=phase<1.26?'attack':'idle'
-    arsenal.draw({x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward,elite:reward&&award.value})
+    const slime=reward&&elapsed<.9?award.value:foe
+    canvas.dataset.foe=slime
+    arsenal.draw({slime,x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward})
   }
   function rest(t,x) {
     canvas.dataset.clip='rest'
@@ -230,7 +237,7 @@ const motion = (() => {
     ctx.clearRect(0,0,width,height)
     flames(t)
     if(mode===2)shoreline(t)
-    else particles(t)
+    else if(!drawWeather(place,t,width,floor,{block,spark,glow}))particles(t)
     const distance=Math.min(width*.138,height*.178)
     const x=mode===0?width/2-distance:mode===1?width*.48:width/2-Math.min(width*.15,24)
     const catX=x-(mode===1?22:25)
@@ -256,11 +263,14 @@ const motion = (() => {
   function sync(s) {
     visible=s.sprites
     still=s.still
-    if (mode!==s.mode || lakeId!==s.lake || running!==!!s.start || !visible || still) {
+    const dest=[s.arena,s.haven,s.lake][s.mode]
+    foe=ledger.nextSlime(s)
+    if (mode!==s.mode || place!==dest || running!==!!s.start || !visible || still) {
       lastSwing=null
       award=null
       started=performance.now()
     }
+    place=dest
     lakeId=s.lake
     mode=s.mode
     running=!!s.start
@@ -268,8 +278,13 @@ const motion = (() => {
     if (!visible) return
     draw(performance.now())
   }
-  function play(kind,value) {
-    if (!visible || still || reduced.matches) return
+  function play(kind,value,next) {
+    if(next)foe=next
+    if (!visible) return
+    if (still || reduced.matches){
+      if(next&&mode===0)draw(performance.now())
+      return
+    }
     if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) {
       lastSwing=performance.now()
       award={kind,value,at:lastSwing,weapon}

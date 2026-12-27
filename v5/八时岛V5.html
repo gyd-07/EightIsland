@@ -489,6 +489,33 @@ dialog:has(.armory) #body{padding:12px 16px 16px}
  #body .relic img,#body .prizeDrop img{width:36px;height:36px}
  .armGrid img{width:clamp(34px,5dvh,44px)}
 }
+/* The location is also the scene selector. */
+#changeScene{pointer-events:auto;font:inherit;letter-spacing:inherit;text-shadow:inherit;padding:0 .24em;display:flex;align-items:center;gap:.37em;position:relative}
+#changeScene:before{content:"";position:absolute;inset:-.35em 0}
+#changeScene:after{content:"";width:.48em;height:.3em;background:currentColor;clip-path:polygon(0 0,100% 0,100% 35%,80% 35%,80% 68%,60% 68%,60% 100%,40% 100%,40% 68%,20% 68%,20% 35%,0 35%)}
+#changeScene:hover{color:var(--light)}
+body[data-scene=forge]{--accent:#ffac62;--light:#ffe9a0;--rim:#ec532c;--key:#5a192b}
+body[data-scene=frost]{--accent:#9ff8ff;--light:#ebffff;--rim:#449ce3;--key:#182c63}
+body[data-scene=cloud]{--accent:#fff09a;--light:#fffade;--rim:#df8b43;--key:#57314c}
+body[data-scene=spa]{--accent:#ffb5d2;--light:#fff3df;--rim:#da5182;--key:#552341}
+body[data-scene=loft]{--accent:#ffce80;--light:#fffacc;--rim:#c56036;--key:#592334}
+body[data-scene=port]{--accent:#ffc394;--light:#ffefd9;--rim:#e67154;--key:#57243a}
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+dialog .places button{position:relative;padding:3px 3px 8px;background:#283550;display:grid;justify-items:center;gap:5px;align-content:start;border:2px solid #52617d}
+dialog .places [aria-pressed=true],dialog .places button:hover{border-color:var(--accent);color:var(--accent);background:#324463}
+.places strong{position:absolute;right:3px;top:3px;font-size:12px;padding:2px 6px;background:var(--accent);color:var(--ink)}
+.places .landscape{width:100%;max-height:17dvh;object-fit:cover}
+.places .placeName{font:clamp(18px,4.6vw,24px)/1.15 var(--head)}
+.foes{display:flex;justify-content:center;gap:2px;width:100%}
+.foes .foe{width:min(30%,48px)}
+.dexHead{color:var(--accent);text-align:center;margin:14px 0 4px}
+.slimeDex{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px auto}
+.slimeDex div{padding:5px 1px 8px}
+.slimeDex .known{border-color:var(--accent)}
+.slimeDex .unknown img{filter:grayscale(.8);opacity:.6}
+.slimeDex div:last-child b{color:#ffd673}
+@media(max-width:420px){.places{gap:7px}.slimeDex small{letter-spacing:-.5px}}
+.foe.original{aspect-ratio:34/32;object-fit:contain;object-position:50% 100%;transform-origin:center bottom;transform:scale(.765)}
 
 </style>
 <!--
@@ -653,7 +680,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
   </header>
   <section class="focus" aria-label="本次计时">
-    <h1><i></i><span id="location">林间遗迹</span><i></i></h1>
+    <h1><i></i><button id="changeScene" aria-haspopup="dialog" title="切换场景"><span id="location">林间遗迹</span></button><i></i></h1>
     <time role="timer"></time>
   </section>
   <div class="actions" role="group" aria-label="计时与场景操作">
@@ -926,8 +953,524 @@ function paintLake(id,{g,w,h,floor,safeY,rand,choose,box,stripe,oval,bevel,line,
 
 </script>
 <script>
+// Static layers share the stage's pixel grid and deterministic decoration seed.
+// Keep bright landmarks clear of the clock, even on short landscape screens.
+function drawRealm(id,{w,h,floor:F,safeY,center:C,ink,rand,choose,box,stripe,bevel,oval,line,diamond,glint,light,bricks,pine}){
+ const {round,min,max,abs,sin,cos,PI}=Math
+ const sides=[-1,1],H=F-24
+ const edge=min(C-12,round(w*.34))
+ function sky(colors){
+  box(0,0,w,h,colors.at(-1))
+  for(let i=0;i<colors.length-1;i++){
+   const a=round(H*i/(colors.length-1)),b=round(H*(i+1)/(colors.length-1))
+   box(0,a,w,b-a,colors[i])
+   for(let x=0;x<w;x+=2+rand(6))box(x,b-rand(3),3+rand(8),3,colors[i+1])
+  }
+  for(let i=0;i<w*.62;i++){
+   const x=rand(w),y=rand(H)
+   if(!rand(12))glint(x,y,'#fff9ce')
+   else box(x,y,1,1,choose(['#ffffff77','#ffd7ab77','#bfadff77']))
+  }
+ }
+ function clouds(y,color,light){
+  for(let x=-20;x<w;x+=20+rand(36)){
+   const a=y+rand(12)
+   for(let j=0;j<6;j++){
+    const b=x+j*5,n=3+rand(5)
+    oval(b,a,n+3,n,light);oval(b,a+2,n+4,n,color)
+   }
+   box(x-9,a+6,45,2,color)
+   box(x-14,a+10,12+rand(22),1,light)
+  }
+ }
+ function hills(y,c,amp,phase){
+  for(let i=0;i<w;i++){
+   const n=round(amp*(.54+.25*sin(i*.08+phase)+.16*sin(i*.17)+.09*cos(i*.29)))+rand(2)
+   box(i,y-n,1,n+22,c)
+  }
+ }
+ function water(y,z,colors,sx){
+  box(0,y,w,z-y,colors[0])
+  for(let j=y;j<z;j++){
+   for(let x=rand(10);x<w;x+=4+rand(19))box(x,j,1+rand(8),1,choose(colors.slice(0,3)))
+   if(sx!=null)stripe(sx-4+rand(9),j,2+rand(9),choose(colors.slice(3)))
+  }
+ }
+ function deck(y,wood,shade,edge){
+  box(0,y,w,h-y,ink)
+  for(let j=0;j<6;j++){
+   const b=y+j*6
+   for(let x=-rand(32);x<w;x+=33){
+    box(x,b,32,5,choose(wood));box(x,b,32,1,edge)
+    box(x+2,b+2,1,1,shade);box(x+29,b+2,1,1,shade)
+    box(x+3+rand(9),b+2+rand(2),5+rand(11),1,shade)
+   }
+  }
+  box(0,y+23,w,2,ink)
+  box(0,y+25,w,2,shade)
+ }
+ function tower(x,y,n,color,edge,roof){
+  box(x-5,y-n,11,n,ink);box(x-4,y-n,9,n,color);box(x-4,y-n,2,n,edge)
+  for(let i=0;i<13;i++)stripe(x,y-n-i,round((12-i)/1.8),roof)
+  box(x,y-n-16,1,6,edge);glint(x,y-n-16,'#fff2bd')
+  for(let j=4;j<n-1;j+=7)box(x-1,y-n+j,2,3,'#ffde8d')
+ }
+ function lantern(x,y){
+  light(x,y,21,'#ff89276d')
+  bevel(x-5,y-7,11,14,2,ink);bevel(x-4,y-5,9,10,2,'#dd3e33')
+  box(x-2,y-5,5,10,'#ff913b');box(x-1,y-4,3,7,'#fff39b')
+  stripe(x,y-6,3,'#e3a748');stripe(x,y+5,3,'#fab943')
+  box(x,y+7,1,5,'#e64034');box(x-1,y+10,3,2,'#ec5b3a')
+ }
+ if(id==='forge'){
+  sky(['#140f25','#28142c','#4c1834','#832336','#d44736','#ff8539'])
+  const base=F-14
+  hills(base-1,'#732037',36,3)
+  for(const d of sides){
+    const x=C+d*round(edge*.88),peak=H-(d===-1?16:11)
+   for(let j=0;j<34;j++){
+    const r=round(7+j*1.16)+rand(3)
+    stripe(x,peak+j,r,'#381529')
+    box(x-r,peak+j,round(r*.65),1,'#582034')
+    if(j<24)for(const k of sides){
+     const at=x+k*(4+round(j*.62+sin(j*.63)*1.6))
+     stripe(at,peak+j,2,'#e84326');stripe(at,peak+j,rand(2),'#ffb326')
+    }
+   }
+   light(x,peak,26,'#ff5a1885')
+   oval(x,peak,9,2,'#ff7826');stripe(x,peak,7,'#ffed83')
+   for(let j=0;j<24;j++){
+    const a=x+rand(19)-9,b=peak-2-rand(17)
+    box(a,b,1,1+rand(3),choose(['#ffa536','#ffeb70','#ff5025']))
+   }
+  }
+  // Lava channels run downhill from the ridge to the near shore.
+  for(let j=0;j<3;j++){
+   for(let i=0;i<13;i++){
+    const a=round(C+(j-1)*w*.205+sin(i*.7+j*4)*i*.5)
+    stripe(a,base-15+i,1+round(i/5),'#b02b25')
+    stripe(a,base-15+i,round(i/8),'#ff6124')
+    if(i%3!==1)box(a,base-15+i,1,1,'#ffcc46')
+   }
+  }
+  water(base-4,F+1,['#cd3022','#fa6016','#ffb122'])
+  for(let x=0;x<w;x+=2){
+   const n=round(3+2*sin(x*.13))+rand(3)
+   box(x,base-n,2,n,'#27142a')
+  }
+  for(const d of sides){
+   for(let j=0;j<2;j++){
+    const x=C+d*(edge+12-j*17),end=F-36-j*17
+    for(let b=-4;b<end;b+=7){
+     bevel(x-2,b,5,9,1,ink);box(x-1,b+1,1,5,'#925354');box(x+1,b+2,1,4,'#422137')
+    }
+    diamond(x,end,6,ink);diamond(x,end,4,'#b6302d');diamond(x,end,2,'#ffca35')
+    light(x,end,12,'#ff682c76')
+   }
+   const x=d<0?0:w-1
+   for(let j=0;j<F;j++)box(x-(d>0?12:0),j,10+rand(6),1,'#211127')
+  }
+  box(0,F-6,w,h-F+6,ink)
+  bricks(F-6,F+14,21,7,['#613646','#4f2e46','#663944'],'#271629','#ba5942')
+  box(0,F-7,w,1,'#ffd04a')
+  for(let x=3;x<w;x+=15+rand(24)){
+   const n=6+rand(8)
+   for(let j=0;j<n;j++)stripe(x+round(sin(j*.7)),F+14+j,j<4?2:1,j<3?'#ffdf49':'#ff6223')
+  }
+  return ['#462032','#cd4630']
+ }
+ if(id==='frost'){
+  sky(['#0d173b','#132859','#1c407b','#257cb1','#54d5d8','#bcfcff'])
+  hills(H+11,'#2a6f9e',27,6)
+  const step=38
+  for(let i=-Math.ceil(C/step);i<=Math.ceil(C/step);i++){
+   const x=C+step*i,base=F-8,tip=F-70+abs(i%2)*10
+   for(let j=0;j<base-tip;j++){
+    const a=min(15,round(j*.71)),b=tip+j
+    stripe(x,b,19,'#141e49')
+    stripe(x,b,a+3,'#385487');stripe(x,b,a+2,'#9ddff9')
+    stripe(x,b,a+1,'#193060');stripe(x,b,a,j<27?'#2774ab':'#21538a')
+    if(j>6&&j<36){
+     const k=round((15-abs(21-j))*.72)
+     if(k>=0){
+      stripe(x,b,k,'#a2fcff')
+      if(k>1)stripe(x,b,k-1,'#2baace')
+      if(k>4)stripe(x,b,k-4,'#d2ffff')
+     }
+    }
+    if(j>20)for(let d of sides)box(x+d*9,b,1,1,'#122e6a')
+   }
+   for(const n of [36,50])stripe(x,tip+n,15,'#71bfe4')
+   glint(x,tip+21,'#ffffff');light(x,tip+21,19,'#35deff77')
+   const a=x+19
+   box(a-2,0,5,base,'#253866');box(a-1,0,1,base,'#668eb9')
+   for(let k=0;k<4;k++)diamond(a,base-8-k*16,2,'#a6f2ff')
+   for(let k=0;k<3;k++)stripe(x,base-k*2,18,k%2?'#4171ae':'#8abbea')
+  }
+  for(let x=0;x<w;x+=7+rand(7)){
+   const a=rand(13)+5
+   for(let j=0;j<a;j++)stripe(x,j,round((a-j)*.27),j<4?'#3374a2':'#4487b9')
+  }
+  box(0,0,w,max(1,H-30),'#0812396b')
+  for(const d of sides)for(let j=0;j<4;j++){
+   const x=C+d*(edge+j*5),height=14+rand(28)
+   for(let i=0;i<height;i++){
+    const a=round(x+d*i*.17),r=min(5,round((height-i)*.35))
+    stripe(a,F-5-i,r+1,'#142852');stripe(a,F-5-i,r,'#407cd8')
+    box(a-r,F-5-i,r+1,1,'#6be7ff');box(a-r,F-5-i,1,1,'#edffff')
+   }
+  }
+  bricks(F-7,h,27,8,['#4a74ac','#4267a1','#365893'],'#183666','#8ed6fa')
+  box(0,F-8,w,2,'#cefffb')
+  for(let x=0;x<w;x+=4+rand(5)){
+   const r=rand(8)+3
+   for(let j=0;j<r;j++)stripe(x,F+13+j,round((r-j)*.26),j<3?'#cafcff':'#76bddb')
+  }
+  return ['#1e345d','#62b8ef']
+ }
+ if(id==='cloud'){
+  sky(['#102252','#163572','#245996','#398ccd','#74d9ed','#fef7be'])
+  clouds(H-8,'#89c6e3','#f6ffdc')
+  for(let i=-Math.ceil(C/80);i<=Math.ceil(C/80);i++){
+   const x=C+i*80,y=H+(i%2===0?-1:-9)
+   for(let j=0;j<20;j++){
+    const a=round(24-j*1.2)+rand(3)
+    stripe(x,y+j,a,'#365783');box(x-a,y+j,a,1,'#55769a')
+   }
+   for(const d of sides)tower(x+12*d,y,9+rand(9),'#8e91a4','#e4ceab','#5551a1')
+   tower(x,y,17+rand(6),'#b3b5bd','#ffe7a6','#456298')
+   stripe(x,y,24,'#386859');stripe(x,y-1,23,'#ace36b')
+   for(const a of [x-11,x+9]){
+    box(a,y,4,26,'#4ca7db');box(a,y,1,26,'#cbfffe')
+   }
+  }
+  clouds(F-10,'#6b9fd3','#b2edfa')
+  // A striped balloon hangs above the cloud bank.
+  const bx=C+min(51,edge-7),by=max(safeY+11,F-55)
+  for(let j=-10;j<=10;j++){
+   const r=round(9*Math.sqrt(1-(j/11)**2))-max(0,round(j*.22))
+   stripe(bx,by+j,r+1,'#573454');stripe(bx,by+j,r,'#d9464b')
+   stripe(bx,by+j,round(r*.7),'#ffe59b');stripe(bx,by+j,round(r*.35),'#ff6c40')
+  }
+  for(const d of sides)line(bx+d*3,by+9,bx+d*2,by+15,'#442947')
+  box(bx-3,by+14,7,5,'#563047');box(bx-2,by+14,5,3,'#d28948')
+  for(const d of sides){
+   const x=C+d*edge
+   for(let j=0;j<12;j++){
+    const a=x+d*j
+    box(a,F-38+round(sin(j*.32)*2),1,12-j*.6,'#d13251')
+    box(a,F-36+round(sin(j*.32)*2),1,1,'#ffb335')
+   }
+   box(x-1,F-40,3,37,ink);box(x,F-39,1,35,'#efa556')
+   diamond(x,F-41,3,'#fff590')
+   for(let j=0;j<5;j++)stripe(x,F-5-j*2,8-j,j%2?'#ad7580':'#ffe499')
+  }
+  bricks(F-5,h,21,7,['#aa7777','#b78376','#a67170'],'#694561','#ffd794')
+  for(const j of [-6,12,14])box(0,F+j,w,1,'#ffdf85')
+  for(let x=C-20*Math.ceil(C/20);x<w;x+=20){
+   diamond(x,F+14,4,'#502c5f');diamond(x,F+14,3,'#fece6d');diamond(x,F+14,1,'#2dbccb')
+  }
+  return ['#283660','#6583b2']
+ }
+ if(id==='spa'){
+  sky(['#211737','#3a204e','#603262','#9a4c7d','#f08396','#ffb492'])
+  const moonY=max(H-20,safeY+10)
+  light(C,moonY,30,'#ffda9a77');oval(C,moonY,10,10,'#fff7c8')
+  hills(H+3,'#764471',21,3)
+  for(let x=0;x<w;x+=5+rand(5))pine(x,H+6,8+rand(14),'#382b54','#52375f')
+  // A vermilion gate above the far bank.
+  for(const d of sides){
+   box(C+d*15-2,H-11,5,20,'#51253b');box(C+d*15-1,H-11,2,19,'#e76446')
+  }
+  for(const j of [-6,-13]){
+   stripe(C,H+j,21,'#642038');stripe(C,H+j-1,21,'#ff855c')
+  }
+  for(let i=-24;i<=24;i++)box(C+i,H-16-round(3*(i/24)**4),1,3,'#311b3b')
+  box(C-2,H-12,5,5,'#ffbf59');box(C-1,H-11,3,3,'#6c2638')
+  water(H+4,F+2,['#267282','#34a69a','#80e4bd','#efab90','#ffdeb2'],C)
+  for(const d of sides){
+   const x=C+d*edge
+   for(let j=0;j<6;j++){
+    const a=x+d*j*9
+    const bend=rand(16)
+    line(a,H+6,a+d*bend,H-36,ink,5);line(a+1,H+2,a+d*bend,H-36,'#683551',2)
+    line(a+d*4,H-15,a-d*9,H-29,ink,3)
+    for(let k=0;k<9;k++){
+     const u=a+rand(34)-17,v=H-31-rand(19)
+     oval(u,v,10,8,'#822d5f');oval(u,v-3,10,6,'#d64e7f')
+     oval(u,v-6,8,4,'#ff85a1')
+     for(let n=0;n<6;n++)box(u-6+rand(13),v-9+rand(7),2,1,'#ffd1bd')
+    }
+   }
+   box(x-1,H-29,2,17,ink);lantern(x,H-9)
+   for(let j=0;j<8;j++){
+    const a=x+d*(rand(32)-9),b=H+6+rand(14)
+    oval(a,b,7,4,ink);oval(a,b-1,6,3,'#514465');oval(a,b-2,5,1,'#967399')
+   }
+  }
+  deck(F-3,['#955364','#a45a61'],'#673846','#e69775')
+  return ['#482544','#ce5483']
+ }
+ if(id==='loft'){
+  box(0,0,w,h,'#27162c')
+  for(let x=0;x<w;x+=39){
+   for(let y=-3;y<F-6;y+=16){
+    for(let j=2;j<35;){
+     const n=3+rand(4),a=x+j,k=7+rand(6)
+     box(a,y+13-k,n-1,k,choose(['#b04349','#446474','#5d4276','#906139','#277472','#79304b']))
+     box(a,y+14-k,n-1,1,'#e0a567');box(a,y+11,n-1,1,'#f6ba6566')
+     j+=n
+    }
+    box(x,y+13,39,3,'#613441');box(x,y+13,39,1,'#ad6148')
+   }
+   box(x,0,4,F,'#412335');box(x,0,1,F,'#ab6040')
+  }
+  box(0,0,w,F,'#160d2577')
+  const y=H-16
+  for(const [r,c] of [[36,ink],[34,'#974a39'],[32,'#e29853'],[31,'#3a2036'],[28,'#202457']]){
+   oval(C,y,r,r,c);box(C-r,y,2*r+1,31,c)
+  }
+  for(let j=0;j<5;j++)box(C-28,y+6*j,57,6,['#302d6d','#423b86','#5e5098','#8164ae','#b788ba'][j])
+  for(let i=0;i<65;i++)box(C+rand(45)-22,y+rand(43)-15,1,1,'#ddecff')
+  light(C+2,y-8,19,'#ffedb655')
+  oval(C+2,y-8,8,8,'#ffedb6');oval(C+5,y-11,7,7,'#24255a')
+  for(let i=-2;i<=2;i++)pine(C+12*i,y+29,12+rand(12),'#191937','#383465')
+  for(const d of sides)box(C+d*12,y-25,2,55,'#311f38')
+  for(const v of [y+2,y+15,y+28])box(C-28,v,57,2,'#311f38')
+  for(const d of sides){
+   const x=C+d*32
+   for(let j=0;j<54;j++){
+    const a=round(5+8*abs(j-33)/30)
+    stripe(x,y-23+j,a,'#581a3e');stripe(x,y-23+j,a-3,'#a12c47')
+    box(x-d*a,y-23+j,1,1,'#f3bc69')
+   }
+   stripe(x,y+9,6,'#fabc52');stripe(x,y+10,6,'#c47742')
+  }
+  box(0,F-12,w,12,'#482536');box(0,F-13,w,2,'#c47645')
+  for(const d of sides){
+   const x=C+d*edge
+   for(let j=0;j<4;j++){
+    const a=x+rand(5)-2,b=F-17-5*j
+    box(a-9,b,19,5,j%2?'#348181':'#ad4545');box(a-8,b+1,16,3,'#ffcf8d')
+   }
+   for(let j=0;j<3;j++){
+    const a=x+6*j-6,b=F-39+rand(5)
+    box(a-1,b,3,F-32-b,'#ffdea1')
+    diamond(a,b-2,2,'#ff9226');box(a,b-4,1,4,'#fffdda')
+    light(a,b-2,18,'#ffa32470')
+   }
+  }
+  deck(F-4,['#673847','#783f48'],'#48203c','#b76a4d')
+  for(const [r,c] of [[37,ink],[35,'#e5a052'],[33,'#952947'],[28,'#d35948'],[27,'#91304b']])oval(C,F+2,r,round(r*.23),c)
+  for(let i=-3;i<=3;i++)diamond(C+i*7,F+6,1,'#ffc968')
+  return ['#39213a','#955047']
+ }
+ if(id==='port'){
+  sky(['#191941','#323064','#67467a','#b05a80','#ed7866','#ffb657'])
+  const sx=C+round(w*.07)
+  light(sx,H-5,34,'#ffab42a0');oval(sx,H-5,13,13,'#fff6a9')
+  for(let j=0;j<12;j++){
+   const x=rand(w),y=H-30+rand(21)
+   box(x,y,12+rand(27),2,'#f39077');box(x+4,y-2,9+rand(12),2,'#e77672')
+  }
+  water(H,F+2,['#354980','#5e5593','#a26997','#ff9862','#ffdb7a','#ffc46b'],sx)
+  const x=C-edge,b=H+4
+  oval(x,b,27,6,'#2d254a');oval(x,b-2,22,4,'#4f3657')
+  for(let i=0;i<34;i++){
+   const r=9-Math.floor(i/9),c=Math.floor(i/8)%2
+   stripe(x,b-i,r,ink);stripe(x,b-i,r-1,c?'#da3b43':'#e2b599')
+   box(x+2,b-i,r-2,1,c?'#ff7253':'#ffedaf')
+   if(i%10<4)box(x,b-i,2,1,'#43233b')
+  }
+  stripe(x,b-34,10,ink);stripe(x,b-35,10,'#f0793c')
+  box(x-6,b-44,13,9,ink);box(x-4,b-44,9,8,'#ffd85f')
+  for(let j=0;j<8;j++)stripe(x,b-44-j,8-j,j<2?ink:'#bc3543')
+  box(x,b-54,1,5,ink);light(x,b-40,19,'#ffd557ba')
+  const a=C+edge-3
+  for(let j=0;j<4;j++)stripe(a,H+8+j,12-j*2,'#34203b')
+  box(a,H-17,1,26,ink)
+  for(let j=0;j<18;j++){
+   box(a-1-round(j*.59),H-14+j,round(j*.59),1,'#fff1c3')
+   box(a+2,H-11+j,round(j*.52),1,'#f77f52')
+  }
+  for(let j=0;j<4;j++)box(a+1,H-17+j,7-j*2,1,'#db2850')
+  deck(F-4,['#7b4355','#865162'],'#492743','#d78a60')
+  for(const d of sides){
+   for(let j=0;j<4;j++){
+    const a=C+d*(edge+22*j),b=F-14
+    box(a-3,b,7,17,ink);box(a-2,b,5,15,'#824155')
+    oval(a,b,3,1,'#ffb96a')
+    for(let u=0;u<22;u++)box(a+u*d,b+3+round(5*sin(u*PI/22)),1,2,'#3c2336')
+   }
+  }
+  return ['#30213e','#7c4053']
+ }
+}
+function drawWeather(id,t,w,f,{block,spark,glow}){
+ const {round,sin,cos}=Math
+ if(id==='port'){
+  const x=Math.floor(w/2)-Math.min(Math.floor(w/2)-12,round(w*.34)),y=f-60
+  for(let i=0;i<48;i++){
+   const r=round(i*.12)
+   block(x+i,y+round(i*sin(t*.68)*.19)-r,1,2*r+1,'#fff8a42b')
+  }
+  glow(x,y,10,'#fff5838f')
+  for(let i=0;i<3;i++){
+   const a=(w*.56+t*5+i*12)%w,b=f-51+sin(t+i)*3+i*4
+   for(let j=-3;j<=3;j++)block(a+j,b+round(Math.abs(j)*sin(3*t+i)*.7),1,1,'#542d51')
+  }
+  return true
+ }
+ if(id==='spa'){
+  for(let i=0;i<6;i++){
+   const a=w*.25+i*w*.1
+   for(let j=0;j<15;j++)block(a+sin(j*.4+t+i)*2,f-9-j,2,1,'#edffff55')
+  }
+ }
+ const speed={forge:6,frost:4,spa:3,cloud:1,loft:.7}[id]
+ const color={forge:'#ff922e',frost:'#d3ffff',cloud:'#fffdbf',spa:'#ffafd0',loft:'#ffd781'}[id]
+ if(!color)return false
+ for(let i=0;i<w*.23;i++){
+  const k=i%5+1,s=id==='forge'||id==='loft'?-1:1
+  const progress=(i*37.7+t*speed*k)%(f*.64)
+  const y=f-5-(s<0?progress:f*.64-progress)
+  const x=(w+i*47.3+sin(t+i)*3+(id==='cloud'?t*8:id==='spa'?t*3:0))%w
+  if(id==='spa'){block(x,y,2,1,color);block(x+1,y+1,1,1,'#ee698d')}
+  else if(id==='cloud')block(x,y,1+k,1,'#fffad385')
+  else if(k===4&&sin(i+t)>.35)spark(x,y,1,color)
+  else block(x,y,1,1,color)
+ }
+ return true
+}
+
+</script>
+<script>
+// Three poses per species. Every sprite sits at (17,31) on the same native grid.
+const slimeArt=(()=>{
+ const cache=new Map()
+ const colors={
+  cap:['77334f','cb6768','ff9760','ffebb1'],
+  coal:['241835','443351','755575','ff9850'],
+  lava:['8c203b','f44323','ff9927','fff396'],
+  horn:['61143a','b31940','e94732','ffcb45'],
+  snow:['3467a9','83bafa','e2faff','ffffff'],
+  shard:['333eae','3ba2ec','5ff6ff','ecffff'],
+  queen:['4929a1','7d63e9','e7bcff','ffffff'],
+  puff:['53408d','9a9ee8','fff1ed','ffffff'],
+  bolt:['b84c2e','ff972a','ffde32','ffffb7'],
+  halo:['9c4f69','f59772','ffdda3','fffff8']
+ }
+ function frame(id,pose=0){
+  const key=id+pose
+  if(cache.has(key))return cache.get(key)
+  const c=document.createElement('canvas')
+  c.width=34;c.height=32
+  const g=c.getContext('2d'),ink='#160f2c',white='#fffde9'
+  if(id==='bud'||id==='crown'){
+   const original=document.getElementById('sprite-slime-'+(id==='bud'?0:1)+'-'+pose)
+   if(original.naturalWidth){g.drawImage(original,4,8);cache.set(key,c)}
+   return c
+  }
+  const [low,mid,high,shine]=colors[id].map(s=>'#'+s)
+  function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+  function bar(x,y,r,color){box(x-r,y,2*r+1,1,color)}
+  function disk(x,y,r,color){
+   for(let j=-r;j<=r;j++)bar(x,y+j,Math.round(Math.sqrt(r*r-j*j)),color)
+  }
+  const x=17,y=[15,18,13][pose],r=[10,12,9][pose]
+  const sides=[-1,1]
+  if(id==='puff'||id==='halo'){
+   for(const d of sides)for(let i=0;i<3;i++){
+    const a=x+d*(13-i),b=y+2+i*3
+    disk(a,b,3,ink);disk(a,b,2,mid);bar(a,b-1,2,white)
+   }
+  }
+  for(let j=-1;j<=15-(y-15);j++){
+   const t=30-y-j,a=r-Math.max(0,4-j,3-t)
+   bar(x,y+j,a+1,ink)
+   if(j>=0&&t>0){
+    bar(x,y+j,a,t<=2?low:mid)
+    if(t>=5)bar(x-1,y+j,a-2,high)
+   }
+  }
+  box(x-r+4,y+3,3,2,shine);box(x-r+6,y+2,2,1,white)
+  const eye=id==='coal'||id==='horn'?'#ffdf4b':ink
+  for(const a of [x-6,x+2]){
+   box(a,22,2,4,eye);box(a-1,26,3,1,id==='snow'?'#ff7394':'#fb9062')
+   if(id==='horn')box(a+(a<x?-1:1),21,2,1,eye)
+  }
+  bar(x-1,25,1,eye)
+  if(id==='cap'){
+   for(let j=-1;j<=9;j++){
+    const a=12-Math.max(0,7-j,3*(j-7))
+    bar(x,y-8+j,a+1,ink)
+    if(j>=0&&j<9)bar(x,y-8+j,a,j===8?'#ffda9c':j<5?'#fb4550':'#b92443')
+   }
+   for(const [a,b] of [[-6,-3],[1,-6],[7,-3]])disk(x+a,y+b,2,white)
+  }
+  if(id==='coal'||id==='lava'){
+   for(let i=-1;i<=1;i++){
+    const h=(id==='coal'?6:10)-Math.abs(i)*3
+    for(let j=0;j<h;j++){
+     const a=x+5*i+Math.floor(j/4),b=y+1-j
+     bar(a,b,Math.floor((h-j)/3)+1,'#d42d39')
+     bar(a,b,Math.floor((h-j)/3),j<3?'#fff671':'#ff8723')
+    }
+   }
+   if(id==='lava')for(const d of sides)for(let i=0;i<8;i++)bar(x+d*(r-1-i%3),y+4+i,1,i%4?'#8b2944':shine)
+   else for(const d of sides)box(x+d*8,y-4,2,2,'#ff9637')
+  }
+  if(id==='horn'||id==='shard'||id==='queen'){
+   const hot=id==='horn'
+   for(const d of sides)for(let j=0;j<10;j++){
+    const a=x+d*(6+Math.floor(j*(hot?.65:.38))),b=y+2-j,q=Math.floor((10-j)/3)
+    bar(a,b,q+1,ink);bar(a,b,q,hot?'#ff8833':'#379cf0')
+    box(a-q,b,q+1,1,hot?'#ffee7e':'#a0ffff')
+   }
+   if(!hot)for(let j=-5;j<=5;j++){
+    const q=Math.floor((5-Math.abs(j))*.63)
+    bar(x,y-3+j,q+1,ink);bar(x,y-3+j,q,'#5ed4ff');box(x-q,y-3+j,q+1,1,white)
+   }
+   if(id==='queen')for(let j=-7;j<=7;j++){
+    const h=2+(j%3===0?3:0)
+    box(x+j,y+2-h,1,h,'#f3a431');box(x+j,y+2-h,1,1,white)
+   }
+   if(hot)for(let i=-3;i<=3;i++)bar(x,y+3+i,3-Math.abs(i),Math.abs(i)<2?'#ffef59':'#f7821b')
+  }
+  if(id==='snow'){
+   box(x-6,y-7,13,7,ink);box(x-5,y-6,11,6,'#41609e');box(x-5,y-2,11,2,'#f13756')
+   box(x-9,y,19,2,ink);box(x-8,y,16,1,'#789ce4')
+   box(x-4,25,4,2,'#ff8626')
+  }
+  if(id==='puff')for(const [a,b] of [[-6,0],[6,0],[0,-2]]){
+   disk(x+a,y+b,5,low);disk(x+a,y+b,4,white);bar(x+a,y+b+3,3,high)
+  }
+  if(id==='bolt'){
+   for(let j=0;j<13;j++){
+    const a=x-Math.floor(j*.7)+(j<6?2:6)
+    bar(a,y-10+j,j===6?5:3,ink)
+    bar(a,y-10+j,j===6?4:2,'#ffe13d');box(a-1,y-10+j,1,1,white)
+   }
+   for(const d of sides)disk(x+d*8,25,2,'#fa4b45')
+  }
+  if(id==='halo'){
+   for(let j=-3;j<=3;j++){
+    const a=9-Math.abs(j)
+    bar(x,y-6+j,a,Math.abs(j)===3?ink:'#ffbd2c')
+    if(Math.abs(j)<2)g.clearRect(x-6,y-6+j,13,1)
+   }
+   bar(x,y-8,6,white);disk(x,y+3,3,'#cc6346');disk(x,y+3,2,'#2bd8dc');bar(x,y+2,1,white)
+  }
+  cache.set(key,c)
+  return c
+ }
+ return {frame}
+})()
+
+</script>
+<script>
 // All scenery and actors use one grid. Round once when placing each block.
-function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
+function drawScenery(canvas, mode, floor, safeY, safeX, placeId='dusk') {
   const g = canvas.getContext('2d')
   const {width:w, height:h} = canvas
   const center = Math.floor(w/2)
@@ -1332,9 +1875,9 @@ function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
     for(let i=0;i<16;i++)grass(rand(w),floor+12+rand(7),'#24203c','#643956')
   }
   function lake() {
-    if(lakeId==='dusk')outdoors(true)
-    else paintLake(lakeId,{g,w,h,floor,safeY,rand,choose,box,stripe,oval,bevel,line,glint,light,pine})
-    const frost=lakeId==='ice',night=lakeId==='lights'
+    if(placeId==='dusk')outdoors(true)
+    else paintLake(placeId,{g,w,h,floor,safeY,rand,choose,box,stripe,oval,bevel,line,glint,light,pine})
+    const frost=placeId==='ice',night=placeId==='lights'
     const deck=frost?['#3e567d','#768ead','#ddffff','#b1e4ff']:night?['#762438','#b94737','#ffad48','#ef692c']:['#9e4e3f','#d98550','#ffde84','#f8a75f']
     const end=center-3
     box(0,floor+4,end+1,6,ink)
@@ -1376,12 +1919,15 @@ function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
       }
     }
   }
-  if(mode===0)ruins()
-  else if(mode===1)camp()
-  else lake()
+  const custom=mode!==2&&drawRealm(placeId,{w,h,floor,safeY,safeX,center,narrow,ink,rand,choose,box,stripe,bevel,oval,line,diamond,glint,light,grass,crystal,fire,bricks,pine})
+  if(!custom){
+    if(mode===0)ruins()
+    else if(mode===1)camp()
+    else lake()
+  }
   // The foreground keeps a consistent silhouette behind all three control bars.
-  const leaves=['#103c44','#312649','#1c2448'][mode]
-  const rim=['#196057','#513255','#314166'][mode]
+  const leaves=custom?.[0]||['#103c44','#312649','#1c2448'][mode]
+  const rim=custom?.[1]||['#196057','#513255','#314166'][mode]
   for(let x=-6;x<w+7;x+=3+rand(5)){
     const y=floor+21+rand(4)+round(5*Math.sin(x*3.14/w))
     const r=5+rand(5)
@@ -1394,7 +1940,7 @@ function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
     box(x,y,3,h-y,ink)
     if(!rand(4))box(x,y-1,2,1,ink)
   }
-  if(!mode)for(let x of [round(w*.084),round(w*.916)]) {
+  if(!mode&&!custom)for(let x of [round(w*.084),round(w*.916)]) {
     crystal(x-5,floor+28,10)
     crystal(x+4,floor+27,14)
     crystal(x+8,floor+29,8)
@@ -2077,18 +2623,29 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       spark(enemy,y-10,round(6*(1-f)),white)
     }
   }
-  function draw({x,y,t,phase:p,enemy,weapon,reward,elite}){
+  function draw({x,y,t,phase:p,enemy,weapon,reward,slime}){
     const w=ledger.weaponOf(weapon),melee=w.type==='sword', impact=p-(melee ? .535 : .86)
     const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
     const hit=impact>=0&&impact<.42, gone=reward&&impact>=0&&impact<.96
-    const jump=t%2.6
+    // Return every species to the same hit point during a weapon strike.
+    const flying=slime==='puff'||slime==='halo'
+    const heavy=slime==='horn'||slime==='lava'||slime==='snow'
+    const jump=t%(slime==='bolt'?1.45:heavy?3.2:2.6)
     const jumping=jump>.38&&jump<.86
-    const lift=jumping?8*sin(PI*(jump-.38)/.48)*(1-ease(p/.35)+ease((p-1)/.28)):0
+    const idle=flying?5+3*sin(t*3):jumping?(heavy?4:8)*sin(PI*(jump-.38)/.48):0
+    const lift=idle*(1-ease(p/.35)+ease((p-1)/.28))
     const frame=hit||(jump>.18&&jump<.38)||(jump>.86&&jump<1.01)?1:lift>.01?2:0
     if(!gone){
       const recoil=hit?sin(impact*7.5)*(melee?6:4):0
       shadow(enemy+recoil,y,11-lift*.4)
-      sprite('slime-'+(elite&&impact<0?1:0)+'-'+frame,enemy-13+recoil,y-23-lift)
+      if(slime==='horn'||slime==='lava'||slime==='coal')glow(enemy+recoil,y-13-lift,21,'#ff531f87')
+      if(slime==='queen'||slime==='halo'||slime==='crown'||slime==='horn'){
+        for(let j=0;j<4;j++){
+          const a=t*2+j*PI/2
+          spark(enemy+recoil+cos(a)*14,y-15-lift+sin(a)*13,round(.5+.5*sin(a*3)),gold)
+        }
+      }
+      sprite('foe:'+slime+':'+frame,enemy-13+recoil,y-23-lift)
     }
     if(w.id==='heaven')swordRain(enemy,y-10,p)
     if(w.id==='forge')fissure(enemy,y,p)
@@ -2120,7 +2677,7 @@ const motion = (() => {
   const pi = Math.PI
   let mode = 0, running = false, still = false, visible = false
   let started = 0, award = null, animation = 0, lastPaint = -100
-  let width, height, floor
+  let width, height, floor, place, foe
 
   function resize() {
     const stage = scene.parentElement
@@ -2139,13 +2696,13 @@ const motion = (() => {
     const clock=document.querySelector('time').getBoundingClientRect()
     const safeY=Math.ceil((clock.bottom+clock.height*.15)/scale)+2
     const safeX=Math.ceil(clock.width/(2*scale))+2
-    const key=[mode,lakeId,width,height,floor,safeY,safeX].join(':')
+    const key=[mode,place,width,height,floor,safeY,safeX].join(':')
     if(key!==layout){
       layout=key
       scene.width=canvas.width=width
       scene.height=canvas.height=height
       ctx.imageSmoothingEnabled=false
-      fires=drawScenery(scene,mode,floor,safeY,safeX,lakeId)
+      fires=drawScenery(scene,mode,floor,safeY,safeX,place)
     }
     schedule()
   }
@@ -2166,6 +2723,11 @@ const motion = (() => {
   }
 
   function sprite(id, x, y) {
+    if(id.startsWith('foe:')){
+      const [,kind,frame]=id.split(':')
+      ctx.drawImage(slimeArt.frame(kind,+frame),round(x)-4,round(y)-8)
+      return
+    }
     const img = assets.get(id)
     if (!img?.naturalWidth) return
     ctx.drawImage(img, round(x), round(y))
@@ -2235,7 +2797,9 @@ const motion = (() => {
     const auto=running?(lastSwing==null?(t+1.9)%5.2:since%5.2):5
     const phase=reward?elapsed:since<1.3?since:auto
     canvas.dataset.clip=phase<1.26?'attack':'idle'
-    arsenal.draw({x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward,elite:reward&&award.value})
+    const slime=reward&&elapsed<.9?award.value:foe
+    canvas.dataset.foe=slime
+    arsenal.draw({slime,x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward})
   }
   function rest(t,x) {
     canvas.dataset.clip='rest'
@@ -2339,7 +2903,7 @@ const motion = (() => {
     ctx.clearRect(0,0,width,height)
     flames(t)
     if(mode===2)shoreline(t)
-    else particles(t)
+    else if(!drawWeather(place,t,width,floor,{block,spark,glow}))particles(t)
     const distance=Math.min(width*.138,height*.178)
     const x=mode===0?width/2-distance:mode===1?width*.48:width/2-Math.min(width*.15,24)
     const catX=x-(mode===1?22:25)
@@ -2365,11 +2929,14 @@ const motion = (() => {
   function sync(s) {
     visible=s.sprites
     still=s.still
-    if (mode!==s.mode || lakeId!==s.lake || running!==!!s.start || !visible || still) {
+    const dest=[s.arena,s.haven,s.lake][s.mode]
+    foe=ledger.nextSlime(s)
+    if (mode!==s.mode || place!==dest || running!==!!s.start || !visible || still) {
       lastSwing=null
       award=null
       started=performance.now()
     }
+    place=dest
     lakeId=s.lake
     mode=s.mode
     running=!!s.start
@@ -2377,8 +2944,13 @@ const motion = (() => {
     if (!visible) return
     draw(performance.now())
   }
-  function play(kind,value) {
-    if (!visible || still || reduced.matches) return
+  function play(kind,value,next) {
+    if(next)foe=next
+    if (!visible) return
+    if (still || reduced.matches){
+      if(next&&mode===0)draw(performance.now())
+      return
+    }
     if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) {
       lastSwing=performance.now()
       award={kind,value,at:lastSwing,weapon}
@@ -2395,7 +2967,7 @@ const motion = (() => {
 </script>
 <script>
 // 机制层：只做纯计算。不读时钟、不掷随机、不碰存储与 DOM，时间一律由调用方传入 now。
-// 奖励结果只取决于（种子, 线的累计序号, 上钩时的湖泊），所以同一份记录无论离线补算、在线累计还是分段暂停，结果都一样。
+// 奖励结果只取决于（种子, 线的累计序号, 结算时的战场或湖泊），所以同一份记录无论离线补算、在线累计还是分段暂停，结果都一样。
 const ledger=(()=>{
  const SCHEMA=3,MIN_T=946684800000,FUTURE_SLACK=60000,MAX_EVENTS=60
  const WORK=0,REST=1,FREE=2,MODES=[0,1,2]
@@ -2404,6 +2976,50 @@ const ledger=(()=>{
  const ELITE_LV=3,ELITE_STEP=.02,ELITE_MAX=.1
  const NEED=n=>30*n*(n-1)
  const LINES=[['专注',0,'gold'],['休养',1,'lilac'],['探索',2,'aqua']]
+ // Each arena alternates its own two common species. The elite roll stays
+ // tied to the global sequence, so travelling cannot reroll an encounter.
+ const ARENAS=[
+  {id:'grove',name:'林间遗迹',foes:['bud','cap','crown']},
+  {id:'forge',name:'熔火深渊',foes:['coal','lava','horn']},
+  {id:'frost',name:'霜晶圣堂',foes:['snow','shard','queen']},
+  {id:'cloud',name:'云端浮城',foes:['puff','bolt','halo']}
+ ]
+ const HAVENS=[
+  {id:'camp',name:'星落营地',detail:'松林 · 篝火'},
+  {id:'spa',name:'樱雪温泉',detail:'落樱 · 汤池'},
+  {id:'loft',name:'月下书阁',detail:'烛光 · 藏书'},
+  {id:'port',name:'晚潮灯塔',detail:'落日 · 帆影'}
+ ]
+ const arenaOf=id=>ARENAS.find(a=>a.id===id)||ARENAS[0]
+ const havenOf=id=>HAVENS.find(a=>a.id===id)||HAVENS[0]
+ const SLIMES=ARENAS.flatMap((a,i)=>a.foes.map((id,j)=>({
+  id,arena:a.id,elite:j===2,name:['嫩芽','蘑菇','叶冠','炭团','熔岩','炎角','雪团','冰棱','霜后','绵云','闪电','天翼'][3*i+j]
+ })))
+ const slimeOf=(id,elite=false)=>SLIMES.find(s=>s.id===id)||SLIMES[elite?2:0]
+ function slimeCounts(g){
+  // A pre-5.7 save only had the two forest species.
+  const counts={}
+  for(const elite of [false,true]){
+   let left=elite?g.elite||0:Math.max(0,(g.kills||0)-(g.elite||0))
+   for(const s of SLIMES)if(s.elite===elite){
+    const n=g.slimes?.[s.id]
+    if(Number.isSafeInteger(n)&&n>0&&n<=left){counts[s.id]=n;left-=n}
+   }
+   const id=elite?'crown':'bud'
+   if(left)counts[id]=(counts[id]||0)+left
+  }
+  return counts
+ }
+ function encounter(arena,seq,index,roll){
+  const level=levelOf(seq*KILL_STEP/60000),chance=eliteChanceAt(level)
+  const elite=roll('kill',seq)<chance
+  return {elite,level,chance,arena:arena.id,slime:arena.foes[elite?2:index%2]}
+ }
+ const commonCount=(arena,g)=>(g.slimes?.[arena.foes[0]]||0)+(g.slimes?.[arena.foes[1]]||0)
+ function nextSlime(s){
+  const a=arenaOf(s.arena),g=s.growth
+  return encounter(a,g.killGiven+1,commonCount(a,g),seeded(g.seed??'')).slime
+ }
  const LAKES=[
   {id:"dusk",name:"暮光湖畔",fish:[
   ['星辉鱼','fish-01',.16,'#8fe6ff'],
@@ -2514,8 +3130,8 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,armory:blankArmory(),lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
- const blankGrowth=()=>({ach:{},fish:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
+ const blankState=()=>({v3:true,armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankGrowth=()=>({ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
  // 本地日历边界一律用「次日零点」，不写死一天的毫秒数，夏令时地区才不会错位。
@@ -2564,10 +3180,12 @@ const ledger=(()=>{
  function ensureState(s){
   if(!s.armory)s.armory=blankArmory()
   s.lake=lakeOf(s.lake).id
+  s.arena=arenaOf(s.arena).id;s.haven=havenOf(s.haven).id
   if(!isObj(s.growth))s.growth=blankGrowth()
   const g=s.growth,b=blankGrowth()
   for(const k of Object.keys(b))if(g[k]===undefined)g[k]=b[k]
   g.ach=normAch(g.ach)
+  g.slimes=slimeCounts(g)
   if(!isObj(g.fish))g.fish={}
   if(!Array.isArray(g.events))g.events=[]
   g.killGiven=Math.max(g.killGiven||0,g.kills||0)
@@ -2864,10 +3482,13 @@ const ledger=(()=>{
  function buildEvents(state,now,rng){
   const due=computeDue(state,now),g=state.growth||blankGrowth()
   const roll=rng||seeded(g.seed==null?'':g.seed),base=state.saveId||'?',events=[]
+  const arena=arenaOf(state.arena)
+  let index=commonCount(arena,g)
   for(const {seq,at} of due.killSeq){
-   const lv=levelOf(seq*KILL_STEP/60000),chance=eliteChanceAt(lv)
+   const payload=encounter(arena,seq,index,roll)
+   if(!payload.elite)index++
    events.push({id:base+':kill:'+seq,kind:'kill',seq,occurredAt:at,mode:WORK,source:'timer',
-    payload:{elite:roll('kill',seq)<chance,level:lv,chance}})
+    payload})
   }
   for(const {seq,at} of due.catchSeq){
    const lake=lakeOf(state.lake)
@@ -2918,7 +3539,7 @@ const ledger=(()=>{
  // 纯函数：返回下一份状态，不修改传入的 state。存档写不进去时调用方直接丢弃结果即可。
  function applyDue(state,events,now){
   const before=stats(state,now),g=state.growth||blankGrowth()
-  const ng={...g,ach:{...g.ach},fish:{},events:[...(g.events||[])]}
+  const ng={...g,slimes:slimeCounts(g),ach:{...g.ach},fish:{},events:[...(g.events||[])]}
   for(const [k,v] of Object.entries(g.fish||{}))ng.fish[k]={...v}
   const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],rewards:[],levels:[],changed:false}
   const batch=(g.batch||0)+1
@@ -2931,6 +3552,8 @@ const ledger=(()=>{
    if(ev.kind==='kill'){
     ng.killGiven=Math.max(ng.killGiven||0,ev.seq);ng.kills=(ng.kills||0)+1
     if(ev.payload.elite){ng.elite=(ng.elite||0)+1;out.elite++}
+    const id=slimeOf(ev.payload.slime,ev.payload.elite).id
+    ng.slimes[id]=(ng.slimes[id]||0)+1
     out.kills++
    }else if(ev.kind==='mark'){
     ng.markGiven=Math.max(ng.markGiven||0,ev.seq);ng.marks=(ng.marks||0)+1
@@ -2999,7 +3622,7 @@ const ledger=(()=>{
     title:titleOf(t.totalLv),streak:t.streak,rank:rankOf(t.total),
     ranks:LINES.map(([name,mode,tone])=>({name,mode,tone,minutes:t.min[mode],...rankOf(t.min[mode])}))},
    marks:{total:grants.length,today:grants.filter(o=>o.day===todayKey).length,cap:MARK_CAP},
-   collection:{kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(real,g,1)||0,
+   collection:{slimes:slimeCounts(g),kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(real,g,1)||0,
     discovered:kinds.filter(k=>k.n>0).length,kinds},
    achievements:ACHS.filter(a=>!a.hidden||ach[a.id]).map(a=>{const r=ach[a.id]
     return{id:a.id,name:a.name,desc:a.desc,reward:a.reward,hidden:a.hidden,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
@@ -3107,9 +3730,9 @@ const ledger=(()=>{
     warnings.push({code:'unknown-fish',message:'结算记录中有未知鱼种：'+ev.payload.name,detail:{name:ev.payload.name}})
    events.push(ev)
   }
-  const state={...blankState(),...s,v3:true,lake:lakeOf(s.lake).id,sprites:s.sprites!==false,still:!!s.still,
+  const state={...blankState(),...s,v3:true,arena:arenaOf(s.arena).id,haven:havenOf(s.haven).id,lake:lakeOf(s.lake).id,sprites:s.sprites!==false,still:!!s.still,
    schemaVersion:SCHEMA,log,
-   growth:{...blankGrowth(),...gg,ach:normAch(gg.ach),fish,events:events.slice(-MAX_EVENTS),
+   growth:{...blankGrowth(),...gg,slimes:slimeCounts(gg),ach:normAch(gg.ach),fish,events:events.slice(-MAX_EVENTS),
     batch:Number.isInteger(gg.batch)&&gg.batch>0?gg.batch:0,
     killGiven:Math.max(gg.killGiven||0,gg.kills||0),catchGiven:Math.max(gg.catchGiven||0,gg.catches||0),
     markGiven:Math.max(gg.markGiven||0,gg.marks||0)}}
@@ -3151,7 +3774,7 @@ const ledger=(()=>{
    missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
@@ -3169,7 +3792,7 @@ if(typeof module!=='undefined')module.exports=ledger
 const growth=(()=>{
  let get=null,set=null,save=null,update=()=>{}
  const blank=()=>({kills:0,catches:0,marks:0,species:[],levels:0,events:[],achieved:[]})
- let eliteQueue=[],pendingMarks=0
+ let pendingMarks=0
  const counts={}
 
  function toast(head,desc,kind){
@@ -3206,10 +3829,10 @@ const growth=(()=>{
   if(!save(next))return blank()
   set(next)
   const kills=result.events.filter(e=>e.kind==='kill')
-  if(kills.length)eliteQueue=[!!kills.at(-1).payload.elite]
+  const last=ledger.slimeOf(kills.at(-1)?.payload.slime)
   const notes=[]
   if(result.kills)notes.push(()=>toast(result.kills===1?'讨伐史莱姆':'累计讨伐 '+result.kills+' 只史莱姆',
-   result.kills===1?(result.elite?'叶冠史莱姆被驱散':'绿意被驱散')
+   result.kills===1?(result.elite?'精英 · ':'')+last.name+'史莱姆被驱散'
     :(result.elite?'其中 '+result.elite+' 只精英，余数留到下次':'按专注时长结算，余数留到下次'),'kill'))
   if(result.catches){
    // 一条鱼只发一条通知：按结果标签说人话，批量时只报首次发现和刷新纪录的次数。
@@ -3272,9 +3895,8 @@ const growth=(()=>{
  }
 
  return{
-  init(getter,setter,saver,updater){eliteQueue=[];pendingMarks=0;get=getter;set=setter;save=saver;update=updater||(()=>{});update()},
+  init(getter,setter,saver,updater){pendingMarks=0;get=getter;set=setter;save=saver;update=updater||(()=>{});update()},
   settle,
-  takeElite:()=>eliteQueue.length?eliteQueue.shift():false,
   // 安静提醒只发一条轻量提示：不弹窗、不请求系统通知权限、不暂停、不换景、不发奖。
   // 文字提示先发，声音后放：音频不可用时用户仍然看得到提醒。
   remind(info){
@@ -3555,7 +4177,7 @@ function storedRevision(){
 function setConflict(value=true){
  conflict=value
  $('#toggle').disabled=value
- for(const tab of [...tabs,...slots,$('#changeLake')])tab.disabled=value
+ for(const tab of [...tabs,...slots,$('#changeLake'),$('#changeScene')])tab.disabled=value
  paintWarning()
 }
 // 每次写入都先核对修订号：别的标签页写过就退回只读，不覆盖别人的记录。
@@ -3631,20 +4253,22 @@ function transition(next,running){
  state=candidate
  sync();paintWarning();settleLocked()
 }
-// A catch already due must use the old pool, even between two five-second polls.
+// Resolve due rewards in the old place, even between two five-second polls.
 // Keep start, elapsed, log and reminder segment intact when travelling.
-function travel(id){
+function travel(id,mode=ledger.FREE){
  return withLock(()=>{
-  if(reconcile()||conflict||state.mode!==ledger.FREE)return
-  const lake=ledger.lakeOf(id).id
-  if(lake===state.lake){modal.close();return}
+  if(reconcile()||conflict||state.mode!==mode)return
+  const field=['arena','haven','lake'][mode]
+  const dest=[ledger.arenaOf,ledger.havenOf,ledger.lakeOf][mode](id).id
+  if(dest===state[field]){modal.close();return}
   const now=Date.now()
   if(now<(state.start||state.log.at(-1)?.[2]||0))return warn('请先核对设备时间。')
-  if(ledger.computeDue(state,now).catches){
+  const dueKey=['kills','marks','catches'][mode]
+  if(ledger.computeDue(state,now)[dueKey]){
    settle(now)
-   if(ledger.computeDue(state,now).catches)return
+   if(ledger.computeDue(state,now)[dueKey])return
   }
-  const next={...state,lake}
+  const next={...state,[field]:dest}
   if(!blocked&&!save(next))return
   state=next
   const notices=modal.querySelector('#toasts')
@@ -3680,7 +4304,12 @@ function tick(){
  })
 }
 function sync(){
- const sceneChanged=document.body.dataset.mode!==String(state.mode)||document.body.dataset.lake!==state.lake
+ const place=[ledger.arenaOf(state.arena),ledger.havenOf(state.haven),ledger.lakeOf(state.lake)]
+ const sceneChanged=document.body.dataset.scene!==place[state.mode].id
+ document.body.dataset.scene=place[state.mode].id
+ modes[0][1]=place[0].name
+ modes[1][1]=place[1].name
+ $('#changeScene').setAttribute('aria-label',place[state.mode].name+'，切换'+['战场','休息地','湖畔'][state.mode])
  document.body.dataset.lake=state.lake
  const lake=ledger.lakeOf(state.lake)
  modes[2][1]=lake.name
@@ -3712,7 +4341,10 @@ function paintBadges(now=Date.now()){
 }
 function settle(now=Date.now()){
  const r=growth.settle(now)
- if(r.kills)motion.play('kill',growth.takeElite())
+ if(r.kills){
+  motion.play('kill',r.events.filter(e=>e.kind==='kill').at(-1).payload.slime,ledger.nextSlime(state))
+  if(modal.open&&(activePanel==='places'||(activePanel==='growth'&&section===0)))renderPanel(true)
+ }
  if(r.catches){
   motion.play('catch',r.species.at(-1)?.art)
   if(modal.open&&(activePanel==='lakes'||(activePanel==='growth'&&section===2)))renderPanel(true)
@@ -3867,18 +4499,19 @@ let guideLake
 function openPanel(name,initial=0){
  if(modal.open)return
  guideLake=state.lake;activePanel=name;section=initial;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
- $('#panelTitle').textContent={armory:'武器库',lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
+ $('#panelTitle').textContent={places:state.mode===0?'选择战场':'选择休息地',armory:'武器库',lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
+$('#changeScene').onclick=()=>openPanel(state.mode===2?'lakes':'places')
 $('#changeLake').onclick=()=>openPanel('lakes')
 $('#fishGuide').onclick=()=>openPanel('growth',2)
 const previews=new Map()
-function lakePreview(lake){
+function scenePreview(lake,mode=2){
  if(!previews.has(lake.id)){
   const scene=document.createElement('canvas')
   scene.width=184;scene.height=162
-  drawScenery(scene,2,102,44,50,lake.id)
+  drawScenery(scene,mode,102,44,50,lake.id)
   const thumb=document.createElement('canvas')
   thumb.width=184;thumb.height=90
   thumb.getContext('2d').drawImage(scene,0,-26)
@@ -3886,11 +4519,26 @@ function lakePreview(lake){
  }
  return previews.get(lake.id)
 }
+function portrait(id){
+ const kind=ledger.slimeOf(id)
+ // Local file images can be drawn but cannot be exported from a canvas.
+ const old=id==='bud'||id==='crown'
+ const src=old?$('#sprite-slime-'+(id==='bud'?0:1)+'-0').src:slimeArt.frame(id).toDataURL()
+ return '<img class="foe'+(old?' original':'')+'" alt="'+kind.name+'史莱姆" title="'+kind.name+'史莱姆" src="'+src+'">'
+}
+function placeView(){
+ const work=state.mode===0,list=work?ledger.ARENAS:ledger.HAVENS
+ const current=work?state.arena:state.haven
+ return '<div class="places">'+list.map(a=>{
+  const sub=work?'<span class="foes">'+a.foes.map(portrait).join('')+'</span>':'<small>'+a.detail+'</small>'
+  return '<button data-place="'+a.id+'" aria-pressed="'+(current===a.id)+'"><img class="landscape" alt="" src="'+scenePreview(a,state.mode)+'"><span class="placeName">'+a.name+'</span>'+sub+(current===a.id?'<strong>当前</strong>':'')+'</button>'
+ }).join('')+'</div><p class="note">'+(work?'每累计专注 25 分钟讨伐一只，按到点时的战场记录。专注等级达到 3 级后有机会遇见精英。':'切换休息地会保留计时与温泉印记进度。')+'</p>'
+}
 function lakeView(){
  const left=ledger.summary(state,Date.now()).nextRewardMs.catch
  return '<div class="lakeList">'+ledger.LAKES.map(l=>{
   const got=l.fish.filter(([name])=>state.growth.fish[name]?.n>0).length
-  return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+lakePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'▶')+'</strong></button>'
+  return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+scenePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'▶')+'</strong></button>'
  }).join('')+'</div><p class="note">再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。</p>'
 }
 modal.onclick=e=>{
@@ -4028,7 +4676,7 @@ function recentView(s){
   if(e.kind==='catch'){
    if(p.tag==='first'||p.tag==='record')rows.push({at:e.occurredAt,mode:e.mode,what:esc(p.name)+' · '+esc(p.size)+' cm',code:p.tag==='first'?'首次发现':'刷新纪录'})
    else rep.push(e)
-  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:p.elite?'精英史莱姆':'史莱姆',code:'讨伐'})
+  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:p.elite?'精英':'讨伐'})
   else if(e.kind==='mark')marks.push(e)
  }
  let html='<div class="rowtitle">最近结算<span>共 '+s.events.length+' 条</span></div>'+rows.slice(0,5).map(r=>
@@ -4039,12 +4687,14 @@ function recentView(s){
 }
 // 讨伐图鉴轻量版：只做标记，不发额外经验；普通施法不写入图鉴。
 function slimeView(s){
- const C=s.collection,plain=Math.max(0,C.kills-C.elite)
+ const C=s.collection,counts=C.slimes
  const got=id=>s.achievements.some(a=>a.id===id&&a.earned)
  const ms=[['slime10','讨伐 10 只'],['slime50','讨伐 50 只'],['slime100','讨伐 100 只'],['elite1','首次精英']]
- return '<div class="slimeDex">'+
-  '<div><img alt="" src="'+$('#sprite-slime-0-0').src+'"><b>史莱姆</b><small>普通 '+plain+' 只</small></div>'+
-  '<div><img alt="" src="'+$('#sprite-slime-1-0').src+'"><b>叶冠史莱姆</b><small>精英 '+C.elite+' 只</small></div></div>'+
+ return '<div class="rowtitle">讨伐图鉴<span>已发现 '+Object.keys(counts).length+' / '+ledger.SLIMES.length+'</span></div>'+
+  ledger.ARENAS.map(a=>'<div class="dexHead">'+a.name+'</div><div class="slimeDex">'+a.foes.map(id=>{
+   const s=ledger.slimeOf(id)
+   return '<div class="'+(counts[id]?'known':'unknown')+'">'+portrait(id)+'<b>'+s.name+'</b><small>'+(s.elite?'精英 · ':'')+(counts[id]?counts[id]+' 只':'未讨伐')+'</small></div>'
+  }).join('')+'</div>').join('')+
   '<div class="record"><b>首次讨伐</b><span>'+(C.firstKillAt?shortDate(C.firstKillAt):'未记录')+'</span><code>共 '+C.kills+' 只</code></div>'+
   '<div class="milestones">'+ms.map(([id,t])=>'<div class="'+(got(id)?'earned':'')+'"><b>'+(got(id)?'★ ':'☆ ')+t+'</b></div>').join('')+'</div>'+
   '<p class="note">只做图鉴标记，不额外发放经验；普通施法不会写入图鉴。</p>'
@@ -4112,9 +4762,9 @@ function settingsView(){
   '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
 }
 function renderPanel(keep=false){
- const html={armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake','item'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake','item','place'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
  if(activePanel==='armory')armoryUI.tick(ledger.stats(state,Date.now()).ms[0])
@@ -4126,6 +4776,7 @@ content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  if(activePanel==='armory'){armoryUI.handle(b);return}
+ if(b.dataset.place){travel(b.dataset.place,state.mode);return}
  if(b.dataset.lake){travel(b.dataset.lake);return}
  if(b.dataset.guide){guideLake=b.dataset.guide;renderPanel(true);return}
  if(b.dataset.section!=null){section=Number(b.dataset.section);offset=0;dropArm=null;renderPanel();return}

@@ -10,18 +10,19 @@ let guideLake
 function openPanel(name,initial=0){
  if(modal.open)return
  guideLake=state.lake;activePanel=name;section=initial;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
- $('#panelTitle').textContent={armory:'武器库',lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
+ $('#panelTitle').textContent={places:state.mode===0?'选择战场':'选择休息地',armory:'武器库',lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
+$('#changeScene').onclick=()=>openPanel(state.mode===2?'lakes':'places')
 $('#changeLake').onclick=()=>openPanel('lakes')
 $('#fishGuide').onclick=()=>openPanel('growth',2)
 const previews=new Map()
-function lakePreview(lake){
+function scenePreview(lake,mode=2){
  if(!previews.has(lake.id)){
   const scene=document.createElement('canvas')
   scene.width=184;scene.height=162
-  drawScenery(scene,2,102,44,50,lake.id)
+  drawScenery(scene,mode,102,44,50,lake.id)
   const thumb=document.createElement('canvas')
   thumb.width=184;thumb.height=90
   thumb.getContext('2d').drawImage(scene,0,-26)
@@ -29,11 +30,26 @@ function lakePreview(lake){
  }
  return previews.get(lake.id)
 }
+function portrait(id){
+ const kind=ledger.slimeOf(id)
+ // Local file images can be drawn but cannot be exported from a canvas.
+ const old=id==='bud'||id==='crown'
+ const src=old?$('#sprite-slime-'+(id==='bud'?0:1)+'-0').src:slimeArt.frame(id).toDataURL()
+ return '<img class="foe'+(old?' original':'')+'" alt="'+kind.name+'史莱姆" title="'+kind.name+'史莱姆" src="'+src+'">'
+}
+function placeView(){
+ const work=state.mode===0,list=work?ledger.ARENAS:ledger.HAVENS
+ const current=work?state.arena:state.haven
+ return '<div class="places">'+list.map(a=>{
+  const sub=work?'<span class="foes">'+a.foes.map(portrait).join('')+'</span>':'<small>'+a.detail+'</small>'
+  return '<button data-place="'+a.id+'" aria-pressed="'+(current===a.id)+'"><img class="landscape" alt="" src="'+scenePreview(a,state.mode)+'"><span class="placeName">'+a.name+'</span>'+sub+(current===a.id?'<strong>当前</strong>':'')+'</button>'
+ }).join('')+'</div><p class="note">'+(work?'每累计专注 25 分钟讨伐一只，按到点时的战场记录。专注等级达到 3 级后有机会遇见精英。':'切换休息地会保留计时与温泉印记进度。')+'</p>'
+}
 function lakeView(){
  const left=ledger.summary(state,Date.now()).nextRewardMs.catch
  return '<div class="lakeList">'+ledger.LAKES.map(l=>{
   const got=l.fish.filter(([name])=>state.growth.fish[name]?.n>0).length
-  return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+lakePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'▶')+'</strong></button>'
+  return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+scenePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'▶')+'</strong></button>'
  }).join('')+'</div><p class="note">再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。</p>'
 }
 modal.onclick=e=>{
@@ -171,7 +187,7 @@ function recentView(s){
   if(e.kind==='catch'){
    if(p.tag==='first'||p.tag==='record')rows.push({at:e.occurredAt,mode:e.mode,what:esc(p.name)+' · '+esc(p.size)+' cm',code:p.tag==='first'?'首次发现':'刷新纪录'})
    else rep.push(e)
-  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:p.elite?'精英史莱姆':'史莱姆',code:'讨伐'})
+  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:p.elite?'精英':'讨伐'})
   else if(e.kind==='mark')marks.push(e)
  }
  let html='<div class="rowtitle">最近结算<span>共 '+s.events.length+' 条</span></div>'+rows.slice(0,5).map(r=>
@@ -182,12 +198,14 @@ function recentView(s){
 }
 // 讨伐图鉴轻量版：只做标记，不发额外经验；普通施法不写入图鉴。
 function slimeView(s){
- const C=s.collection,plain=Math.max(0,C.kills-C.elite)
+ const C=s.collection,counts=C.slimes
  const got=id=>s.achievements.some(a=>a.id===id&&a.earned)
  const ms=[['slime10','讨伐 10 只'],['slime50','讨伐 50 只'],['slime100','讨伐 100 只'],['elite1','首次精英']]
- return '<div class="slimeDex">'+
-  '<div><img alt="" src="'+$('#sprite-slime-0-0').src+'"><b>史莱姆</b><small>普通 '+plain+' 只</small></div>'+
-  '<div><img alt="" src="'+$('#sprite-slime-1-0').src+'"><b>叶冠史莱姆</b><small>精英 '+C.elite+' 只</small></div></div>'+
+ return '<div class="rowtitle">讨伐图鉴<span>已发现 '+Object.keys(counts).length+' / '+ledger.SLIMES.length+'</span></div>'+
+  ledger.ARENAS.map(a=>'<div class="dexHead">'+a.name+'</div><div class="slimeDex">'+a.foes.map(id=>{
+   const s=ledger.slimeOf(id)
+   return '<div class="'+(counts[id]?'known':'unknown')+'">'+portrait(id)+'<b>'+s.name+'</b><small>'+(s.elite?'精英 · ':'')+(counts[id]?counts[id]+' 只':'未讨伐')+'</small></div>'
+  }).join('')+'</div>').join('')+
   '<div class="record"><b>首次讨伐</b><span>'+(C.firstKillAt?shortDate(C.firstKillAt):'未记录')+'</span><code>共 '+C.kills+' 只</code></div>'+
   '<div class="milestones">'+ms.map(([id,t])=>'<div class="'+(got(id)?'earned':'')+'"><b>'+(got(id)?'★ ':'☆ ')+t+'</b></div>').join('')+'</div>'+
   '<p class="note">只做图鉴标记，不额外发放经验；普通施法不会写入图鉴。</p>'
@@ -255,9 +273,9 @@ function settingsView(){
   '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
 }
 function renderPanel(keep=false){
- const html={armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake','item'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake','item','place'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
  if(activePanel==='armory')armoryUI.tick(ledger.stats(state,Date.now()).ms[0])
@@ -269,6 +287,7 @@ content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  if(activePanel==='armory'){armoryUI.handle(b);return}
+ if(b.dataset.place){travel(b.dataset.place,state.mode);return}
  if(b.dataset.lake){travel(b.dataset.lake);return}
  if(b.dataset.guide){guideLake=b.dataset.guide;renderPanel(true);return}
  if(b.dataset.section!=null){section=Number(b.dataset.section);offset=0;dropArm=null;renderPanel();return}
