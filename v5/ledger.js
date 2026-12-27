@@ -44,18 +44,18 @@ const ledger=(()=>{
  const TITLES=[[1,'初登岛'],[2,'见习岛民'],[3,'巡林者'],[4,'泉语者'],[6,'观星者'],[8,'守岛人'],[10,'潮汐编织者'],[13,'岛主']]
  // Four items per family. The three training weapons are always available.
  const STANDARD_WEAPONS=[
-  ['woodBow','木弓','bow','练习箭','#edaf64','#93502d'],
-  ['leaf','青藤弓','bow','飞叶箭','#91ed72','#15806a'],
-  ['moon','月影弓','bow','弦月箭','#cda1ff','#7244c5'],
-  ['sun','逐日弓','bow','流火箭','#ffca42','#e13b2b'],
-  ['woodSword','木剑','sword','直斩','#e9ae60','#92502c'],
-  ['sword','霜刃剑','sword','冰霜斩','#80f3ff','#3771ce'],
-  ['flame','赤焰剑','sword','烈焰斩','#ff9946','#d63148'],
-  ['void','夜幕剑','sword','暗影斩','#d49bff','#8040cf'],
-  ['woodWand','木法杖','wand','魔法弹','#e3af6e','#935839'],
-  ['tide','潮汐杖','wand','水波弹','#6ef7ea','#1678c3'],
-  ['bloom','花语杖','wand','花瓣弹','#ffaac9','#cc376e'],
-  ['wand','星杖','wand','蓄力星弹','#ffdc43','#ff7823']
+  ['woodBow','木弓','bow','平射','#edaf64','#93502d'],
+  ['leaf','青藤弓','bow','三叶齐射','#91ed72','#15806a'],
+  ['moon','月影弓','bow','弦月回旋','#cda1ff','#7244c5'],
+  ['sun','逐日弓','bow','贯日长虹','#ffca42','#e13b2b'],
+  ['woodSword','木剑','sword','直刺','#e9ae60','#92502c'],
+  ['sword','霜刃剑','sword','冰棱上挑','#80f3ff','#3771ce'],
+  ['flame','赤焰剑','sword','烈焰跳劈','#ff9946','#d63148'],
+  ['void','夜幕剑','sword','瞬影双斩','#d49bff','#8040cf'],
+  ['woodWand','木法杖','wand','弹跳光球','#e3af6e','#935839'],
+  ['tide','潮汐杖','wand','卷浪','#6ef7ea','#1678c3'],
+  ['bloom','花语杖','wand','繁花绽放','#ffaac9','#cc376e'],
+  ['wand','星杖','wand','星陨','#ffdc43','#ff7823']
  ].map(([id,name,type,move,light,dark])=>({id,name,type,move,light,dark,basic:id.startsWith('wood')}))
  // Only the nine regular upgrades can roll. Milestones grant an extra sword.
  const DRAW_POOL=STANDARD_WEAPONS.filter(w=>!w.basic)
