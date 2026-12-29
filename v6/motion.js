@@ -11,7 +11,7 @@ const motion = (() => {
   const pi = Math.PI
   let mode = 0, running = false, still = false, visible = false
   let started = 0, award = null, animation = 0, lastPaint = -100
-  let width, height, floor, place, foe, buddy='cat'
+  let width, height, floor, place, foe, look, buddy='cat'
 
   function resize() {
     const stage = scene.parentElement
@@ -64,6 +64,10 @@ const motion = (() => {
         ctx.drawImage(slimeArt.frame(kind,+frame),round(x)-4,round(y)-8)
         return
       }
+      if(id.startsWith('mage-')){
+        ctx.drawImage(avatar.frame(id.slice(5),look),round(x),round(y))
+        return
+      }
       const img = assets.get(id)
       if (!img?.naturalWidth) return
       ctx.drawImage(img, round(x), round(y))
@@ -99,7 +103,7 @@ const motion = (() => {
       }
     }
 
-    const tools={block,glow,spark,sprite,shadow,burst}
+    const tools={block,glow,spark,sprite,shadow,burst,getLook:()=>look}
     return {...tools,arsenal:createArsenal(tools)}
   }
   const {block,glow,spark,sprite,shadow,arsenal}=painter(ctx)
@@ -116,7 +120,7 @@ const motion = (() => {
         const p=frozen?stillPhase:((now-start)/1000)%2.15
         last=now
         pen.clearRect(0,0,target.width,target.height)
-        art.draw({x:46,y:60,t:1+p,phase:p,enemy:111,slime:'bud',weapon:id,rank,reward:false})
+        art.draw({x:46,y:60,t:1+p,phase:p,enemy:111,slime:'bud',weapon:id,rank,room:Math.max(0,target.width-111-15),reward:false})
       }
       if(!frozen)requestAnimationFrame(paint)
     }
@@ -136,7 +140,7 @@ const motion = (() => {
     }
     ctx.globalAlpha = 1
   }
-  let weapon='woodBow', rank=1, lastSwing=null
+  let weapon='woodBow', rank=1, lastSwing=null, strike=null
   function equip(next,level,preview=false){
     weapon=next;rank=level
     canvas.dataset.rank=rank
@@ -144,22 +148,29 @@ const motion = (() => {
     if(mode!==0||!visible)return
     const now=performance.now()
     if(preview&&!award&&!still&&!reduced.matches){
+      strike=null
       lastSwing=now
     }
     draw(now)
     schedule()
   }
   function battle(t,x,elapsed,now) {
-    const enemy = round(Math.min(width-18,Math.max(x+44,width/2+Math.min(width*.201,height*.2))))
-    const reward = award?.kind==='kill'
-    // Preview and combat share a swing clock independent of the scenery and ledger.
+    const reward=award?.kind==='kill'
+    const id=reward?award.weapon:weapon,level=reward?award.rank:rank
+    // Allow room for knockback without moving the target when the roll changes.
+    const enemy=round(Math.min(width-(level===3?27:18),Math.max(x+44,width/2+Math.min(width*.201,height*.2))))
     const since=lastSwing==null?Infinity:Math.max(0,now-lastSwing)/1000
-    const auto=running?(lastSwing==null?(t+1.9)%5.2:since%5.2):5
-    const phase=reward?elapsed:since<1.3?since:auto
-    canvas.dataset.clip=phase<1.26?'attack':'idle'
-    const slime=reward&&elapsed<.9?award.value:foe
+    const clock=lastSwing==null?t+1.9:since
+    const phase=reward?elapsed:since<1.95?since:running&&!still&&!reduced.matches?clock%5.2:5
+    const key=[id,level,lastSwing,Math.floor(clock/5.2)].join(':')
+    if(phase<1.85&&strike?.key!==key)strike={key,tier:techniqueRank(id,level)}
+    const tier=strike?.key===key?strike.tier:Math.min(2,level)
+    const active=phase<(tier===3?1.85:1.26)
+    canvas.dataset.clip=active?'attack':'idle'
+    canvas.dataset.attackRank=active?tier:0
+    const slime=reward&&elapsed<(tier===3?1.2:.9)?award.value:foe
     canvas.dataset.foe=slime
-    arsenal.draw({slime,rank:award?.rank||rank,x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward})
+    arsenal.draw({slime,rank:tier,x:round(x),y:floor,t,phase,enemy,weapon:id,reward,room:Math.max(0,width-enemy-15)})
     // A visual receipt for an already committed kill.
     if(reward){
       const age=elapsed-(ledger.weaponOf(award.weapon).type==='sword'?.535:.86)
@@ -314,6 +325,7 @@ const motion = (() => {
     if (!animation && visible && !document.hidden) animation=requestAnimationFrame(frame)
   }
   function sync(s) {
+    look=s.look||ledger.defaultLook()
     buddy=s.home?.buddy||'cat'
     canvas.dataset.buddy=buddy
     visible=s.sprites
@@ -321,6 +333,7 @@ const motion = (() => {
     const dest=[s.arena,s.haven,s.lake][s.mode]
     foe=ledger.nextSlime(s)
     if (mode!==s.mode || place!==dest || running!==!!s.start || !visible || still) {
+      strike=null
       lastSwing=null
       award=null
       started=performance.now()
@@ -343,6 +356,7 @@ const motion = (() => {
       return
     }
     if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) {
+      strike=null
       lastSwing=performance.now()
       award={kind,value,at:lastSwing,weapon,rank}
     }

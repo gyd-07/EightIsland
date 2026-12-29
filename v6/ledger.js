@@ -253,7 +253,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,home:blankHome(),dropHistory:{},upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,look:defaultLook(),plan:defaultPlan(),home:blankHome(),dropHistory:{},upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -301,6 +301,8 @@ const ledger=(()=>{
 
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
+  if(!s.look)s.look=defaultLook()
+  if(!s.plan)s.plan=defaultPlan()
   if(!s.home)s.home=blankHome()
   if(!s.armory)s.armory=blankArmory()
   if(!s.upgrades)s.upgrades={}
@@ -385,12 +387,38 @@ const ledger=(()=>{
   return h
  }
  const isNight=t=>{const h=new Date(t).getHours();return h>=NIGHT[0]||h<NIGHT[1]}
- // 每项最多贡献 480 分钟，三项合计除以 1440 分钟。
- const goalOf=ms=>{
-  const capped=ms.map(v=>Math.min(v,GOAL_MIN*60000))
-  return{capped,score:100*(capped[0]+capped[1]+capped[2])/(3*GOAL_MIN*60000)}
+ // Cosmetic selections use bounded palette indices, never HTML or arbitrary asset URLs.
+ const LOOK_LIMITS={style:5,hair:8,skin:5,eyes:4,iris:6,face:5,pin:6,scarf:6,coat:6}
+ const defaultLook=()=>Object.fromEntries(Object.keys(LOOK_LIMITS).map(k=>[k,0]))
+ const validLook=a=>isObj(a)&&Object.entries(LOOK_LIMITS).every(([k,n])=>isInt(a[k])&&a[k]>=0&&a[k]<n)
+ const defaultPlan=()=>({from:{},dates:{}})
+ const validDay=k=>{
+  if(typeof k!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(k))return false
+  const d=new Date(k+'T00:00:00Z')
+  return Number.isFinite(+d)&&d.toISOString().slice(0,10)===k
  }
- // [from,to) 内没有被任何时段盖住的空白，按并集算，重叠记录不会重复扣减。
+ const validTargets=a=>Array.isArray(a)&&a.length===3&&a.every(v=>isInt(v)&&v>=5&&v<=720&&v%5===0)&&a[0]+a[1]+a[2]<=1440
+ const validPlan=p=>isObj(p)&&[p.from,p.dates].every(o=>isObj(o)&&Object.entries(o).every(([k,a])=>validDay(k)&&validTargets(a)))
+ // Local calendar days have their own overrides. A new default doesn't rescore earlier days.
+ function goalsAt(s,t,ignoreDate=false){
+  const key=typeof t==='string'?t:dayKeyOf(t),plan=s.plan||defaultPlan()
+  if(!ignoreDate&&plan.dates[key])return plan.dates[key].slice()
+  let latest=''
+  for(const start of Object.keys(plan.from))if(start<=key&&start>latest)latest=start
+  return latest?plan.from[latest].slice():MODES.map(()=>GOAL_MIN)
+ }
+ function setGoals(s,day,values,scope){
+  if(!validDay(day)||!['from','dates','inherit'].includes(scope)||(scope!=='inherit'&&!validTargets(values)))return null
+  const p=s.plan||defaultPlan(),plan={dates:{...p.dates},from:{...p.from}}
+  delete plan.dates[day]
+  if(scope!=='inherit')plan[scope][day]=values.slice()
+  return {...s,plan}
+ }
+ function goalOf(ms,goals=MODES.map(()=>GOAL_MIN)){
+  const capped=ms.map((v,i)=>Math.min(v,goals[i]*60000))
+  const ratios=capped.map((v,i)=>v/(goals[i]*60000))
+  return {capped,ratios,score:100*(ratios[0]+ratios[1]+ratios[2])/3}
+ }
  function unrecorded(segs,from,to){
   const list=[]
   for(const [m,a,b] of segs){const x=Math.max(a,from),y=Math.min(b,to);if(y>x)list.push([x,y])}
@@ -406,7 +434,7 @@ const ledger=(()=>{
  }
 
  // 只读周统计：显式接收状态、所选周内任意时刻和当前时间。不改状态、不写存档、不结算。
- // 实际时长不套用每日 8 小时计分上限，按毫秒汇总；未记录只算已经过去的时间，未来日不算空白。
+ // 实际时长不受每日评分目标影响，按毫秒汇总；未记录只算已经过去的时间，未来日不算空白。
  function weekStats(state,weekRef,now){
   const start=weekStartOf(weekRef),end=shiftDay(start,7)
   const cutoff=Math.min(end,Math.max(start,now))
@@ -891,6 +919,8 @@ const ledger=(()=>{
     batch:Number.isInteger(gg.batch)&&gg.batch>0?gg.batch:0,
     killGiven:Math.max(gg.killGiven||0,gg.kills||0),catchGiven:Math.max(gg.catchGiven||0,gg.catches||0),
     markGiven:Math.max(gg.markGiven||0,gg.marks||0)}}
+  if(!validLook(state.look))return bad('角色外观数据无效。')
+  if(!validPlan(state.plan))return bad('每日目标的日期或时间无效。')
   if(!validHome(state.home,state.growth))return bad('家园等级、伙伴或鱼缸与收藏不符。')
   // Local calendar days can change after a time-zone move. Keep built sites
   // and require the current calendar to cover the cost before another build.
@@ -969,7 +999,7 @@ const ledger=(()=>{
    missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{SITES,BUILD_COST,DAILY,TANK_SIZE,blankHome,commissions,changeHome,RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{defaultLook,LOOK_LIMITS,validLook,defaultPlan,validTargets,goalsAt,setGoals,SITES,BUILD_COST,DAILY,TANK_SIZE,blankHome,commissions,changeHome,RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   DROP_CAP,dropCapped,dropSegs,resourceMs,segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,

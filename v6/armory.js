@@ -96,6 +96,7 @@ const armoryUI=(()=>{
    '<div class="costs"><div><div class="stock"><i class="core"></i>晶核 '+counter(b.cores,cost?.cores)+'</div>'+
    '<div class="stock"><i class="restGem"></i>休息 '+counter(b.minutes,cost?.minutes)+' 分钟</div></div>'+button+'</div>'+
    (success?'<div class="forged" role="status">★ '+success+'</div>':'')+
+   (n===3?'<div class="procInfo">'+reactions[w.id]+' · 实战每击 '+Math.round(100*techniqueChance(w))+'% 触发<br>未触发时使用中级招式。此处预览必定触发。</div>':'')+
    '<small>'+(cost?'可用量 / 所需量。':w.basic?'木质武器最高为中级。':'高级招式已解锁。')+
     '普通怪掉 1 枚，精英掉 3 枚。仅计真实休息，升级不改历史记录。</small></div>'
  }

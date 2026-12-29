@@ -1,7 +1,7 @@
 // One durable timeline. Everything shown by the scene is derived from this store.
 const $=s=>document.querySelector(s), modal=$('dialog'), content=$('#body')
 const modes=[['工作','林间遗迹','gold'],['休息','星落营地','lilac'],['自由','暮光湖畔','aqua']]
-const key='eight-island.v1', backupKey=key+'.bak', remindKey=key+'.remind', hour=3600000, goal=8*hour
+const key='eight-island.v1', backupKey=key+'.bak', remindKey=key+'.remind', hour=3600000
 const blankState=ledger.blankState
 const sumsOf=ledger.sumsOf
 let state=blankState(), blocked=false, blockedWhy='', unsaved=false, conflict=false, rawStored=null, loadWarnings=[], importWarnings=[], importPrefs=null, importPrefsError=''
@@ -203,11 +203,15 @@ function tick(){
  if(capped!==wasCapped&&modal.open&&['growth','lakes','places'].includes(activePanel))renderPanel(true)
  const level=ledger.levelOf(ledger.totalMinutesOf(real))
  if(level!==badgeLevel)paintBadges(now)
+ const goals=ledger.goalsAt(state,now)
  tabs.forEach((el,i)=>{
-  const text=fmt(sums[i],false)+'<span> / 8h</span>'
+  const goal=goals[i]*60000
+  const duration=goals[i]%60?Math.floor(goals[i]/60)+':'+pad(goals[i]%60):goals[i]/60+'h'
+  const text=fmt(sums[i],false)+'<span> / '+duration+'</span>'
+  el.classList.toggle('fineGoal',goals[i]%60!==0||goals[i]>=600)
   const sm=el.querySelector('small')
   if(sm.innerHTML!==text)sm.innerHTML=text
-  const desc=modes[i][0]+' · 今天 '+fmt(sums[i])+' / 8 小时'
+  const desc=modes[i][0]+' · 今天 '+fmt(sums[i])+' / 目标 '+fmt(goal,false)
   el.title=desc;el.setAttribute('aria-label',desc)
   el.style.setProperty('--p',Math.min(100,sums[i]*100/goal)+'%')
  })

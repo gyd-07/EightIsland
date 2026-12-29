@@ -42,96 +42,11 @@ function exportArt(name,stroke=1){
   const bytes=Buffer.from(pixels.map(c=>c?c+'ff':'00000000').join(''),'hex')
   return sharp(bytes,{raw:{width,height,channels:4}}).png({palette:true}).toFile('art/'+name+'.png')
 }
-function mage(pose) {
+const avatar=require('./avatar.js'),baseLook=require('./ledger.js').defaultLook()
+function mage(pose){
   begin(40,36)
-  const nap=pose==='sleep', fishing=pose==='angler'
-  const seated=nap||fishing, cast=pose==='cast'
-  const low=pose==='brace', stride=pose==='stride', slash=pose==='slash'
-  const shift=seated?4:cast?-1:low||slash?2:pose==='up'||stride?0:1
-  const root=shift+1
-  const tail=stride?13:slash?16:cast||pose==='up'?17:19
-  // A scarf ribbon, resting boots and a short travelling coat
-  line(13,20+shift,4,tail,wine,4)
-  line(12,20+shift,3,tail,red,3)
-  rect(1,tail-2,3,3,red)
-  line(9,23+shift,3,tail+5,wine,2)
-  rect(4,tail+4,4,1,red)
-  if(stride||slash){
-    line(10,26,5,29,'30213f',3)
-    line(18,26,22,29,'30213f',3)
-  }
-  for(const x of seated?[15,21]:stride||slash?[4,21]:low?[8,19]:[10,18]){
-    rect(x,29,6,4,outline)
-    rect(x+1,29,4,3,'804040')
-    rect(x+2,31,4,2,'a7563c')
-    rect(x+1,30,4,1,gold)
-  }
-  tile(9,20+shift,14,10-(seated?3:0),2,outline)
-  rect(10,21+shift,12,seated?5:8,'184565')
-  rect(13,21+shift,8,5,teal)
-  rect(17,22+shift,2,5,lemon)
-  rect(10,28,12,1,gold)
-  rect(11,26+shift,10,2,'512435')
-  rect(16,26+shift,3,2,gold)
-  tile(8,22+shift,6,6,1,outline)
-  rect(9,23+shift,4,3,teal)
-  rect(9,23+shift,3,1,mint)
-  rect(9,26+shift,4,1,gold)
-  rect(10,27+shift,3,2,'ffbd86')
-  // Pink-white bob, dark contour, fringed bangs and gold star pin
-  const palette={k:outline,d:dark,l:lilac,p:pink,h:hair,w:light,f:'ffdfad',s:'ffac84',r:red,g:gold,y:lemon,a:'fc8927'}
-  const head=[
-    '.......phh....hhp.....',
-    '........phh..hp.......',
-    '......phwwwwwwhhp.....',
-    '....phwwwwwwwwwwhhp...',
-    '...phwwwwwwwwwwwwhhp..',
-    '..phwwwhhhhhhhwwwwhhp.',
-    '..hwwhhhhhphhhhhhhhhp.',
-    '.phhhhhhhphhhhhhhphhhp',
-    '.phwwwhhhhphhwhhhphhhp',
-    '.hhhhhphhhphhhphhphhpp',
-    'rpphhhpdhhplhhplhplhpl',
-    'rrrpphplphplshhlsplspl',
-    '.rrrphpplpssspssspsss.',
-    '.plphhppfsffffffffffs.',
-    '.ppphhppffffffffffffs.',
-    '.plphhplffffffffffffs.',
-    'pl.pphplffffffffffffs.',
-    'p..lppplfsffffffffffs.',
-    '...lpll.ddsffffffffd..',
-    '....l....dddssssddd...'
-  ]
-  head.forEach((row,j)=>[...row].forEach((c,i)=>{
-    if(palette[c])dot(5+i,root+j,palette[c])
-  }))
-  for (const x of [16,23]) {
-    if(nap||pose==='wink')rect(x-1,root+15,3,1,dark)
-    else{
-      rect(x-1,root+12,3,1,outline)
-      rect(x,root+13,2,4,outline)
-      dot(x,root+13,light)
-      dot(x+1,root+15,'d56823')
-      rect(x,root+16,2,1,'ff9327')
-    }
-    rect(x-2,root+16,2,1,'ff927f')
-  }
-  tile(6,root+8,6,6,1,dark)
-  diamondPin(9,root+10)
-  tile(9,19+shift,15,5,1,wine)
-  rect(10,19+shift,13,3,red)
-  rect(12,19+shift,8,1,'ff905c')
-  star(20,22+shift,gold)
-  if(!seated)return exportArt('mage-'+pose)
-  const hand=23+shift
-  tile(nap?16:22,hand-1,6,5,1,outline)
-  rect(nap?17:23,hand,4,3,'ffb076')
-  rect(nap?17:23,hand,3,2,'ffdfaf')
+  pixels=avatar.pixelsFor(pose,baseLook)
   return exportArt('mage-'+pose)
-}
-function diamondPin(x,y){
-  for(let i=-2;i<=2;i++)rect(x-2+Math.abs(i),y+i,5-2*Math.abs(i),1,gold)
-  star(x,y)
 }
 function cat(frame) {
   begin(20,18)
