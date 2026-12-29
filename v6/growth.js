@@ -32,9 +32,13 @@ const growth=(()=>{
  }
 
  // 读取快照 → 计算下一份状态 → 持久化 → 发布提示。写不进去就整笔丢弃，内存状态保持上一个已保存版本。
- function settle(now=Date.now()){
+ function settle(now=Date.now(),slot=0){
   const current=get()
   const {events}=ledger.buildEvents(current,now)
+  if(slot&&!events.some(e=>e.kind==='kill')){
+   const special=ledger.finisherEvent(current,now)
+   if(special&&special.seq===slot)events.push(special)
+  }
   const {state:next,result}=ledger.applyDue(current,events,now)
   if(!result.changed)return flushMarks(now,blank())
   if(!save(next))return blank()
@@ -42,7 +46,10 @@ const growth=(()=>{
   const kills=result.events.filter(e=>e.kind==='kill')
   const last=ledger.slimeOf(kills.at(-1)?.payload.slime)
   const notes=[]
-  if(result.kills)notes.push(()=>toast(result.kills===1?'讨伐史莱姆':'累计讨伐 '+result.kills+' 只史莱姆',
+  if(kills[0]?.source==='heaven'){
+   if(!next.sprites||next.still||matchMedia('(prefers-reduced-motion: reduce)').matches)
+    notes.push(()=>toast('万剑归宗',last.name+'史莱姆 · 晶核 +1','kill'))
+  }else if(result.kills)notes.push(()=>toast(result.kills===1?'讨伐史莱姆':'累计讨伐 '+result.kills+' 只史莱姆',
    (result.kills===1?(result.elite?'精英 · ':'')+last.name+'史莱姆':result.elite?'精英 '+result.elite+' 只':'讨伐完成')+
    ' · 晶核 +'+ledger.dropCores(result.kills,result.elite),'kill'))
   if(result.catches){

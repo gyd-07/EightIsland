@@ -252,11 +252,29 @@ function paintBadges(now=Date.now()){
  $('#growth').title='成长手册 · '+L.title
  if(modal.open&&activePanel==='growth'&&section===0)renderPanel(true)
 }
-function settle(now=Date.now()){
- const r=growth.settle(now)
+// Poll only the current live attack. Opening the rack, resizing, trying a
+// technique, and replaying a movie cannot create or multiply a kill.
+let checkedSwing=0
+function checkFinisher(now){
+ if(document.hidden||modal.open||blocked||conflict)return
+ const slot=ledger.finisherSlot(state,now)
+ if(!slot||slot===checkedSwing)return
+ checkedSwing=slot
+ if(now-slot>=800||!ledger.finisherEvent(state,now))return
+ withLock(()=>{
+  if(reconcile()||blocked||conflict||modal.open||document.hidden)return
+  const at=Date.now()
+  if(ledger.finisherSlot(state,at)===slot)settle(at,slot)
+ }).catch(()=>paintWarning())
+}
+function settle(now=Date.now(),slot=0){
+ const r=growth.settle(now,slot)
  if(r.kills){
   armoryUI.refreshMaterials()
-  motion.play('kill',r.events.filter(e=>e.kind==='kill').at(-1).payload.slime,ledger.nextSlime(state))
+  const kill=r.events.filter(e=>e.kind==='kill').at(-1)
+  const next=ledger.nextSlime(state)
+  if(kill.source==='heaven')motion.finish(kill.payload.slime,next)
+  else motion.play('kill',kill.payload.slime,next)
   if(modal.open&&(activePanel==='places'||(activePanel==='growth'&&section===0)))renderPanel(true)
  }
  if(r.catches){
@@ -390,7 +408,7 @@ addEventListener('pointerdown',unlockIfWanted)
 addEventListener('keydown',unlockIfWanted)
 adopt(state)
 settle()
-setInterval(()=>{if(!document.hidden)tick()},400)
+setInterval(()=>{if(!document.hidden){tick();checkFinisher(Date.now())}},400)
 setInterval(()=>{if(!document.hidden)settleLocked()},5000)
 setInterval(()=>{if(!document.hidden)pollReminder()},1000)
 document.addEventListener('visibilitychange',()=>{

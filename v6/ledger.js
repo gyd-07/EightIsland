@@ -116,15 +116,38 @@ const ledger=(()=>{
  // Only paid ranks are stored. Every weapon starts at rank 1, including old collections.
  // Derive both balances from settled kills and real rest, never from animations.
  const RANKS=['','初级','中级','高级']
- const COST=[null,null,{cores:2,minutes:30},{cores:6,minutes:90}]
+ const COST=[null,null,{cores:4,minutes:30},{cores:12,minutes:90}]
+ const OLD_CORES=[0,0,2,6]
  const dropCores=(kills,elite)=>kills+elite*2
+ // The timed cursor never includes a bonus kill, including after reload.
+ const timedKills=g=>Math.max(g.killGiven||0,(g.kills||0)-(g.finishCount||0))
+ const SWING_MS=5200,FINISH_CHANCE=5/1000
+ function finisherSlot(s,now){
+  if(s.mode!==WORK||!s.start||s.armory.equipped!=='heaven'||rankOfWeapon(s,'heaven')!==3||
+     !s.armory.owned.includes('heaven')||s.armory.draws<10000||dropCapped(s,now))return 0
+  const live=now-s.start
+  if(live<SWING_MS)return 0
+  const slot=s.start+Math.floor(live/SWING_MS)*SWING_MS
+  return slot>(s.growth.lastFinish||0)?slot:0
+ }
+ // One stable 5‰ roll per live swing, shared by all tabs. No offline catch-up.
+ function finisherEvent(s,now,roll=seeded(s.growth.seed??'')){
+  const slot=finisherSlot(s,now)
+  if(!slot||roll('heaven',slot)>=FINISH_CHANCE)return null
+  const slime=nextSlime(s)
+  if(slimeOf(slime).elite)return null
+  return {id:(s.saveId||'?')+':heaven:'+slot,kind:'kill',source:'heaven',seq:slot,occurredAt:now,mode:WORK,
+   payload:{elite:false,slime,arena:s.arena,cores:1}}
+ }
  const maxRank=w=>w.basic?2:3
  const rankOfWeapon=(s,id)=>s.upgrades?.[id]||1
  function upgradeBalance(s,restMs){
   let cores=dropCores(s.growth.kills,s.growth.elite),minutes=Math.floor(restMs/60000)
-  for(const rank of Object.values(s.upgrades||{})){
+  // Remember exactly which stages were already paid at the pre-V6.3 prices.
+  const old=s.legacyRanks??s.upgrades
+  for(const [id,rank] of Object.entries(s.upgrades||{})){
    for(let i=2;i<=rank;i++){
-    cores-=COST[i].cores;minutes-=COST[i].minutes
+    cores-=i<=old[id]?OLD_CORES[i]:COST[i].cores;minutes-=COST[i].minutes
    }
   }
   return {cores,minutes}
@@ -142,7 +165,7 @@ const ledger=(()=>{
  function upgradeWeapon(s,id,now,expected){
   const info=upgradeInfo(s,id,now)
   if(!info?.ready||info.rank!==expected)return null
-  return {...s,upgrades:{...s.upgrades,[id]:info.rank+1}}
+  return {...s,legacyRanks:s.legacyRanks??{...s.upgrades},upgrades:{...s.upgrades,[id]:info.rank+1}}
  }
  const DRAW_STEP=3600000
  function charge(armory,workMs){
@@ -254,7 +277,7 @@ const ledger=(()=>{
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
  const blankState=()=>({v3:true,look:defaultLook(),plan:defaultPlan(),home:blankHome(),dropHistory:{},upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
- const blankGrowth=()=>({ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
+ const blankGrowth=()=>({finishCount:0,lastFinish:0,ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
  // 本地日历边界一律用「次日零点」，不写死一天的毫秒数，夏令时地区才不会错位。
@@ -315,7 +338,7 @@ const ledger=(()=>{
   g.slimes=slimeCounts(g)
   if(!isObj(g.fish))g.fish={}
   if(!Array.isArray(g.events))g.events=[]
-  g.killGiven=Math.max(g.killGiven||0,g.kills||0)
+  g.killGiven=timedKills(g)
   g.catchGiven=Math.max(g.catchGiven||0,g.catches||0)
   g.markGiven=Math.max(g.markGiven||0,g.marks||0)
   for(const k of Object.keys(g.fish))if(typeof g.fish[k]==='number')g.fish[k]={n:g.fish[k],first:0,max:0}
@@ -647,7 +670,7 @@ const ledger=(()=>{
  function computeDue(state,now){
   const segs=dropSegs(segmentsAt(state,now),state.dropHistory),g=state.growth||blankGrowth(),ms=sumsOf(segs)
   const earnedK=Math.floor(ms[WORK]/KILL_STEP),earnedC=Math.floor(ms[FREE]/CATCH_STEP)
-  const givenK=Math.max(g.killGiven||0,g.kills||0),givenC=Math.max(g.catchGiven||0,g.catches||0)
+  const givenK=timedKills(g),givenC=Math.max(g.catchGiven||0,g.catches||0)
   const givenM=Math.max(g.markGiven||0,g.marks||0)
   const tk=thresholdTimes(segs,WORK,KILL_STEP),tc=thresholdTimes(segs,FREE,CATCH_STEP),tm=markTimeline(segs)
   return{
@@ -727,12 +750,17 @@ const ledger=(()=>{
   const batch=(g.batch||0)+1
   for(const ev of events){
    // 序号不大于游标说明这一笔已经结算过，重放时直接跳过，保证每个有效序号至多一次。
-   if(ev.kind==='kill'&&ev.seq<=(ng.killGiven||0))continue
+   const finish=ev.kind==='kill'&&ev.source==='heaven'
+   if(ev.kind==='kill'&&ev.seq<=(finish?ng.lastFinish||0:ng.killGiven||0))continue
    if(ev.kind==='catch'&&ev.seq<=(ng.catchGiven||0))continue
    if(ev.kind==='mark'&&ev.seq<=(ng.markGiven||0))continue
    let rec={...ev,batch}
    if(ev.kind==='kill'){
-    ng.killGiven=Math.max(ng.killGiven||0,ev.seq);ng.kills=(ng.kills||0)+1
+    if(finish){
+     if(ev.seq!==finisherSlot({...state,growth:ng},now)||ev.payload.elite||ev.payload.slime!==nextSlime({...state,growth:ng}))continue
+     ng.lastFinish=ev.seq;ng.finishCount=(ng.finishCount||0)+1
+    }else ng.killGiven=Math.max(ng.killGiven||0,ev.seq)
+    ng.kills=(ng.kills||0)+1
     if(ev.payload.elite){ng.elite=(ng.elite||0)+1;out.elite++}
     const id=slimeOf(ev.payload.slime,ev.payload.elite).id
     ng.slimes[id]=(ng.slimes[id]||0)+1
@@ -805,7 +833,7 @@ const ledger=(()=>{
     title:titleOf(t.totalLv),streak:t.streak,rank:rankOf(t.total),
     ranks:LINES.map(([name,mode,tone])=>({name,mode,tone,minutes:t.min[mode],...rankOf(t.min[mode])}))},
    marks:{total:grants.length,today:grants.filter(o=>o.day===todayKey).length,cap:MARK_CAP},
-   collection:{slimes:slimeCounts(g),kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(eligible,g,1)||0,
+   collection:{slimes:slimeCounts(g),finishCount:g.finishCount||0,kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(eligible,g,1)||0,
     discovered:kinds.filter(k=>k.n>0).length,kinds},
    achievements:ACHS.filter(a=>!a.hidden||ach[a.id]).map(a=>{const r=ach[a.id]
     return{id:a.id,name:a.name,desc:a.desc,reward:a.reward,hidden:a.hidden,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
@@ -876,8 +904,10 @@ const ledger=(()=>{
   if(s.elapsed!=null&&(!isInt(s.elapsed)||s.elapsed<0))return bad('本次时长无效')
   const gg=isObj(s.growth)?s.growth:{}
   if(s.growth!=null&&!isObj(s.growth))return bad('成长数据格式有误')
-  for(const k of ['killGiven','catchGiven','markGiven','kills','catches','marks','elite'])
+  for(const k of ['killGiven','catchGiven','markGiven','kills','catches','marks','elite','finishCount'])
    if(gg[k]!=null&&(!Number.isInteger(gg[k])||gg[k]<0||gg[k]>1e9))return bad('奖励数据无效')
+  if(gg.lastFinish!=null&&(!isInt(gg.lastFinish)||gg.lastFinish<0||gg.lastFinish>limit)||
+     !!gg.lastFinish!==!!gg.finishCount)return bad('终结技时间有误。')
   for(const k of ['ach','fish','lastCatch'])if(gg[k]!=null&&!isObj(gg[k]))return bad('成长数据格式有误')
   for(const v of Object.values(gg.ach||{})){
    const ok=typeof v==='number'?(Number.isFinite(v)&&v>=0)
@@ -917,7 +947,7 @@ const ledger=(()=>{
    schemaVersion:SCHEMA,log,
    growth:{...blankGrowth(),...gg,slimes:slimeCounts(gg),ach:normAch(gg.ach),fish,events:events.slice(-MAX_EVENTS),
     batch:Number.isInteger(gg.batch)&&gg.batch>0?gg.batch:0,
-    killGiven:Math.max(gg.killGiven||0,gg.kills||0),catchGiven:Math.max(gg.catchGiven||0,gg.catches||0),
+    killGiven:timedKills(gg),catchGiven:Math.max(gg.catchGiven||0,gg.catches||0),
     markGiven:Math.max(gg.markGiven||0,gg.marks||0)}}
   if(!validLook(state.look))return bad('角色外观数据无效。')
   if(!validPlan(state.plan))return bad('每日目标的日期或时间无效。')
@@ -965,6 +995,14 @@ const ledger=(()=>{
     state.upgrades[id]=rank
    }
   }
+  if(gg.finishCount&&(!state.armory.owned.includes('heaven')||state.upgrades.heaven!==3||
+    gg.finishCount>(gg.kills||0)-(gg.elite||0)||gg.lastFinish<MIN_T||
+    gg.finishCount>Math.floor(ms[WORK]/SWING_MS)))return bad('终结技次数与专注记录或武器不符。')
+  if(s.legacyRanks!==undefined&&!isObj(s.legacyRanks))return bad('旧版升级记录有误。')
+  state.legacyRanks={...(s.legacyRanks??state.upgrades)}
+  for(const [id,n] of Object.entries(state.legacyRanks)){
+   if(!isInt(n)||n<2||!Object.hasOwn(state.upgrades,id)||n>state.upgrades[id])return bad('旧版升级记录与当前等级不符。')
+  }
   // Freeze the migration boundary once, never moving it on future imports.
   if(s.dropHistory===undefined)state.dropHistory=legacyHistory(state,real)
   else if(!isObj(s.dropHistory))return bad('历史掉落记录无效。')
@@ -999,7 +1037,7 @@ const ledger=(()=>{
    missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{defaultLook,LOOK_LIMITS,validLook,defaultPlan,validTargets,goalsAt,setGoals,SITES,BUILD_COST,DAILY,TANK_SIZE,blankHome,commissions,changeHome,RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{finisherSlot,finisherEvent,SWING_MS,FINISH_CHANCE,defaultLook,LOOK_LIMITS,validLook,defaultPlan,validTargets,goalsAt,setGoals,SITES,BUILD_COST,DAILY,TANK_SIZE,blankHome,commissions,changeHome,RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   DROP_CAP,dropCapped,dropSegs,resourceMs,segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,

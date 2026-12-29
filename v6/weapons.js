@@ -41,9 +41,9 @@ function masterReaction(id,age,room=30){
 }
 
 // Native pixel weapon art. Grip, blade and projectiles all use stage coordinates.
-function createArsenal({block,glow,spark,sprite,shadow,burst,getLook}) {
+function createArsenal({block,glow,spark,sprite,shadow,burst,echo,jolt,getLook}) {
   const ink='#190f2a', gold='#ffb630', white='#fffce6'
-  const {min,max,round,sin,cos,PI}=Math
+  const {min,max,round,sin,cos,sqrt,PI}=Math
   const clamp=x=>min(1,max(0,x))
   const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
   const dot=(x,y,c)=>block(x,y,1,1,c)
@@ -402,6 +402,42 @@ function createArsenal({block,glow,spark,sprite,shadow,burst,getLook}) {
       spark(enemy,y-10,round(6*(1-f)),white)
     }
   }
+  // Secondary strikes follow the airborne body, never the original target anchor.
+  const follow={
+   leaf:[.22,.39],moon:[.34],sun:[.16],sword:[.37],flame:[.54],void:[.19,.41],
+   tide:[.19,.35],bloom:[.32],wand:[.18],forge:[.35,.55],heaven:[.16,.28,.40]
+  }
+  function impactAccent(w,X,Y,age,beat){
+    if(age<0||age>=.18)return
+    const u=age/.18,k=1-u,L=(beat===0?27:19)*(1+u*.42)
+    const a=w.type==='bow'?(w.id==='moon'?-.54:.03):w.type==='wand'?-PI*.5:
+      w.id==='flame'||w.id==='forge'?.96:w.id==='void'?.42:-.99
+    const angle=beat%2&&w.type==='sword'?-a:a
+    const dx=cos(angle),dy=sin(angle)
+    glow(X,Y,26*k,w.light+'ba')
+    if(w.type==='wand'){
+      const rad=round(14+u*10)
+      for(let i=0;i<24;i++){
+        const q=i*PI/12,r=rad*(i%2?.85:1)
+        const x=X+cos(q)*r,y=Y+sin(q)*r
+        if(w.id==='bloom')gem(x,y,round(2*k),i%2?white:w.light)
+        else line(x,y,x+sin(q)*5*k,y-cos(q)*5*k,0,i%3?w.light:white)
+      }
+    }else{
+      for(const d of [-1,1]){
+        for(let i=0;i<L;i++){
+          const r=round(3.2*k*(1-i/L)**2),x=X+dx*i*d,y=Y+dy*i*d
+          if(i<12*u)continue
+          gem(x,y,r,w.light);dot(x,y,white)
+        }
+      }
+    }
+    for(let i=0;i<8;i++){
+      const q=i*2.4+angle,r=5+u*(12+(i*5)%9)
+      const x=X+cos(q)*r,y=Y+sin(q)*r+u*u*5
+      line(x,y,x+cos(q)*5*k,y+sin(q)*5*k,0,i%3?w.light:white)
+    }
+  }
   function shock(w,x,y,age,pose){
     if(age<.145){
       const u=age/.145
@@ -414,6 +450,17 @@ function createArsenal({block,glow,spark,sprite,shadow,burst,getLook}) {
     }
     if(pose.dust>=0&&pose.dust<.24){
       const f=pose.dust/.24
+      const heavy=['flame','forge','wand','heaven'].includes(w.id)
+      // A ground wave expands from the landing point, leaving falling rock chips.
+      for(let i=0;i<52;i++){
+        const a=PI*i/26,D=(heavy?32:22)*sqrt(f)
+        const X=x+pose.dx+cos(a)*D,Y=y+sin(a)*D*.17-1
+        if(i%4>=f*3)dot(X,Y,i%2?w.light:white)
+      }
+      if(heavy)for(let i=0;i<9;i++){
+        const X=x+pose.dx+(i-4)*(1+5*f),Y=y-(7+i*7%11)*4*f*(1-f)
+        gem(X,Y,round((1-f)*2),i%2?w.dark:ink);dot(X,Y,w.light)
+      }
       for(const sign of [-1,1]){
         const X=x+pose.dx+sign*(6+13*f)
         block(X-3,y-1,7,1,w.light)
@@ -424,11 +471,20 @@ function createArsenal({block,glow,spark,sprite,shadow,burst,getLook}) {
   function draw({x,y,t,phase:p,enemy,weapon,reward,slime,rank=1,room=30}){
     const w={...ledger.weaponOf(weapon),rank},melee=w.type==='sword', impact=p-(melee ? .535 : .86)
     const reaction=rank===3&&masterReaction(weapon,impact,room)
+    const beats=rank===3?follow[w.id]:null
+    const beat=beats?beats.filter(at=>at<=impact).length:0
+    const age=beat?impact-beats[beat-1]:impact
+    const vanish=rank===3 ? .32 : 0
+    const gone=reward&&impact>=vanish&&impact<.96
+    // Camera impulse is confined to the actors. Timer, controls and scenery stay still.
+    const kick=reaction&&!gone&&age<.14?1-age/.14:0
+    const landing=reaction&&!gone&&reaction.dust>0?1-clamp(reaction.dust/.12):0
+    const power=beat?1.6:w.threshold?3.3:2.3
+    const restore=(kick||landing)&&jolt?.(-cos(age*55)*kick*power,sin(age*70)*kick*power+landing*2)
     // Hold only the weapon on the contact frame, never the game clock.
     if(rank===3)p-=min(.065,max(0,impact))
     const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
-    const hit=impact>=0&&impact<.42, vanish=rank===3 ? .32 : 0
-    const gone=reward&&impact>=vanish&&impact<.96
+    const hit=impact>=0&&impact<.42
     // Return every species to the same hit point during a weapon strike.
     const flying=slime==='puff'||slime==='halo'
     const heavy=slime==='horn'||slime==='lava'||slime==='snow'
@@ -440,6 +496,13 @@ function createArsenal({block,glow,spark,sprite,shadow,burst,getLook}) {
     if(!gone){
       const recoil=reaction?reaction.dx:hit?sin(impact*7.5)*(melee?6:4):0
       shadow(enemy+recoil,y,reaction?max(5,11-lift*.25):11-lift*.4)
+      if(reaction&&echo&&impact>.09&&impact<.91){
+        for(let i=3;i>0;i--){
+          const prev=masterReaction(weapon,impact-.035*i,room)
+          if(!prev||Math.hypot(prev.dx-recoil,prev.lift-lift)<2)continue
+          echo(slime,prev.frame,enemy+prev.dx,y-prev.lift,i===1?w.light:w.dark,.37/i)
+        }
+      }
       if(reaction&&lift>3&&reaction.dust<0){
         for(let j=0;j<3;j++){
           const X=enemy+recoil-8+j*7,Y=y-lift-3+j%2*3
@@ -461,11 +524,17 @@ function createArsenal({block,glow,spark,sprite,shadow,burst,getLook}) {
     if(melee)fighter(x,y,t,p,pose,enemy,w)
     else if(w.type==='bow')archer(x,y,t,p,pose,enemy,w)
     else caster(x,y,t,p,pose,enemy,y-10-(reaction?0:lift),w)
-    if(reaction&&!gone)shock(w,enemy,y,impact,reaction)
+    if(reaction&&!gone){
+      const X=enemy+reaction.dx,Y=y-lift
+      shock(w,enemy,y,impact,reaction)
+      if(age<.1)echo?.(slime,frame,X,Y,age<.05?white:w.light,.92*(1-age/.1))
+      impactAccent(w,X,Y-10,age,beat)
+    }
     if(gone){
       const exit=rank===3&&masterReaction(weapon,vanish,room)
       burst(enemy+(exit?exit.dx:0),y-10-(exit?exit.lift:lift),(impact-vanish)/(.96-vanish),'#ffec69')
     }else if(hit&&rank>1&&w.threshold)burst(enemy,y-10-lift,impact/.42,w.light)
+    if(restore)restore()
   }
   function icon(w){
     if(w.type==='sword')sword(11,25,-PI/4,1,w,false)

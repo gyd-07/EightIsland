@@ -813,3 +813,11 @@ nav .fineGoal small{font-size:clamp(13px,1.22vw,21px)}
 @media(orientation:landscape) and (max-height:690px){
  nav .fineGoal small{font-size:clamp(12px,2vw,16px)}
 }
+.finale{margin:8px 0;border:2px solid #538f9c;background:#15213e;padding:8px 11px;display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center}
+.finale b{color:#ffda78;font:16px var(--head)}
+.finale small{grid-column:1/-1}
+.finale #trialHeaven{color:#9fffea;padding:8px 12px;box-shadow:inset 0 2px #577e93,inset 0 -3px #121932}
+.heavenStage,dialog.heavenStage{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-height:none;max-width:none;padding:0;border:none;z-index:20;overflow:hidden;background:#071231;pointer-events:auto;box-shadow:none}
+dialog.heavenStage{pointer-events:auto}
+.heavenStage canvas{position:absolute;inset:0;width:100%;height:100%}
+.heavenStage button{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:9px 12px;font:14px var(--head);color:#fff3b7;background:#0b193de0;border:2px solid #8ccdd6}
