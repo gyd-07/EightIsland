@@ -11,13 +11,13 @@ function sample(kills,rest,elite=0){
  Object.assign(s.growth,{kills,killGiven:kills,elite,seed:'17'})
  return s
 }
-for(const s of [sample(1,30*m),sample(2,30*m-1)]){
+for(const s of [sample(3,30*m),sample(4,30*m-1)]){
  assert.equal(l.upgradeWeapon(s,'leaf',t,1),null)
 }
-const manual=sample(2,0)
+const manual=sample(4,0)
 manual.log.push([1,t,t+30*m,'manual'])
 assert.equal(l.upgradeWeapon(manual,'leaf',t+30*m,1),null)
-let s=sample(8,120*m)
+let s=sample(16,120*m)
 delete s.upgrades
 s=l.normalizeSave(JSON.stringify(s),t).state
 assert.deepEqual(s.upgrades,{})
@@ -28,7 +28,7 @@ assert.equal(snap,JSON.stringify(s))
 assert.equal(l.upgradeWeapon(mid,'leaf',t,1),null)
 assert.equal(l.upgradeWeapon(s,'wand',t,1),null)
 assert.equal(l.upgradeWeapon(s,'leaf',t,2),null)
-assert.deepEqual(l.upgradeInfo(mid,'leaf',t).balance,{cores:6,minutes:90})
+assert.deepEqual(l.upgradeInfo(mid,'leaf',t).balance,{cores:12,minutes:90})
 const high=l.upgradeWeapon(mid,'leaf',t,2)
 assert.deepEqual(l.upgradeInfo(high,'leaf',t).balance,{cores:0,minutes:0})
 assert.equal(l.upgradeWeapon(high,'woodBow',t,1),null)
@@ -117,7 +117,7 @@ console.log('PASS all legacy ranks reset, exact costs, ownership, caps, shared b
   await click('#rack')
   await p.evaluate(()=>{settle();settle()})
   assert.deepEqual(await p.evaluate(()=>ledger.upgradeInfo(state,'woodBow',Date.now()).balance),{cores:2,minutes:0})
-  assert(await p.evaluate(()=>$('.stock').textContent.includes('2 / 2')))
+  assert(await p.evaluate(()=>$('.stock').textContent.includes('2 / 4')))
   assert.deepEqual(errors,[])
   console.log('PASS previews, rollback, double click, persistence, 320px layouts, live drops and reduced motion')
  }finally{await browser.close()}

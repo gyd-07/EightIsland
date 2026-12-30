@@ -55,7 +55,7 @@ for(const item of ledger.WEAPONS){
       masks.push([...render(item.id,98,i/24,level)].sort())
     }
     steps.add(JSON.stringify(masks))
-    assert.deepEqual(render(item.id,98,1.26,level),render(item.id,98,5,level))
+    assert.deepEqual(render(item.id,98,level===3?1.95:1.26,level),render(item.id,98,5,level))
   }
   assert.equal(steps.size,ledger.maxRank(item),item.name+' must change shape at each rank')
 }

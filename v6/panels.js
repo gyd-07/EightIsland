@@ -14,6 +14,7 @@ function openPanel(name,initial=0){
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
+$('#editLook').onclick=()=>customUI.enter('dresser')
 $('#home').onclick=()=>homeUI.open()
 $('#visit').onclick=()=>homeUI.open(1)
 $('#tank').onclick=()=>homeUI.open(3)
@@ -70,15 +71,15 @@ function meter(n,tone='gold'){
 function totals(sums){
  return '<div class="totals">'+sums.map((s,i)=>'<div>'+icon(i)+modes[i][0]+'<b>'+fmt(s,false)+'</b></div>').join('')+'</div>'
 }
-// 每项最多贡献 480 分钟，三项合计除以 1440 分钟；今天只统计从零点到现在的空白。
+// Historical scores use that day's goals. Real weekly totals remain uncapped.
 function goalView(day,end,list){
- const sums=sumsOf(list)
- if(!sums[0]&&!sums[1]&&!sums[2])return '<div class="rowtitle">8 小时目标完成度</div><p class="empty">暂无记录</p>'
- const g=ledger.goalOf(sums),cap=ledger.GOAL_MIN*60000
+ const sums=sumsOf(list),goals=ledger.goalsAt(state,day),g=ledger.goalOf(sums,goals)
  const un=ledger.unrecorded(list,day,offset===0?Math.min(end,Date.now()):end)
- const rows=sums.map((v,i)=>'<div class="track"><b>'+icon(i)+modes[i][0]+'</b><small>实际 '+fmt(v,false)+' · 计分 '+fmt(g.capped[i],false)+'</small>'+meter(g.capped[i]/cap,modes[i][2])+'</div>').join('')
- return '<div class="rowtitle">8 小时目标完成度<span>'+g.score.toFixed(1)+'%</span></div>'+rows+
-  '<p class="note">每项最多贡献 480 分钟，三项合计除以 1440 分钟。未记录 '+fmt(un,false)+'（'+(offset===0?'今天从零点到现在':'全天')+'）。</p>'
+ const rows=sums.map((v,i)=>'<div class="track"><b>'+icon(i)+modes[i][0]+'</b><small>实际 '+fmt(v,false)+' · 目标 '+fmt(goals[i]*60000,false)+'</small>'+meter(g.ratios[i],modes[i][2])+'</div>').join('')
+ const label=goals.every(m=>m===ledger.GOAL_MIN)?'8 小时目标完成度':'目标完成度'
+ const score=(g.score<100?Math.min(99.9,g.score):100).toFixed(1)
+ return '<div class="goalTitle"><b>'+label+'</b><strong>'+score+'%</strong><button data-edit="targets">调整目标</button></div>'+rows+
+  '<p class="note">每项占三分之一，超出目标的时间照常记录。未记录 '+fmt(un,false)+'（'+(offset===0?'今天从零点到现在':'全天')+'）。</p>'
 }
 function bfEntry(){
  if(!bf.date||!bf.from||!bf.to)return null
@@ -177,7 +178,7 @@ function historyView(){
   return '<div class="record'+(src==='manual'?' manual':'')+'"><b>'+icon(m)+modes[m][0]+(src==='manual'?'<em>手动</em>':'')+'</b><span>'+local(a)+' – '+(open?'现在':b===end?'24:00':local(b))+'</span>'+tail+'</div>'
  }).join('')
  return html+'<div class="datebar"><button aria-label="前一天" data-step="-1">◀</button><strong>'+stamp+' · '+shortDate(day)+'</strong><button aria-label="后一天" data-step="1" '+(offset===0?'disabled':'')+'>▶</button></div>'+
-  totals(sums)+goalView(day,end,list)+'<div class="ribbon timeline">'+line+'</div><div class="legend"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div><div class="rowtitle">时段明细<span>共 '+fmt(sums.reduce((a,b)=>a+b))+'</span></div>'+(rows||'<p class="empty">这一天还没有计时记录。</p>')+
+  totals(sums)+goalView(day,end,list)+'<div class="ribbon timeline">'+line+'</div><div class="legend"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div><div class="rowtitle">时段明细<span>共 '+fmt(sums.reduce((a,b)=>a+b))+'</span></div>'+(rows||'<p class="empty">这一天暂无记录。</p>')+
   backfillView(day)
 }
 // 最近结算优先展示首次发现和刷新纪录，重复收获与印记各自合并成一行。
@@ -190,7 +191,7 @@ function recentView(s){
   if(e.kind==='catch'){
    if(p.tag==='first'||p.tag==='record')rows.push({at:e.occurredAt,mode:e.mode,what:esc(p.name)+' · '+esc(p.size)+' cm',code:p.tag==='first'?'首次发现':'刷新纪录'})
    else rep.push(e)
-  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:(p.elite?'精英':'讨伐')+' · 晶核 +'+ledger.dropCores(1,Number(!!p.elite))})
+  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:(e.source==='heaven'?'归宗':p.elite?'精英':'讨伐')+' · 晶核 +'+ledger.dropCores(1,Number(!!p.elite))})
   else if(e.kind==='mark')marks.push(e)
  }
  let html='<div class="rowtitle">最近结算<span>共 '+s.events.length+' 条</span></div>'+rows.slice(0,5).map(r=>
@@ -211,6 +212,7 @@ function slimeView(s){
   }).join('')+'</div>').join('')+
   '<div class="record"><b>首次讨伐</b><span>'+(C.firstKillAt?shortDate(C.firstKillAt):'未记录')+'</span><code>共 '+C.kills+' 只</code></div>'+
   '<div class="milestones">'+ms.map(([id,t])=>'<div class="'+(got(id)?'earned':'')+'"><b>'+(got(id)?'★ ':'☆ ')+t+'</b></div>').join('')+'</div>'+
+  (C.finishCount?'<div class="record"><b>万剑归宗</b><span>额外讨伐</span><code>'+C.finishCount+' 只</code></div>':'')+
   '<p class="note">每次讨伐获得 1 枚晶核，精英掉落 3 枚。试招不会掉落材料。</p>'
 }
 // 界面只读摘要：成长手册的每个数字都来自 ledger.summary，不再直接翻存档里的成长字段。
@@ -268,20 +270,24 @@ function settingsView(){
  const why=blocked?'<p class="note">原存档无法读取：'+esc(blockedWhy)+'。此时导出备份得到的是原始内容，不会覆盖它。</p>':''
  const bak=backupRaw()
  const restore=bak?'<div class="rowtitle">迁移前备份</div><div class="storage"><button id="restore">恢复迁移前备份</button></div><p class="note">这是升级存档格式前自动留下的原始内容，恢复会覆盖当前记录。</p>':''
- return '<label>角色动画<small>关闭后只显示静态风景</small><input type="checkbox" id="sprites" '+(state.sprites?'checked':'')+'></label>'+
+ return customUI.links()+'<label>角色动画<small>关闭后只显示静态风景</small><input type="checkbox" id="sprites" '+(state.sprites?'checked':'')+'></label>'+
   '<label>减少动态效果<small>保留计时和成长，停下角色与粒子动画</small><input type="checkbox" id="still" '+(state.still?'checked':'')+'></label>'+
   remindView()+
   '<div class="rowtitle">本地存档</div><div class="storage"><button id="export">导出备份</button><button id="import">导入存档</button></div><input id="file" hidden type="file" accept=".json,application/json"><div role="status" id="feedback"></div>'+
   '<p class="note">记录保存在当前浏览器。更换设备、文件地址或清除浏览器数据前，请先导出备份。</p>'+why+restore+check+
-  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">切换工作、休息、自由会开始新的一段。关闭网页后时间仍会累计，结束请按暂停。</p><div class="rowtitle">连续计时与掉落</div><p class="note">每段只在前 10 小时累计讨伐、晶核、宝箱充能、温泉印记、升级休息额度和渔获。超时仍记录时长和等级，超出部分不补发。暂停后继续或切换模式会重新计算上限。换地点、跨零点和刷新不重置上限。</p>'
+  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表该项目标的八分之一。每日目标可单独调整，超时继续记录。</p><p class="note">切换工作、休息、自由会开始新的一段。关闭网页后时间仍会累计，结束请按暂停。</p><div class="rowtitle">连续计时与掉落</div><p class="note">每段只在前 10 小时累计讨伐、晶核、宝箱充能、温泉印记、升级休息额度和渔获。超时仍记录时长和等级，超出部分不补发。暂停后继续或切换模式会重新计算上限。换地点、跨零点和刷新不重置上限。</p>'
 }
 function renderPanel(keep=false){
- const html={home:homeUI.view,places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={dresser:customUI.dresser,targets:customUI.goals,home:homeUI.view,places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake','item','place','rank','build','buddy','fish','sky','report'].find(a=>focused?.dataset?.[a]!=null)
- const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
+ const attr=['step','section','day','week','guide','lake','item','place','rank','build','buddy','fish','sky','report','scope','choice','looktab','pose','edit'].find(a=>focused?.dataset?.[a]!=null)
+ const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain','shuffleLook','resetEdit'].find(a=>focused?.id===a)
  content.innerHTML=html
- if(activePanel==='home')homeUI.animate()
+ if(activePanel==='home'){
+  $('#editLook').innerHTML=customUI.portrait(state.look)+'捏脸'
+  homeUI.animate()
+ }
+ if(activePanel==='dresser'||activePanel==='targets')customUI.mount()
  if(activePanel==='armory'){armoryUI.tick(ledger.resourceMs(state,Date.now())[0]);armoryUI.preview()}
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
@@ -290,6 +296,8 @@ function renderPanel(keep=false){
 content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
+ if(b.dataset.edit){customUI.enter(b.dataset.edit);return}
+ if(activePanel==='dresser'||activePanel==='targets'){customUI.handle(b);return}
  if(activePanel==='home'){homeUI.act(b);return}
  if(activePanel==='armory'){armoryUI.handle(b);return}
  if(b.dataset.place){travel(b.dataset.place,state.mode);return}
@@ -357,6 +365,7 @@ content.onclick=e=>{
   renderPanel();$('#feedback').textContent='已恢复备份。'+tail
  }
 }
+content.addEventListener('input',e=>{if(activePanel==='targets')customUI.input(e.target)})
 content.onchange=async e=>{
  const input=e.target
  if(['still','sprites'].includes(input.id)){state[input.id]=input.checked;save();sync();return}

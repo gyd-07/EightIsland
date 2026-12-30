@@ -96,6 +96,8 @@ const armoryUI=(()=>{
    '<div class="costs"><div><div class="stock"><i class="core"></i>晶核 '+counter(b.cores,cost?.cores)+'</div>'+
    '<div class="stock"><i class="restGem"></i>休息 '+counter(b.minutes,cost?.minutes)+' 分钟</div></div>'+button+'</div>'+
    (success?'<div class="forged" role="status">★ '+success+'</div>':'')+
+   (n===3?'<div class="procInfo">'+reactions[w.id]+' · 实战每击 '+Math.round(100*techniqueChance(w))+'% 触发<br>未触发时使用中级招式。此处预览必定触发。</div>':'')+
+   (w.id==='heaven'&&n===3?'<div class="finale"><b>万剑归宗 · 5‰</b><button id="trialHeaven">全屏试放</button><small>专注时每次普攻有千分之五的概率秒杀普通史莱姆，额外获得 1 枚晶核。试放无掉落。</small></div>':'')+
    '<small>'+(cost?'可用量 / 所需量。':w.basic?'木质武器最高为中级。':'高级招式已解锁。')+
     '普通怪掉 1 枚，精英掉 3 枚。仅计真实休息，升级不改历史记录。</small></div>'
  }
@@ -207,6 +209,7 @@ const armoryUI=(()=>{
    renderPanel(true)
    return
   }
+  if(button.id==='trialHeaven'){motion.trial();return}
   if(button.id==='upgrade'){upgrade(button);return}
   if(button.dataset.item){
    selected=button.dataset.item;won=null;previewRank=0;success=''

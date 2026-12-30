@@ -705,3 +705,119 @@ dialog:has(.homestead) #panelTitle{font-size:clamp(17px,5.1vw,24px);white-space:
  .homeBar{padding:5px 0}
  .works>div{padding:6px 8px}
 }
+
+/* V6.2 · Personal settings share the armory's key faces, edges and palette. */
+#editLook{display:none}
+dialog:has(.homestead) #editLook{display:flex;margin-left:auto;padding:1px 8px 3px 3px;align-items:center;font-size:14px;height:38px;gap:3px;color:var(--gold)}
+#editLook img,.customLinks img{width:38px;height:34px;object-fit:contain}
+.customLinks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.customLinks button{font:17px var(--head);display:flex;align-items:center;justify-content:center;gap:3px;min-height:50px;color:var(--gold)}
+#body .customLinks .mini{height:28px;width:28px}
+.goalTitle,.editDate,.planSummary,.target>div,.editActions,.lookField>div,.editDate .skies{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.goalTitle{margin-top:16px;color:var(--gold);font-size:17px}
+.goalTitle b,.goalTitle strong,.planSummary b,.editDate strong,.target b{font-weight:400}
+.goalTitle button,.editDate button{padding:9px 10px;font-size:12px;color:var(--paper)}
+nav .fineGoal small{font-size:clamp(13px,1.22vw,21px)}
+.editor{font:16px/1.35 var(--head)}
+.editor button{font:14px var(--head);padding:8px 10px}
+.procInfo{font:13px/1.6 var(--head);color:#ffdb92;margin:6px 0}
+.editor .editActions{position:sticky;bottom:0;z-index:2;background:#1b243e;box-shadow:0 15px #1b243e;padding:10px 0 5px;margin-top:10px;border-top:2px solid #3e5170}
+.editActions button{min-height:41px;flex:auto}
+.editor #commitEdit{background:#ffca60;color:#221938;box-shadow:inset 0 3px #fff0a2,inset 0 -4px #bd6234}
+.editor .editMsg:not(:empty){font:12px/1.4 var(--head);color:#ffae98;padding-top:8px}
+.editor .skies{gap:2px;padding:2px;background:#111933}
+.editor button[aria-pressed=true]{color:#ffe397;border-color:#ffd167;background:#493956}
+.editor .skies button[aria-pressed=true]{color:#301c2e;background:var(--gold)}
+.editor .target{background:#273956;border:2px solid #12172f;box-shadow:inset 0 2px #465a7b;margin-top:9px;padding:10px 13px;color:var(--tone)}
+.editor .target .mini{margin-right:6px;vertical-align:middle}
+.target>div+div{margin-top:7px;gap:12px}
+.editor .target button{padding:0;width:38px;height:35px;font-size:20px;color:var(--paper)}
+.editor .target input{flex:1;min-width:0;accent-color:var(--tone);height:30px;margin:0;cursor:pointer;background:transparent;appearance:none}
+.target input::-webkit-slider-runnable-track{border:2px solid #0f1228;background:linear-gradient(to right,var(--tone) var(--fill),#131c38 var(--fill));height:11px}
+.target input::-moz-range-track{background:linear-gradient(to right,var(--tone) var(--fill),#131c38 var(--fill));height:11px}
+.target input::-webkit-slider-thumb{appearance:none;width:18px;height:25px;margin-top:-9px;background:var(--tone);border:2px solid #101733;box-shadow:inset 0 3px #fff9,inset 0 -4px #19163d66}
+.planSummary{margin-top:12px;color:var(--gold)}
+.editor #inherit{color:var(--aqua);font-size:12px}
+.editor .note{margin:8px 0}
+.mirror{display:flex;align-items:center;justify-content:center;position:relative;border:3px solid #10132a;background:#171932;isolation:isolate;overflow:hidden;margin-bottom:12px;height:clamp(146px,20dvh,184px)}
+.mirror canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.doll{height:95%;padding-left:10%}
+.doll img{height:100%;filter:drop-shadow(0 4px #14122666)}
+.pose{display:grid;position:absolute;right:7px;gap:3px}
+.pose button{color:#c6d8f2;min-height:30px;font-size:12px;padding:5px 10px}
+.editor .segments{gap:4px;margin:0;background:none;padding:0}
+.editor .segments button{padding:9px 0 11px;font-size:16px}
+.editFields{min-height:278px}
+.dresser .lookField{margin-top:10px}
+.dresser .colors button{min-height:38px}
+.dresser .colors i{height:28px}
+.dresser .outfit .lookField{margin-top:16px}
+.dresser .outfit .colors i{height:39px}
+.dresser .outfit .colors [aria-pressed=true] i:after{line-height:37px}
+@media(min-height:520px) and (max-height:740px){
+ dialog:has(.editor){max-height:94dvh}
+ dialog:has(.editor) #body{padding:10px 13px}
+ .dresser .mirror{height:138px;margin-bottom:7px}
+ .dresser .segments button{padding:6px 0 8px}
+ .dresser .lookField{margin-top:5px}
+ .dresser .lookField>div:first-child{margin:0 0 2px}
+ .dresser .editFields{min-height:246px}
+ .dresser .editActions{padding-top:6px;margin-top:6px}
+ .dresser .pose button{min-height:27px;padding:3px 8px}
+ .dresser .outfit .lookField{margin-top:8px}
+}
+@media(min-height:520px) and (max-height:610px){
+ dialog:has(.dresser) .panelHead{padding:5px 11px}
+ .dresser .looks button span{height:32px}
+ .dresser .editFields{min-height:232px}
+ .dresser .mirror{height:112px}
+ .dresser .pose button{min-height:22px;padding:2px 8px}
+ .editor .editDate{font-size:14px}
+ .editor .editDate button{white-space:nowrap;padding:7px}
+ .editor .target{padding:5px 8px;margin-top:6px}
+ .editor .target>div+div{margin-top:4px}
+ .editor .planSummary{margin-top:7px}
+ .editor.goals .editActions{margin-top:5px;padding-top:5px}
+}
+
+.lookField>div:first-child{color:#ffdf94;margin-bottom:5px;font-size:14px}
+.editor .looks button,.editor .colors button{padding:4px 0 6px;min-width:0;flex:1;font-size:12px;text-align:center;display:grid;justify-items:center}
+.editor .looks span{width:40px;height:38px;overflow:hidden;display:block;position:relative}
+.editor .looks img{width:56px;height:auto;position:absolute;top:-1px;left:-3px}
+.lookField .colors button{padding:4px}
+.lookField .colors i{display:block;width:100%;height:24px;background:var(--sample);box-shadow:inset 0 3px #ffffff5c,inset 0 -5px var(--low)}
+.lookField .colors [aria-pressed=true] i:after{content:"◆";font:13px/23px var(--head);color:white;text-shadow:0 2px #19162c,1px 0 #19162c,-1px 0 #19162c,0 -1px #19162c}
+@media (max-width:680px){
+ nav .fineGoal small{font-size:clamp(12px,3.55vw,16px)}
+ .editor button{padding:7px;font-size:12px}
+ .goalTitle{font-size:15px}
+ .customLinks button{font-size:15px}
+ .editor .looks,.editor .colors{gap:4px}
+ .lookField .colors button{padding:3px}
+ .editor .looks span{width:35px}
+ .editor .looks img{left:-5px}
+}
+@media(max-width:370px){
+ .editor .target{padding:7px 8px}
+ .editor .target>div{gap:6px}
+ .editor .segments button{font-size:14px}
+ .editor .looks span{width:30px}
+ .editor .looks img{left:-7px}
+ .editor .looks button{font-size:12px}
+ dialog:has(.homestead) #editLook img{display:none}
+ dialog:has(.homestead) #editLook{padding:4px 7px}
+ .goalTitle{font-size:13px}
+ .goalTitle button{padding:9px 5px}
+ nav .fineGoal small{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:690px){
+ nav .fineGoal small{font-size:clamp(12px,2vw,16px)}
+}
+.finale{margin:8px 0;border:2px solid #538f9c;background:#15213e;padding:8px 11px;display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center}
+.finale b{color:#ffda78;font:16px var(--head)}
+.finale small{grid-column:1/-1}
+.finale #trialHeaven{color:#9fffea;padding:8px 12px;box-shadow:inset 0 2px #577e93,inset 0 -3px #121932}
+.heavenStage,dialog.heavenStage{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-height:none;max-width:none;padding:0;border:none;z-index:20;overflow:hidden;background:#071231;pointer-events:auto;box-shadow:none}
+dialog.heavenStage{pointer-events:auto}
+.heavenStage canvas{position:absolute;inset:0;width:100%;height:100%}
+.heavenStage button{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:9px 12px;font:14px var(--head);color:#fff3b7;background:#0b193de0;border:2px solid #8ccdd6}
