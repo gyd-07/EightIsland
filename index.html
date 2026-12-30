@@ -715,6 +715,122 @@ dialog:has(.homestead) #panelTitle{font-size:clamp(17px,5.1vw,24px);white-space:
  .works>div{padding:6px 8px}
 }
 
+/* V6.2 · Personal settings share the armory's key faces, edges and palette. */
+#editLook{display:none}
+dialog:has(.homestead) #editLook{display:flex;margin-left:auto;padding:1px 8px 3px 3px;align-items:center;font-size:14px;height:38px;gap:3px;color:var(--gold)}
+#editLook img,.customLinks img{width:38px;height:34px;object-fit:contain}
+.customLinks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.customLinks button{font:17px var(--head);display:flex;align-items:center;justify-content:center;gap:3px;min-height:50px;color:var(--gold)}
+#body .customLinks .mini{height:28px;width:28px}
+.goalTitle,.editDate,.planSummary,.target>div,.editActions,.lookField>div,.editDate .skies{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.goalTitle{margin-top:16px;color:var(--gold);font-size:17px}
+.goalTitle b,.goalTitle strong,.planSummary b,.editDate strong,.target b{font-weight:400}
+.goalTitle button,.editDate button{padding:9px 10px;font-size:12px;color:var(--paper)}
+nav .fineGoal small{font-size:clamp(13px,1.22vw,21px)}
+.editor{font:16px/1.35 var(--head)}
+.editor button{font:14px var(--head);padding:8px 10px}
+.procInfo{font:13px/1.6 var(--head);color:#ffdb92;margin:6px 0}
+.editor .editActions{position:sticky;bottom:0;z-index:2;background:#1b243e;box-shadow:0 15px #1b243e;padding:10px 0 5px;margin-top:10px;border-top:2px solid #3e5170}
+.editActions button{min-height:41px;flex:auto}
+.editor #commitEdit{background:#ffca60;color:#221938;box-shadow:inset 0 3px #fff0a2,inset 0 -4px #bd6234}
+.editor .editMsg:not(:empty){font:12px/1.4 var(--head);color:#ffae98;padding-top:8px}
+.editor .skies{gap:2px;padding:2px;background:#111933}
+.editor button[aria-pressed=true]{color:#ffe397;border-color:#ffd167;background:#493956}
+.editor .skies button[aria-pressed=true]{color:#301c2e;background:var(--gold)}
+.editor .target{background:#273956;border:2px solid #12172f;box-shadow:inset 0 2px #465a7b;margin-top:9px;padding:10px 13px;color:var(--tone)}
+.editor .target .mini{margin-right:6px;vertical-align:middle}
+.target>div+div{margin-top:7px;gap:12px}
+.editor .target button{padding:0;width:38px;height:35px;font-size:20px;color:var(--paper)}
+.editor .target input{flex:1;min-width:0;accent-color:var(--tone);height:30px;margin:0;cursor:pointer;background:transparent;appearance:none}
+.target input::-webkit-slider-runnable-track{border:2px solid #0f1228;background:linear-gradient(to right,var(--tone) var(--fill),#131c38 var(--fill));height:11px}
+.target input::-moz-range-track{background:linear-gradient(to right,var(--tone) var(--fill),#131c38 var(--fill));height:11px}
+.target input::-webkit-slider-thumb{appearance:none;width:18px;height:25px;margin-top:-9px;background:var(--tone);border:2px solid #101733;box-shadow:inset 0 3px #fff9,inset 0 -4px #19163d66}
+.planSummary{margin-top:12px;color:var(--gold)}
+.editor #inherit{color:var(--aqua);font-size:12px}
+.editor .note{margin:8px 0}
+.mirror{display:flex;align-items:center;justify-content:center;position:relative;border:3px solid #10132a;background:#171932;isolation:isolate;overflow:hidden;margin-bottom:12px;height:clamp(146px,20dvh,184px)}
+.mirror canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.doll{height:95%;padding-left:10%}
+.doll img{height:100%;filter:drop-shadow(0 4px #14122666)}
+.pose{display:grid;position:absolute;right:7px;gap:3px}
+.pose button{color:#c6d8f2;min-height:30px;font-size:12px;padding:5px 10px}
+.editor .segments{gap:4px;margin:0;background:none;padding:0}
+.editor .segments button{padding:9px 0 11px;font-size:16px}
+.editFields{min-height:278px}
+.dresser .lookField{margin-top:10px}
+.dresser .colors button{min-height:38px}
+.dresser .colors i{height:28px}
+.dresser .outfit .lookField{margin-top:16px}
+.dresser .outfit .colors i{height:39px}
+.dresser .outfit .colors [aria-pressed=true] i:after{line-height:37px}
+@media(min-height:520px) and (max-height:740px){
+ dialog:has(.editor){max-height:94dvh}
+ dialog:has(.editor) #body{padding:10px 13px}
+ .dresser .mirror{height:138px;margin-bottom:7px}
+ .dresser .segments button{padding:6px 0 8px}
+ .dresser .lookField{margin-top:5px}
+ .dresser .lookField>div:first-child{margin:0 0 2px}
+ .dresser .editFields{min-height:246px}
+ .dresser .editActions{padding-top:6px;margin-top:6px}
+ .dresser .pose button{min-height:27px;padding:3px 8px}
+ .dresser .outfit .lookField{margin-top:8px}
+}
+@media(min-height:520px) and (max-height:610px){
+ dialog:has(.dresser) .panelHead{padding:5px 11px}
+ .dresser .looks button span{height:32px}
+ .dresser .editFields{min-height:232px}
+ .dresser .mirror{height:112px}
+ .dresser .pose button{min-height:22px;padding:2px 8px}
+ .editor .editDate{font-size:14px}
+ .editor .editDate button{white-space:nowrap;padding:7px}
+ .editor .target{padding:5px 8px;margin-top:6px}
+ .editor .target>div+div{margin-top:4px}
+ .editor .planSummary{margin-top:7px}
+ .editor.goals .editActions{margin-top:5px;padding-top:5px}
+}
+
+.lookField>div:first-child{color:#ffdf94;margin-bottom:5px;font-size:14px}
+.editor .looks button,.editor .colors button{padding:4px 0 6px;min-width:0;flex:1;font-size:12px;text-align:center;display:grid;justify-items:center}
+.editor .looks span{width:40px;height:38px;overflow:hidden;display:block;position:relative}
+.editor .looks img{width:56px;height:auto;position:absolute;top:-1px;left:-3px}
+.lookField .colors button{padding:4px}
+.lookField .colors i{display:block;width:100%;height:24px;background:var(--sample);box-shadow:inset 0 3px #ffffff5c,inset 0 -5px var(--low)}
+.lookField .colors [aria-pressed=true] i:after{content:"◆";font:13px/23px var(--head);color:white;text-shadow:0 2px #19162c,1px 0 #19162c,-1px 0 #19162c,0 -1px #19162c}
+@media (max-width:680px){
+ nav .fineGoal small{font-size:clamp(12px,3.55vw,16px)}
+ .editor button{padding:7px;font-size:12px}
+ .goalTitle{font-size:15px}
+ .customLinks button{font-size:15px}
+ .editor .looks,.editor .colors{gap:4px}
+ .lookField .colors button{padding:3px}
+ .editor .looks span{width:35px}
+ .editor .looks img{left:-5px}
+}
+@media(max-width:370px){
+ .editor .target{padding:7px 8px}
+ .editor .target>div{gap:6px}
+ .editor .segments button{font-size:14px}
+ .editor .looks span{width:30px}
+ .editor .looks img{left:-7px}
+ .editor .looks button{font-size:12px}
+ dialog:has(.homestead) #editLook img{display:none}
+ dialog:has(.homestead) #editLook{padding:4px 7px}
+ .goalTitle{font-size:13px}
+ .goalTitle button{padding:9px 5px}
+ nav .fineGoal small{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:690px){
+ nav .fineGoal small{font-size:clamp(12px,2vw,16px)}
+}
+.finale{margin:8px 0;border:2px solid #538f9c;background:#15213e;padding:8px 11px;display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center}
+.finale b{color:#ffda78;font:16px var(--head)}
+.finale small{grid-column:1/-1}
+.finale #trialHeaven{color:#9fffea;padding:8px 12px;box-shadow:inset 0 2px #577e93,inset 0 -3px #121932}
+.heavenStage,dialog.heavenStage{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-height:none;max-width:none;padding:0;border:none;z-index:20;overflow:hidden;background:#071231;pointer-events:auto;box-shadow:none}
+dialog.heavenStage{pointer-events:auto}
+.heavenStage canvas{position:absolute;inset:0;width:100%;height:100%}
+.heavenStage button{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:9px 12px;font:14px var(--head);color:#fff3b7;background:#0b193de0;border:2px solid #8ccdd6}
+
 </style>
 <!--
 Fusion Pixel Font
@@ -896,6 +1012,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <dialog aria-labelledby="panelTitle">
     <div class="panelHead">
       <h2 id="panelTitle"></h2>
+      <button id="editLook" aria-label="角色捏脸">捏脸</button>
       <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
     </div>
     <div id="body"></div>
@@ -2624,10 +2741,52 @@ function createWeaponEffects({block,glow,spark,gem,line,dot,arrow,star}){
 
 </script>
 <script>
+// The visual tier is sampled once by the battle clock. Previews call draw directly.
+function techniqueChance(w){
+  return w.basic ? 0 : w.threshold ? .45 : .30
+}
+function techniqueRank(id,rank,random=Math.random){
+  if(rank<3)return rank
+  const chance=techniqueChance(ledger.weaponOf(id))
+  return chance&&random()<chance ? 3 : 2
+}
+const reactions={
+  leaf:'三段推退',moon:'月弧回拉',sun:'贯穿击退',sword:'冰封挑空',flame:'挑飞重砸',
+  void:'瞬影折返',tide:'卷浪浮空',bloom:'花瓣托举',wand:'落星震地',forge:'裂地二连震',heaven:'剑阵连挑'
+}
+// Local pose offsets in native pixels. After landing, one smaller hop returns to
+// the original anchor. Neither the foe nor the timing ledger changes position.
+function masterReaction(id,age,room=30){
+  if(age<0||age>=.94)return null
+  const {min,max,sin,PI}=Math
+  const arc=u=>4*u*(1-u)
+  const hold=.065,land=.56
+  const u=min(1,max(0,(age-hold)/(land-hold)))
+  const rise=1-(1-u)**2
+  let dx=0,lift=0
+  switch(id){
+    case 'leaf': dx=7*(3*u+sin(6*PI*u)*.26);lift=9*Math.abs(sin(3*PI*u));break
+    case 'moon': dx=20*rise-24*sin(PI*u);lift=15*arc(u);break
+    case 'sun': dx=30*(1-(1-u)**5);lift=6*arc(u);break
+    case 'sword': dx=10*rise;lift=24*arc(min(1,u*1.7,.5+max(0,u-.69)*1.62));break
+    case 'flame': dx=19*rise;lift=27*arc(u**1.55);break
+    case 'void': dx=17*u+15*sin(2*PI*u);lift=13*sin(PI*u)**2;break
+    case 'tide': dx=9*u+10*sin(4*PI*u);lift=25*arc(u);break
+    case 'bloom': dx=14*u-6*sin(2*PI*u);lift=18*Math.sqrt(arc(u));break
+    case 'wand': dx=16*rise;lift=15*arc(max(0,(u-.24)/.76));break
+    case 'forge': dx=24*rise;lift=u<.58?22*arc(u/.58):10*arc((u-.58)/.42);break
+    case 'heaven': dx=8*u;lift=31*arc(u)+4*Math.abs(sin(4*PI*u));break
+  }
+  const hop=max(0,(age-land-.065)/.315)
+  dx=min(1,room/30)*dx*(1-hop)
+  lift+=arc(hop)*(id==='forge'?6:10)
+  return {dx,lift,frame:lift>1?2:1,dust:age-land}
+}
+
 // Native pixel weapon art. Grip, blade and projectiles all use stage coordinates.
-function createArsenal({block,glow,spark,sprite,shadow,burst}) {
+function createArsenal({block,glow,spark,sprite,shadow,burst,echo,jolt,getLook}) {
   const ink='#190f2a', gold='#ffb630', white='#fffce6'
-  const {min,max,round,sin,cos,PI}=Math
+  const {min,max,round,sin,cos,sqrt,PI}=Math
   const clamp=x=>min(1,max(0,x))
   const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
   const dot=(x,y,c)=>block(x,y,1,1,c)
@@ -2643,14 +2802,16 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     for(let i=0;i<=n;i++)gem(x+(X-x)*i/n,y+(Y-y)*i/n,r,c)
   }
   function arm(x,y,hx,hy) {
+    const cloth=getLook?.()?.coat
     line(x+5,y-10,hx,hy,3,ink)
-    line(x+5,y-10,hx,hy,2,'#187883')
-    line(x+5,y-11,hx,hy-1,1,'#50d7ba')
+    line(x+5,y-10,hx,hy,2,cloth?'#'+avatar.colors.coat[cloth][0]:'#187883')
+    line(x+5,y-11,hx,hy-1,1,cloth?'#'+avatar.colors.coat[cloth][2]:'#50d7ba')
   }
   function fist(x,y) {
+    const skin=getLook?.()?.skin
     block(x-3,y-2,6,5,ink)
-    block(x-2,y-1,4,3,'#ff9459')
-    block(x-2,y-1,3,2,'#ffe0ad')
+    block(x-2,y-1,4,3,skin?'#'+avatar.colors.skin[skin][1]:'#ff9459')
+    block(x-2,y-1,3,2,skin?'#'+avatar.colors.skin[skin][0]:'#ffe0ad')
     dot(x+1,y-1,white)
   }
   const starArt=[
@@ -2984,21 +3145,113 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       spark(enemy,y-10,round(6*(1-f)),white)
     }
   }
-  function draw({x,y,t,phase:p,enemy,weapon,reward,slime,rank=1}){
+  // Secondary strikes follow the airborne body, never the original target anchor.
+  const follow={
+   leaf:[.22,.39],moon:[.34],sun:[.16],sword:[.37],flame:[.54],void:[.19,.41],
+   tide:[.19,.35],bloom:[.32],wand:[.18],forge:[.35,.55],heaven:[.16,.28,.40]
+  }
+  function impactAccent(w,X,Y,age,beat){
+    if(age<0||age>=.18)return
+    const u=age/.18,k=1-u,L=(beat===0?27:19)*(1+u*.42)
+    const a=w.type==='bow'?(w.id==='moon'?-.54:.03):w.type==='wand'?-PI*.5:
+      w.id==='flame'||w.id==='forge'?.96:w.id==='void'?.42:-.99
+    const angle=beat%2&&w.type==='sword'?-a:a
+    const dx=cos(angle),dy=sin(angle)
+    glow(X,Y,26*k,w.light+'ba')
+    if(w.type==='wand'){
+      const rad=round(14+u*10)
+      for(let i=0;i<24;i++){
+        const q=i*PI/12,r=rad*(i%2?.85:1)
+        const x=X+cos(q)*r,y=Y+sin(q)*r
+        if(w.id==='bloom')gem(x,y,round(2*k),i%2?white:w.light)
+        else line(x,y,x+sin(q)*5*k,y-cos(q)*5*k,0,i%3?w.light:white)
+      }
+    }else{
+      for(const d of [-1,1]){
+        for(let i=0;i<L;i++){
+          const r=round(3.2*k*(1-i/L)**2),x=X+dx*i*d,y=Y+dy*i*d
+          if(i<12*u)continue
+          gem(x,y,r,w.light);dot(x,y,white)
+        }
+      }
+    }
+    for(let i=0;i<8;i++){
+      const q=i*2.4+angle,r=5+u*(12+(i*5)%9)
+      const x=X+cos(q)*r,y=Y+sin(q)*r+u*u*5
+      line(x,y,x+cos(q)*5*k,y+sin(q)*5*k,0,i%3?w.light:white)
+    }
+  }
+  function shock(w,x,y,age,pose){
+    if(age<.145){
+      const u=age/.145
+      glow(x,y-10,24,w.light+'80')
+      for(let j=0;j<8;j++){
+        const a=j*PI/4+.28,r=5+14*u,R=r+12*(1-u)
+        line(x+cos(a)*r,y-10+sin(a)*r,x+cos(a)*R,y-10+sin(a)*R,u<.43?1:0,j%2?white:w.light)
+      }
+      spark(x,y-10,round(7*(1-u)),white)
+    }
+    if(pose.dust>=0&&pose.dust<.24){
+      const f=pose.dust/.24
+      const heavy=['flame','forge','wand','heaven'].includes(w.id)
+      // A ground wave expands from the landing point, leaving falling rock chips.
+      for(let i=0;i<52;i++){
+        const a=PI*i/26,D=(heavy?32:22)*sqrt(f)
+        const X=x+pose.dx+cos(a)*D,Y=y+sin(a)*D*.17-1
+        if(i%4>=f*3)dot(X,Y,i%2?w.light:white)
+      }
+      if(heavy)for(let i=0;i<9;i++){
+        const X=x+pose.dx+(i-4)*(1+5*f),Y=y-(7+i*7%11)*4*f*(1-f)
+        gem(X,Y,round((1-f)*2),i%2?w.dark:ink);dot(X,Y,w.light)
+      }
+      for(const sign of [-1,1]){
+        const X=x+pose.dx+sign*(6+13*f)
+        block(X-3,y-1,7,1,w.light)
+        for(let i=0;i<3;i++)spark(X+sign*i*3,y-(3+i*2)*4*f*(1-f),f<.5?1:0,i===1?'#fff1ca':w.light)
+      }
+    }
+  }
+  function draw({x,y,t,phase:p,enemy,weapon,reward,slime,rank=1,room=30}){
     const w={...ledger.weaponOf(weapon),rank},melee=w.type==='sword', impact=p-(melee ? .535 : .86)
+    const reaction=rank===3&&masterReaction(weapon,impact,room)
+    const beats=rank===3?follow[w.id]:null
+    const beat=beats?beats.filter(at=>at<=impact).length:0
+    const age=beat?impact-beats[beat-1]:impact
+    const vanish=rank===3 ? .32 : 0
+    const gone=reward&&impact>=vanish&&impact<.96
+    // Camera impulse is confined to the actors. Timer, controls and scenery stay still.
+    const kick=reaction&&!gone&&age<.14?1-age/.14:0
+    const landing=reaction&&!gone&&reaction.dust>0?1-clamp(reaction.dust/.12):0
+    const power=beat?1.6:w.threshold?3.3:2.3
+    const restore=(kick||landing)&&jolt?.(-cos(age*55)*kick*power,sin(age*70)*kick*power+landing*2)
+    // Hold only the weapon on the contact frame, never the game clock.
+    if(rank===3)p-=min(.065,max(0,impact))
     const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
-    const hit=impact>=0&&impact<.42, gone=reward&&impact>=0&&impact<.96
+    const hit=impact>=0&&impact<.42
     // Return every species to the same hit point during a weapon strike.
     const flying=slime==='puff'||slime==='halo'
     const heavy=slime==='horn'||slime==='lava'||slime==='snow'
     const jump=t%(slime==='bolt'?1.45:heavy?3.2:2.6)
     const jumping=jump>.38&&jump<.86
     const idle=flying?5+3*sin(t*3):jumping?(heavy?4:8)*sin(PI*(jump-.38)/.48):0
-    const lift=idle*(1-ease(p/.35)+ease((p-1)/.28))
-    const frame=hit||(jump>.18&&jump<.38)||(jump>.86&&jump<1.01)?1:lift>.01?2:0
+    const lift=reaction?reaction.lift+idle*ease((impact-.8)/.14):idle*(1-ease(p/.35)+ease((p-1)/.28))
+    const frame=reaction?reaction.frame:hit||(jump>.18&&jump<.38)||(jump>.86&&jump<1.01)?1:lift>.01?2:0
     if(!gone){
-      const recoil=hit?sin(impact*7.5)*(melee?6:4):0
-      shadow(enemy+recoil,y,11-lift*.4)
+      const recoil=reaction?reaction.dx:hit?sin(impact*7.5)*(melee?6:4):0
+      shadow(enemy+recoil,y,reaction?max(5,11-lift*.25):11-lift*.4)
+      if(reaction&&echo&&impact>.09&&impact<.91){
+        for(let i=3;i>0;i--){
+          const prev=masterReaction(weapon,impact-.035*i,room)
+          if(!prev||Math.hypot(prev.dx-recoil,prev.lift-lift)<2)continue
+          echo(slime,prev.frame,enemy+prev.dx,y-prev.lift,i===1?w.light:w.dark,.37/i)
+        }
+      }
+      if(reaction&&lift>3&&reaction.dust<0){
+        for(let j=0;j<3;j++){
+          const X=enemy+recoil-8+j*7,Y=y-lift-3+j%2*3
+          line(X,Y,X-recoil*.32,Y+lift*.35,0,j===1?white:w.light)
+        }
+      }
       if(slime==='horn'||slime==='lava'||slime==='coal')glow(enemy+recoil,y-13-lift,21,'#ff531f87')
       if(slime==='queen'||slime==='halo'||slime==='crown'||slime==='horn'){
         for(let j=0;j<4;j++){
@@ -3013,8 +3266,18 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     if(rank>1&&w.id==='forge')fissure(enemy,y,p)
     if(melee)fighter(x,y,t,p,pose,enemy,w)
     else if(w.type==='bow')archer(x,y,t,p,pose,enemy,w)
-    else caster(x,y,t,p,pose,enemy,y-10-lift,w)
-    if(gone||(hit&&rank>1&&w.threshold))burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
+    else caster(x,y,t,p,pose,enemy,y-10-(reaction?0:lift),w)
+    if(reaction&&!gone){
+      const X=enemy+reaction.dx,Y=y-lift
+      shock(w,enemy,y,impact,reaction)
+      if(age<.1)echo?.(slime,frame,X,Y,age<.05?white:w.light,.92*(1-age/.1))
+      impactAccent(w,X,Y-10,age,beat)
+    }
+    if(gone){
+      const exit=rank===3&&masterReaction(weapon,vanish,room)
+      burst(enemy+(exit?exit.dx:0),y-10-(exit?exit.lift:lift),(impact-vanish)/(.96-vanish),'#ffec69')
+    }else if(hit&&rank>1&&w.threshold)burst(enemy,y-10-lift,impact/.42,w.light)
+    if(restore)restore()
   }
   function icon(w){
     if(w.type==='sword')sword(11,25,-PI/4,1,w,false)
@@ -3023,6 +3286,687 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
   }
   return {draw,icon}
 }
+
+</script>
+<script>
+// Shared 40 × 36 pixel character for the game, portrait editor and PNG authoring tool.
+const avatar=(()=>{
+ const colors={
+  hair:[
+   ['fffced','ffe2de','ecabc2','b174a5'],['9193be','4e517d','373056','251c44'],
+   ['fff3ac','ffca56','eb8839','a14539'],['a2ffef','47dacb','218fae','315680'],
+   ['ffe0fd','c59cff','9569d6','583e96'],['fff3e0','ff9376','da4659','88244a'],
+   ['ffe1ad','bb7553','874650','522840'],['ffffff','cbdeff','91a5df','5d64a3']
+  ],
+  skin:[['ffdfad','ffac84','ff927f'],['ffeade','ffc2b0','fb91a4'],['ecae77','c87856','f18166'],['b97455','8b4842','de6856'],['75443b','552d37','b4555b']],
+  iris:[['ff9327','d56823'],['47dbfd','2874ca'],['80ffe1','129288'],['d597ff','8b47c9'],['ff91b8','bd3e69'],['9183ad','59436e']],
+  scarf:[['fa393b','911d3f','ff905c'],['3ec5f2','304599','adfaff'],['feb73b','ac482c','fff18d'],['8f64ed','4a297f','f1b3ff'],['52d694','1f6662','baffd8'],['fff5da','9a7194','ffffff']],
+  coat:[['26888c','184565','67efc7'],['4064c9','243270','77d8ff'],['8a4bb2','45226a','e3a0ff'],['bd4b5c','652647','ff9295'],['494366','231b42','beb7f6'],['e4bf81','905963','fff6ce']]
+ }
+ const ink='190f2a',gold='ffb32f',lemon='fff190',light='fffced',dark='362042'
+ function pixelsFor(pose,look){
+  const {style,eyes,face,pin}=look
+  const [shine,hair,pink,lilac]=colors.hair[look.hair]
+  const [skin,shade,blush]=colors.skin[look.skin],[iris,deep]=colors.iris[look.iris]
+  const [red,wine,edge]=colors.scarf[look.scarf],[teal,cloth,mint]=colors.coat[look.coat]
+  const pixels=Array(40*36).fill(null),width=40,height=36,outline=ink
+  function rect(x,y,w,h,color) {
+    for(let j=y;j<y+h;j++) for(let i=x;i<x+w;i++) {
+      if(i>=0 && i<width && j>=0 && j<height) pixels[j*width+i]=color
+    }
+  }
+  function line(x,y,endX,endY,color,weight=1) {
+    const size=Math.max(Math.abs(x-endX),Math.abs(y-endY),1)
+    for(let n=0;n<=size;n++) rect(Math.round(x+(endX-x)*n/size),Math.round(y+(endY-y)*n/size),weight,weight,color)
+  }
+  function tile(x,y,w,h,cut,color) {
+    for(let i=0;i<h;i++){
+      const inset=Math.max(cut-Math.min(i,h-i-1),0)
+      rect(x+inset,y+i,w-2*inset,1,color)
+    }
+  }
+  function dot(x,y,c){rect(x,y,1,1,c)}
+  function star(x,y,c=lemon){
+    rect(x-1,y,3,1,c)
+    rect(x,y-1,1,3,c)
+    dot(x,y,light)
+  }
+    const nap=pose==='sleep', fishing=pose==='angler'
+    const seated=nap||fishing, cast=pose==='cast'
+    const low=pose==='brace', stride=pose==='stride', slash=pose==='slash'
+    const shift=seated?4:cast?-1:low||slash?2:pose==='up'||stride?0:1
+    const root=shift+1
+    const tail=stride?13:slash?16:cast||pose==='up'?17:19
+    // A scarf ribbon, resting boots and a short travelling coat
+    line(13,20+shift,4,tail,wine,4)
+    line(12,20+shift,3,tail,red,3)
+    rect(1,tail-2,3,3,red)
+    line(9,23+shift,3,tail+5,wine,2)
+    rect(4,tail+4,4,1,red)
+    if(stride||slash){
+      line(10,26,5,29,'30213f',3)
+      line(18,26,22,29,'30213f',3)
+    }
+    for(const x of seated?[15,21]:stride||slash?[4,21]:low?[8,19]:[10,18]){
+      rect(x,29,6,4,outline)
+      rect(x+1,29,4,3,'804040')
+      rect(x+2,31,4,2,'a7563c')
+      rect(x+1,30,4,1,gold)
+    }
+    tile(9,20+shift,14,10-(seated?3:0),2,outline)
+    rect(10,21+shift,12,seated?5:8,cloth)
+    rect(13,21+shift,8,5,teal)
+    rect(17,22+shift,2,5,lemon)
+    rect(10,28,12,1,gold)
+    rect(11,26+shift,10,2,'512435')
+    rect(16,26+shift,3,2,gold)
+    tile(8,22+shift,6,6,1,outline)
+    rect(9,23+shift,4,3,teal)
+    rect(9,23+shift,3,1,mint)
+    rect(9,26+shift,4,1,gold)
+    rect(10,27+shift,3,2,look.skin?skin:'ffbd86')
+    // Pink-white bob, dark contour, fringed bangs and gold star pin
+    const palette={k:outline,d:dark,l:lilac,p:pink,h:hair,w:shine,f:skin,s:shade,r:red,g:gold,y:lemon,a:'fc8927'}
+    const head=[
+      '.......phh....hhp.....',
+      '........phh..hp.......',
+      '......phwwwwwwhhp.....',
+      '....phwwwwwwwwwwhhp...',
+      '...phwwwwwwwwwwwwhhp..',
+      '..phwwwhhhhhhhwwwwhhp.',
+      '..hwwhhhhhphhhhhhhhhp.',
+      '.phhhhhhhphhhhhhhphhhp',
+      '.phwwwhhhhphhwhhhphhhp',
+      '.hhhhhphhhphhhphhphhpp',
+      'rpphhhpdhhplhhplhplhpl',
+      'rrrpphplphplshhlsplspl',
+      '.rrrphpplpssspssspsss.',
+      '.plphhppfsffffffffffs.',
+      '.ppphhppffffffffffffs.',
+      '.plphhplffffffffffffs.',
+      'pl.pphplffffffffffffs.',
+      'p..lppplfsffffffffffs.',
+      '...lpll.ddsffffffffd..',
+      '....l....dddssssddd...'
+    ]
+  // Back hair follows each pose's head anchor. No painted layers on the hit boxes.
+  if(style===1){
+   tile(1,root+4,9,10,3,pink);tile(2,root+4,7,8,2,hair)
+   rect(3,root+5,4,2,shine);rect(1,root+11,2,6,lilac)
+   line(2,root+10,4,root+18,pink,2);dot(5,root+19,pink)
+  }
+  if(style===2)for(const x of [3,21]){
+   tile(x,root+1,8,8,2,lilac);tile(x,root+1,8,6,2,pink);tile(x+1,root+1,5,4,1,hair);rect(x+2,root+1,3,1,shine)
+  }
+  if(style===4){
+   tile(5,root+6,10,18,2,lilac);tile(4,root+8,7,13,2,pink)
+   rect(6,root+12,3,10,hair);line(6,root+17,2,root+21,pink,2);rect(9,root+18,1,6,pink)
+  }
+  head.forEach((row,j)=>[...row].forEach((c,i)=>{
+   if(!palette[c])return
+   if(style===3&&(j<2||i<3&&j>10||j>14&&i<8))return
+   if(style===2&&j<2)return
+   if(style===4&&j===11&&i>=9&&i<=17)return
+   dot(5+i,root+j,palette[c])
+  }))
+  if(style===3){
+   rect(18,root+11,7,1,skin)
+   line(8,root+6,10,root+2,hair,3);rect(12,root+1,5,2,hair)
+   line(16,root+10,21,root+5,pink,2);line(17,root+9,22,root+4,hair,2)
+   rect(6,root+10,4,4,pink)
+  }
+  if(style===4){
+   rect(14,root+10,8,3,skin);rect(15,root+9,6,2,shade)
+   line(12,root+11,17,root+6,hair,2);line(19,root+6,24,root+10,hair,2)
+  }
+  for(const x of [16,23]){
+   const v=root+12
+   if(nap||pose==='wink'||eyes===3){
+    rect(x-1,v+3,3,1,dark)
+    if(eyes===3&&!nap){dot(x-1,v+3,skin);dot(x+1,v+3,skin);rect(x-1,v+2,3,1,dark);dot(x-2,v+3,dark);dot(x+2,v+3,dark)}
+   }else{
+    const y=v+Number(eyes===2)
+    rect(x-1,y,3,1,ink);rect(x,y+1,2,v+5-y-1,ink)
+    rect(x,v+4,2,1,iris);dot(x+1,v+3,deep);dot(x,y+1,light)
+    if(eyes===1){rect(x-1,y,3,3,ink);rect(x-1,y+3,3,1,deep);dot(x-1,y+1,light);dot(x,y+1,light)}
+    if(eyes===2)dot(x+1,y-1,ink)
+   }
+   if(face===0||face===1)rect(x-2,v+4,2,1,blush)
+  }
+  if(face===1&&!nap){rect(19,root+17,2,1,'91394a');dot(21,root+16,'91394a')}
+  if(face===2)for(const x of [14,18,21,25])dot(x,root+16,shade)
+  if(face===3){
+   for(const x of [16,23]){
+    rect(x-2,root+11,5,1,dark);rect(x-2,root+17,5,1,dark)
+    for(const k of [-3,3])rect(x+k,root+12,1,5,dark)
+    dot(x-1,root+12,light)
+   }
+   rect(19,root+13,2,1,dark)
+  }
+  if(face===4){dot(14,root+15,red);rect(13,root+16,3,1,red);dot(14,root+17,red)}
+  if(pin===0){
+   tile(6,root+8,6,6,1,dark)
+   for(let i=-2;i<=2;i++)rect(7+Math.abs(i),root+10+i,5-2*Math.abs(i),1,gold)
+   star(9,root+10)
+  }
+  if(pin===1){
+   for(const [x,y] of [[9,7],[7,9],[11,9],[8,11],[10,11]])tile(x-1,root+y-1,3,3,1,'ff619a')
+   rect(8,root+9,2,2,lemon);dot(9,root+8,light)
+  }
+  if(pin===2){
+   for(const x of [7,21]){
+    for(let i=0;i<6;i++)rect(x-(i>>1),root+i,2+i,1,dark)
+    for(let i=0;i<3;i++)rect(x,root+2+i,1+i,1,'ff9fba')
+   }
+  }
+  if(pin===3){
+   rect(12,root+4,10,2,outline);rect(13,root+3,8,2,gold)
+   for(const x of [13,16,20])rect(x,root+(x===16?0:1),2,3,lemon)
+   dot(17,root+4,red)
+  }
+  if(pin===4){
+   tile(6,root+7,6,7,1,dark);tile(7,root+8,4,4,1,'4fe9fc')
+   rect(5,root+9,2,3,gold);rect(8,root+9,2,1,light)
+  }
+    tile(9,19+shift,15,5,1,wine)
+    rect(10,19+shift,13,3,red)
+    rect(12,19+shift,8,1,edge)
+    star(20,22+shift,gold)
+  if(seated){
+    const hand=23+shift
+    tile(nap?16:22,hand-1,6,5,1,outline)
+    rect(nap?17:23,hand,4,3,look.skin?shade:'ffb076')
+    rect(nap?17:23,hand,3,2,look.skin?skin:'ffdfaf')
+  }
+  return pixels
+ }
+ const cache=new Map()
+ function frame(pose,look){
+  const key=pose+Object.keys(colors).map(k=>look[k]).join('')+look.style+look.eyes+look.face+look.pin
+  if(cache.has(key))return cache.get(key)
+  const c=document.createElement('canvas')
+  c.width=40;c.height=36
+  const g=c.getContext('2d'),pixels=pixelsFor(pose,look)
+  for(let i=0;i<pixels.length;i++){
+   if(!pixels[i])continue
+   const x=i%40,y=Math.floor(i/40)
+   g.fillStyle='#'+ink;g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)
+  }
+  pixels.forEach((color,i)=>{if(color){g.fillStyle='#'+color;g.fillRect(i%40,Math.floor(i/40),1,1)}})
+  if(cache.size>=72)cache.delete(cache.keys().next().value)
+  cache.set(key,c)
+  return c
+ }
+ // Only the dressing mirror needs props. Gameplay draws the equipped weapon or rod.
+ function portrait(pose,look){
+  const body=frame(pose,look)
+  if(pose==='idle')return body
+  const c=document.createElement('canvas')
+  c.width=40;c.height=36
+  const g=c.getContext('2d')
+  const fill=(x,y,w,h,color)=>{g.fillStyle='#'+color;g.fillRect(x,y,w,h)}
+  if(pose==='angler'){
+   fill(38,15,1,15,'ffe3b5')
+   fill(37,29,3,3,ink);fill(38,30,1,1,'fe493e')
+   for(const k of [3,1])for(let j=0;j<15;j++)fill(23+j,30-j-k,2,k+1,k===1?gold:ink)
+  }
+  if(pose==='sleep'){
+   for(const [x,y] of [[28,10],[33,4]]){
+    fill(x,y,4,1,light);fill(x,y+4,4,1,light)
+    for(let j=1;j<=3;j++)fill(x+3-j,y+j,1,1,light)
+   }
+  }
+  g.drawImage(body,0,0)
+  if(pose==='cast'){
+   for(let j=0;j<8;j++)fill(21+j,23-Math.floor(j/2),2,5,ink)
+   for(let j=0;j<7;j++)fill(22+j,24-Math.floor(j/2),2,3,colors.coat[look.coat][0])
+   fill(27,20,5,5,ink);fill(28,21,3,3,colors.skin[look.skin][0])
+   for(let i=-4;i<=4;i++){
+    const w=4-Math.abs(i)
+    fill(31-w,13+i,1+2*w,1,'317be0')
+    if(w>0)fill(32-w,13+i,2*w-1,1,'5cfbfa')
+   }
+   fill(31,11,1,5,light);fill(29,13,5,1,light)
+   fill(28,8,1,1,light);fill(35,17,1,1,light)
+  }
+  return c
+ }
+ return {colors,pixelsFor,frame,portrait}
+})()
+if(typeof module!=='undefined')module.exports=avatar
+
+</script>
+<script>
+// 万剑归宗 · Full-screen pixel cut-in. This renderer cannot issue a kill.
+// A live performance is a receipt. A trial uses the same frames in a modal.
+const heavenArt=(()=>{
+ const {PI,sin,cos,sqrt,round,min,max,floor,abs}=Math,T=2*PI
+ const hit=2.86,duration=4.65
+ const white='#fffde5',mint='#8fffee',ice='#31dfea',gold='#ffc15c',amber='#ee7241',deep='#070a26'
+ const unit=x=>max(0,min(1,x)),smooth=x=>unit(x)**2*(3-2*unit(x))
+ const rand=i=>{const n=sin(i*78.233+12.9898)*43758.545;return n-floor(n)}
+ const sheet=(w,h)=>{
+  const a=document.createElement('canvas')
+  a.width=w;a.height=h
+  return a
+ }
+ function brushes(c){
+  function dot(x,y,w,h,color){
+   c.fillStyle=color;c.fillRect(round(x),round(y),round(w),round(h))
+  }
+  function line(x,y,X,Y,col,r=0){
+   const n=max(1,Math.ceil(max(abs(X-x),abs(Y-y))))
+   for(let i=0;i<=n;i++)dot(x+(X-x)*i/n-r,y+(Y-y)*i/n-r,2*r+1,2*r+1,col)
+  }
+  function gem(x,y,r,col){
+   for(let j=-r;j<=r;j++)dot(x+abs(j)-r,y+j,2*(r-abs(j))+1,1,col)
+  }
+  function star(x,y,r,col){
+   r=round(r)
+   dot(x-r,y,2*r+1,1,col);dot(x,y-r,1,2*r+1,col)
+   if(r>2)gem(x,y,1,white)
+  }
+  function glow(x,y,r,col){
+   if(r<1)return
+   const m=c.createRadialGradient(x,y,0,x,y,r)
+   m.addColorStop(0,col);m.addColorStop(1,'transparent')
+   dot(x-r,y-r,r*2,r*2,m)
+  }
+  function ring(x,y,rx,ry,col,at=0,span=T){
+   const n=Math.ceil(max(rx,ry)*span*1.2)
+   for(let i=0;i<=n&&n;i++){
+    const a=at+span*i/n
+    dot(x+rx*cos(a),y+ry*sin(a),1,1,col)
+   }
+  }
+  return {dot,line,gem,star,glow,ring}
+ }
+ // A stepped double edge, winged crossguard and an open diamond in the fuller.
+ function imperial(){
+  const a=sheet(87,157),{dot,line,gem,star}=brushes(a.getContext('2d'))
+  const x=43
+  for(let i=0;i<25;i++){
+   dot(x-3,i+5,7,1,'#065179')
+   dot(x-1,i+5,3,1,i%4===0?gold:mint)
+  }
+  for(let i=0;i<119;i++){
+   const w=round(min(9,(119-i)*.29,6+4*abs(sin(i*.053))))
+   const y=37+i
+   dot(x-w-2,y,2*w+5,1,'#127ebd')
+   dot(x-w-1,y,2*w+3,1,mint)
+   dot(x-w,y,2*w+1,1,white)
+   dot(x,y,w,1,'#52fffa')
+   if(i<96){
+    const r=round(min(4,w*.6,(96-i)/6))
+    dot(x-r,y,2*r+1,1,'#08739f')
+    dot(x,y,1,1,ice)
+   }
+  }
+  for(const d of [-1,1]){
+   for(let k=0;k<3;k++){
+    const X=x+d*(41-7*k),Y=14+k*11
+    for(let i=0;i<31;i++){
+     const u=i/30,w=round((6-k)*sin(PI*u))
+     const px=x+(X-x)*u,py=31+6*k-(31+6*k-Y)*u*u+2*sin(PI*u)
+     dot(px,py-w,2,w*2+2,'#174973')
+     dot(px,py-w,2,w+1,k===1?mint:gold)
+     dot(px,py-w,2,1,white)
+     dot(px,py+1,2,w,k===1?'#009caf':'#bd5730')
+    }
+    star(X,Y,2,k===1?mint:gold)
+   }
+   line(x+d*14,31,x+d*11,49,white,1)
+   line(x+d*11,49,x,68,gold)
+   line(x+d*5,26,x+d*11,12,gold)
+   line(x+d*11,12,x+d*8,20,white)
+  }
+  gem(x,5,5,gold);gem(x,5,3,white)
+  for(const [r,c] of [[15,'#144979'],[13,gold],[11,white],[9,'#083e71'],[6,ice],[3,white]])gem(x,35,r,c)
+  for(let k=0;k<4;k++){gem(x,58+k*16,4-k,gold);gem(x,58+k*16,3-k,white)}
+  return a
+ }
+ function smallBlade(warm){
+  const s=sheet(11,31),{dot,line,gem}=brushes(s.getContext('2d'))
+  const edge=warm?gold:ice,shade=warm?'#c65a32':'#0c79b4'
+  dot(4,1,3,27,shade);dot(5,0,1,30,edge)
+  dot(4,9,3,17,edge);dot(5,8,1,21,white)
+  for(const d of [-1,1]){
+   line(5,9,5+d*5,5,shade);line(5,8,5+d*5,4,edge)
+  }
+  gem(5,8,2,gold);gem(5,8,1,white);gem(5,1,1,gold)
+  return s
+ }
+ function sky(w,h,x,y,r,f){
+  const a=sheet(w,h),c=a.getContext('2d'),{dot,line,star,ring,glow}=brushes(c)
+  const grad=c.createLinearGradient(0,0,0,h)
+  ;['#05071d','#0e2159','#124778','#2685a8','#154277','#070d2e'].forEach((color,i)=>grad.addColorStop(i/5,color))
+  dot(0,0,w,h,grad)
+  glow(x,y,r*1.8,'#2fe3df66')
+  for(let j=0;j<w/2;j++){
+   const sx=rand(j)*w,sy=rand(j+228)*h*.68
+   star(sx,sy,j%21===0?1:0,j%7===0?gold:'#cdfdffd0')
+  }
+  for(let i=0;i<3;i++){
+   const z=[.68,.76,.89][i]*h,col=['#124a78','#0c2d59','#091a40'][i]
+   for(let j=0;j<w;j+=2){
+    const dist=abs(j/w-.5)*2
+    const top=z-h*dist*(.2+.12*sin(j*.06+i*4)+.036*sin(j*.17+2*i)+.016*cos(j*.54))
+    dot(j,top,2,h,col)
+    if(i<2)dot(j,top,2,2,i?'#23598a':'#438ca9')
+   }
+   for(let k=0;k<16;k++){
+    const x0=w*rand(k*7+3*i),y0=z+(rand(k+i*51)-.5)*h*.13
+    for(let n=0;n<20;n++)dot(x0+n*3-30,y0+sin(n*.45)*2+sin(n*.86)*2,4,round(4+sin(n*.4)*2),'#8cf2ff14')
+   }
+  }
+  // Distant tiled roofs above the clouds.
+  for(const d of [-1,1]){
+   const px=x+d*w*.39,py=f-h*(d<0?.21:.29)
+   for(let i=0;i<4;i++){
+    const z=py-i*9,b=10-i
+    dot(px-b*.6,z,round(1.2*b),10,'#061331')
+    for(let j=-b;j<=b;j++)dot(px+j,z-4+min(4,abs(j))-(abs(j)>b-2?2:0),1,3,'#07132c')
+    for(let j=-1;j<=1;j++)dot(px+3*j,z+4,1,2,gold)
+   }
+   dot(px,py-40,1,13,deep);star(px,py-40,1,gold)
+   for(let i=0;i<31;i++)dot(px-15+i,py+8,1,round((16-abs(i-15))*(2+rand(i))),'#08112f')
+  }
+  for(let i=0;i<110;i++)dot(rand(i)*w,f+rand(i+99)*(h-f),2+rand(i+83)*18,1,'#7af8ff20')
+  for(let i=0;i<4;i++)ring(x,f+1,r*(.9+i*.2),r*(.12+i*.04),'#47ecff55')
+  return a
+ }
+ function renderer(canvas,look,foe,trial){
+  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+  c.imageSmoothingEnabled=false
+  const {dot,star,gem,ring,glow,line}=brushes(c)
+  const x=round(w*.5),y=round(h*.415),f=round(h*.786),r=round(min(w*.36,h*.263))
+  const bg=sky(w,h,x,y,r,f),big=imperial(),blades=[smallBlade(false),smallBlade(true)]
+  const heroX=round(x-min(w*.31,h*.41))
+  function sword(X,Y,a,size,warm){
+   c.save();c.translate(round(X),round(Y));c.rotate(a-PI/2)
+   c.drawImage(blades[+warm],-round(5*size),-round(15*size),round(11*size),round(31*size));c.restore()
+  }
+  function inscription(label,Y,col,font=12,spacing=2){
+   c.font=font+'px Island,monospace';c.textAlign='center';c.textBaseline='middle'
+   const step=font+spacing,L=(label.length-1)*step/2
+   Array.from(label).forEach((ch,i)=>{
+    const X=round(x-L+i*step)
+    c.fillStyle=deep;c.fillText(ch,X+1,Y+2);c.fillText(ch,X-1,Y+1)
+    c.fillStyle=col;c.fillText(ch,X,Y)
+   })
+   for(const d of [-1,1]){
+    const start=x+d*(L+font*.8)
+    line(start,Y,start+d*min(w*.1,34),Y,gold)
+    gem(start,Y,2,gold);star(start+d*min(w*.1,34),Y,2,white)
+   }
+  }
+  function seal(t,R){
+   const a=t*.37
+   for(const [k,col] of [[1,mint],[.96,ice],[.81,gold],[.76,amber],[.68,mint],[.38,ice]])ring(x,y,R*k,R*k,col)
+   for(let j=0;j<72;j++){
+    const q=j*T/72-a,dx=cos(q)*R,dy=sin(q)*R
+    const s=j%3?.92:.85
+    line(x+dx*s,y+dy*s,x+dx*.95,y+dy*.95,j%3===0?white:gold)
+    if(j%9===0){
+     gem(x+dx,y+dy,4,gold);gem(x+dx,y+dy,2,deep);star(x+dx,y+dy,1,mint)
+    }
+   }
+   for(let j=0;j<8;j++){
+    const q=j*T/8+a,rot=q+3*T/8
+    line(x+cos(q)*R*.68,y+sin(q)*R*.68,x+cos(rot)*R*.68,y+sin(rot)*R*.68,'#93ffefaa')
+    ring(x,y,R*1.06,R*1.06,white,q,.42)
+    star(x+cos(q)*R*.68,y+sin(q)*R*.68,2,gold)
+   }
+  }
+  // Segmented sword wings open wide before folding back into the final blow.
+  function wings(t){
+   const u=smooth((t-1.08)/.74)*(1-smooth((t-2.47)/.34))
+   if(u<.01)return
+   const base=y+r*.19,reach=min(w*.49,h*.79)*u
+   c.save();c.globalAlpha=u*.93
+   for(const d of [-1,1]){
+    for(let j=8;j>=0;j--){
+     const len=reach*(1-.057*j),drop=r*(1.47-.26*j+.08*sin(t*6-j*.23))*u
+     const X=x+d*len,Y=base-drop
+     const s=x+d*r*(.16+.01*j)*u,b=base+j*.034*r
+     const col=j%3===0?gold:ice
+     const width=r*.077*u*(1-j*.035)
+     for(let k=0;k<65;k++){
+      const f=k/64,px=s+(X-s)*f,py=b+(Y-b)*f+.17*r*sin(PI*f)
+      const half=width*sin(f*PI)**.72
+      const step=round(abs(X-s)/64)+1
+      dot(px,py-half,step,half*2+2,j%3===0?'#d5683180':'#1484dac0')
+      dot(px,py-half,step,1+half*.64,col)
+      dot(px,py-half,step,1,white)
+     }
+     const a=Math.atan2(Y-b,X-s)
+     sword(X-cos(a)*10,Y-sin(a)*10,a,1.15*u,j%3===0)
+     star(X,Y,1+sin(7*t+j),white)
+    }
+   }
+   c.restore()
+  }
+  function strike(t){
+   const age=t-hit,air=smooth((t-.24)/.62)*(1-smooth((age-.2)/.98)),fall=unit((t-2.54)/.32)**3
+   c.clearRect(0,0,w,h)
+   c.save()
+   const shake=age>=0?max(0,1-age/.53):0
+   c.translate(round(sin(age*96)*4*shake),round(cos(age*75)*3*shake))
+   const zoom=1+.13*(1-smooth(t/.85))+.12*smooth((t-2.26)/.6)*(1-smooth(age/.27))
+   c.drawImage(bg,round(x*(1-zoom)),round(y*(1-zoom)),round(w*zoom),round(h*zoom))
+   wings(t)
+   const heroY=f-round(air*(r*.45+3*sin(t*4)))
+   const targetY=f-round(air*6)
+   const scale=max(1,min(1.6,h/225,w/188))
+   glow(x,y,r*1.45,'#1fe2ff55')
+   for(let j=0;j<65;j++){
+    const X=w*rand(j*3),Y=h*(1-(rand(j+134)+t*(.15+rand(j)*.2))%1)
+    dot(X,Y,1,j%4?2:7,j%3?'#74e6ff77':'#ffde99b0')
+   }
+   if(t>.12&&age<.76){
+    const u=smooth((t-.12)/.73),R=r*u*(1+.42*smooth(age/.62))
+    // Two luminous ribbons coil up from the horizon to the blade.
+    for(const d of [-1,1])for(let k=0;k<3;k++){
+     const phase=t*2.42+k*2.094
+     for(let i=0;i<92;i++){
+      const m=i/91,U=phase+m*2.5
+      const X=x+d*(r*.16+(w-r*.32)*.5*(1-m)**1.7+sin(U)*r*.35)
+      const Y=y+cos(U)*r*(.65-.35*m)+sin(m*PI)*r*.96
+      const v=sin(m*PI)*u
+      dot(X,Y,2+4*(1-m),2+9*v,k===0?'#ffc47615':'#5efbff23')
+      if(v>.27)dot(X,Y,2+5*(1-m),1,k===0?'#ffe69698':'#89feff9e')
+      if(i%13===0&&u>.5)star(X,Y,1,k===0?gold:mint)
+     }
+    }
+    c.save();c.globalAlpha=u*(1-smooth(age/.57))
+    seal(t,R)
+    // A crown of blades folds into two counter-rotating volleys.
+    for(let i=0;i<32;i++){
+     const inner=i>=20,q=i*T/(inner?12:20)+t*(inner?-.85:.42)
+     const k=smooth((t-.27-i*.015)/.47)
+     const fly=unit((t-1.72-i*.019)/.45)**2
+     if(!k||fly>=1)continue
+     const radius=R*(inner?.57:1.19)
+     const a=q+sin(fly*PI)*.31
+     const U=x+cos(a)*radius,V=y+sin(a)*radius
+     const X=U+(x-U)*fly,Y=V+(targetY-10-V)*fly
+     const dir= Math.atan2(targetY-10-V,x-U)
+     if(fly>0)line(X,Y,X+(U-X)*.7,Y+(V-Y)*.7,inner?gold:ice)
+     sword(X,Y,a+PI+Math.atan2(sin(dir-a-PI),cos(dir-a-PI))*smooth(fly*4),k*r*(inner?.010:.016),inner)
+    }
+    c.restore()
+   }
+   // Clouds of distant falling swords cross both edges of the viewport.
+   if(t>.7&&age<.39)for(let i=0;i<64;i++){
+    const k=unit((t-.73-rand(i+900)*1.65)/.87)
+    if(!k||k===1)continue
+    const d=i%2?1:-1,dx=w*(.18+.59*rand(i+8))*d
+    const X=x+dx*(1-k*k*.93),Y=-h*.13+k*k*h*.92
+    const q=Math.atan2(h*.92,-dx*.93),len=20+rand(2*i)*52
+    line(X,Y,X-len*cos(q),Y-len*sin(q),i%5?'#64eeffbb':'#ffbc59ca')
+    sword(X,Y,q,.42+.48*rand(i),i%5===0)
+   }
+   for(let j=0;j<3;j++)ring(x,f,round(r*(.46+j*.28)),round(r*(.065+j*.046)),j===1?white:ice,t*2*j,T)
+   glow(heroX,heroY-13,32,'#2cfadfca')
+   ring(heroX,heroY,20,3,gold)
+   for(let j=0;j<4;j++){
+    const a=j*PI/2+t*3
+    sword(heroX+22*cos(a),heroY-12+9*sin(a),-PI/2,.58,true)
+   }
+   c.drawImage(avatar.frame(age<0?'cast':'slash',look),heroX-round(16*scale),heroY-round(34*scale),round(40*scale),round(36*scale))
+   // Match the hero's casting hand to the blade and release together.
+   const hx=heroX+round(13*scale),hy=heroY-round(13*scale)
+   const angle=-1.4+.18*sin(t*4)+1.83*smooth((age+.24)/.21)-1.31*smooth((age-.37)/.55)
+   line(heroX+5,heroY-round(11*scale),hx,hy,deep,3)
+   line(heroX+5,heroY-round(11*scale),hx,hy,'#'+avatar.colors.coat[look.coat][0],2)
+   glow(hx+cos(angle)*17,hy+sin(angle)*17,21,'#08ffed98')
+   sword(hx+cos(angle)*12*scale,hy+sin(angle)*12*scale,angle,1.14*scale,false)
+   gem(hx,hy,2,'#'+avatar.colors.skin[look.skin][0])
+   if(age<0)c.drawImage(slimeArt.frame(foe,t>2.32?1:0),x-round(17*scale),targetY-round(31*scale),round(34*scale),round(32*scale))
+   else if(age<1.5){
+    // Split the defeated sprite into rising pixels, then let gravity carry them down.
+    const slime=slimeArt.frame(foe,1)
+    for(let j=0;j<96;j++){
+     const px=j%12*3,py=8+floor(j/12)*3
+     const dx=(px-16)*(1+age*6),dy=py-31-age*(20+rand(j)*112)+age*age*110
+     c.drawImage(slime,px,py,3,3,round(x+dx),round(f+dy),3,3)
+    }
+   }
+   if(t>.97&&age<.84){
+    const u=smooth((t-.97)/.8),len=round((f-h*.107)*(.68+.32*fall))
+    const tip=round(y+r*.53-(1-u)*h*.62-6*sin(t*3)+fall*(f-y-r*.53+8+6*sin(t*3)))
+    const size=len/157,wide=round(87*size*(1-.91*smooth((age-.14)/.66)))
+    c.save();c.globalAlpha=u*(1-smooth((age-.38)/.46))
+    glow(x,tip-len*.6,r*.84,'#bbfffda0')
+    for(let j=0;j<18;j++){
+     const dx=(rand(j)-.5)*wide*.74
+     dot(x+dx,tip-len*(.3+((j*.37+t*.52)%1)*.76),1,8+rand(j)*18,'#caffff9f')
+    }
+    c.drawImage(big,x-round(wide*.5),tip-len,wide,len)
+    star(x,tip-len+round(len*.227),5+round(3*sin(t*5)),white)
+    c.restore()
+   }
+   if(t>1.65&&age<0){
+    for(let j=0;j<27;j++){
+     const k=unit((t-1.68-j*.031)/.39),a=j*2.39
+     if(!k||k===1)continue
+     const R=r*(1-k)
+     star(x+R*cos(a),targetY-9+R*sin(a)*.54,2,j%2?mint:gold)
+    }
+   }
+   if(age>=0){
+    const rise=unit(age/.12),fade=1-smooth((age-.17)/.76)
+    if(age<.95){
+     const radius=(.15+.85*rise)*r*.6*fade
+     glow(x,f-13,r*1.7*fade,'#fffacd')
+     for(const [factor,col] of [[1.42,'#83f7ff66'],[1,ice],[.77,mint],[.49,white]]){
+      const half=round(radius*factor)
+      dot(x-half,0,half*2+1,f+5,col)
+     }
+     for(let i=0;i<34;i++){
+      const dx=(rand(i)-.5)*r*3.4*rise
+      dot(x+dx,0,1+rand(3*i)*2,f*fade*(.55+.45*rand(i+123)),i%2?gold:mint)
+     }
+    }
+    const u=1-(1-unit(age/1.15))**3
+    if(age<1.1){
+     c.save();c.globalAlpha=1-smooth((age-.47)/.63)
+     for(let i=0;i<4;i++)ring(x,f-2,(w*.75+i*15)*u,(r*.42+i*3)*u,i%2?gold:white)
+     for(let i=0;i<36;i++){
+      const a=i*T/36,len=(.35+rand(i)*.65)*max(w,h)*u
+      const k=len*(.45+.55*unit(age/.84))
+      line(x+cos(a)*k,f+sin(a)*k,x+cos(a)*len,f+sin(a)*len,i%3?mint:gold,i%5?0:1)
+     }
+    }
+    if(age<1.1)c.restore()
+    for(let i=0;i<100;i++){
+     const dir=rand(i+32)*PI,dist=(.25+.75*rand(i))*max(w,h)*.59
+     const X=x+dist*cos(dir)*u,Y=f-dist*sin(dir)*u+age*age*43
+     star(X,Y,age<1&&i%4===0?2:0,i%2?mint:gold)
+    }
+    if(age<.075){dot(0,0,w,h,'#040724bc');line(0,f+21,w,f-38,white,1);star(x,f-9,11,gold)}
+   }
+   c.restore()
+   const font=w<250?18:24
+   if(t>.18&&age<.09){
+    c.save();c.globalAlpha=smooth((t-.18)/.34)*(1-smooth((age+.18)/.27))
+    const bottom=round(h*.923)
+    dot(0,bottom-18,w,36,'#060c2abc')
+    for(const d of [-1,1]){
+     dot(0,bottom+d*18,w,1,'#b87a39')
+     line(x-w*.27,bottom+d*18,x+w*.27,bottom+d*18,'#ffe2a0')
+     gem(x,bottom+d*18,2,gold)
+    }
+    inscription('万剑归宗',bottom,gold,font,round(3+10*smooth(t/1.23)))
+    c.restore()
+   }
+   if(age>.53){
+    const gemY=round(h*.42-42-3*sin(age*6))
+    glow(x,gemY,19,'#7affffbd')
+    for(const [size,tint] of [[10,deep],[9,gold],[7,'#1267ab'],[5,mint],[2,white]])gem(x,gemY,size,tint)
+    star(x+6,gemY-5,2,white)
+    c.save();c.globalAlpha=smooth((age-.53)/.28)
+    const Y=round(h*.42)
+    dot(0,Y-25,w,53,'#060e2ade')
+    dot(0,Y-25,w,1,'#67ecffaa');dot(0,Y+28,w,1,'#67ecffaa')
+    inscription('一剑破空',Y-7,gold,font)
+    inscription(trial?'试放结束':ledger.slimeOf(foe).name+'史莱姆 · 晶核+1',Y+15,mint,12,0)
+    c.restore()
+   }
+  }
+  return strike
+ }
+ let running=null
+ function stop(){
+  if(!running)return
+  const {frame,host,trial}=running
+  running=null
+  cancelAnimationFrame(frame)
+  if(trial)host.close()
+  host.remove()
+ }
+ function play(look,foe,trial=false,still=false){
+  stop()
+  const host=document.createElement(trial?'dialog':'div')
+  host.className='heavenStage'
+  host.setAttribute('aria-label',trial?'万剑归宗试放':'万剑归宗，额外讨伐一只史莱姆，晶核加一')
+  const canvas=document.createElement('canvas')
+  host.appendChild(canvas)
+  if(trial){
+   const close=document.createElement('button')
+   close.textContent='结束试放 ×';close.onclick=stop
+   host.oncancel=e=>{e.preventDefault();stop()}
+   host.appendChild(close)
+  }else{
+   host.setAttribute('role','status')
+   host.addEventListener('pointerdown',e=>{e.preventDefault();stop()},{once:true})
+  }
+  document.body.appendChild(host)
+  if(trial)host.showModal()
+  const session=running={host,trial,frame:0}
+  let render,last=-100,shape='',start=performance.now()
+  function paint(now){
+   if(running!==session)return
+   const t=still?1.6:(now-start)/1000
+   if(t>=duration){stop();return}
+   const W=innerWidth,H=innerHeight,key=W+':'+H
+   if(key!==shape){
+    shape=key
+    const unitSize=max(1,min(W/224,H/270))
+    canvas.width=round(W/unitSize);canvas.height=round(H/unitSize)
+    render=renderer(canvas,look,foe,trial)
+    last=-100
+   }
+   if(now-last>=1000/32){
+    host.style.opacity=trial?1:min(1,t*6,(duration-t)*2.5)
+    render(t);last=now
+   }
+   if(!still)session.frame=requestAnimationFrame(paint)
+  }
+  paint(start)
+ }
+ return {renderer,play,stop,duration}
+})()
 
 </script>
 <script>
@@ -3039,7 +3983,7 @@ const motion = (() => {
   const pi = Math.PI
   let mode = 0, running = false, still = false, visible = false
   let started = 0, award = null, animation = 0, lastPaint = -100
-  let width, height, floor, place, foe, buddy='cat'
+  let width, height, floor, place, foe, look, buddy='cat'
 
   function resize() {
     const stage = scene.parentElement
@@ -3086,10 +4030,31 @@ const motion = (() => {
 
   // The rack uses its own canvas and cannot trigger a reward or advance a timer.
   function painter(ctx){
+    // Reuse a tiny mask for hit flashes and motion echoes, no filter on the UI.
+    const mask=document.createElement('canvas')
+    mask.width=34;mask.height=32
+    const pen=mask.getContext('2d')
+    function echo(slime,pose,x,y,color,opacity){
+      pen.globalCompositeOperation='copy'
+      pen.drawImage(slimeArt.frame(slime,pose),0,0)
+      pen.globalCompositeOperation='source-in'
+      pen.fillStyle=color;pen.fillRect(0,0,34,32)
+      ctx.save();ctx.globalAlpha=opacity
+      ctx.drawImage(mask,round(x)-17,round(y)-31);ctx.restore()
+    }
+    function jolt(x,y){
+      ctx.save()
+      ctx.translate(round(x),round(y))
+      return ()=>ctx.restore()
+    }
     function sprite(id, x, y) {
       if(id.startsWith('foe:')){
         const [,kind,frame]=id.split(':')
         ctx.drawImage(slimeArt.frame(kind,+frame),round(x)-4,round(y)-8)
+        return
+      }
+      if(id.startsWith('mage-')){
+        ctx.drawImage(avatar.frame(id.slice(5),look),round(x),round(y))
         return
       }
       const img = assets.get(id)
@@ -3127,7 +4092,7 @@ const motion = (() => {
       }
     }
 
-    const tools={block,glow,spark,sprite,shadow,burst}
+    const tools={block,glow,spark,sprite,shadow,burst,echo,jolt,getLook:()=>look}
     return {...tools,arsenal:createArsenal(tools)}
   }
   const {block,glow,spark,sprite,shadow,arsenal}=painter(ctx)
@@ -3144,7 +4109,7 @@ const motion = (() => {
         const p=frozen?stillPhase:((now-start)/1000)%2.15
         last=now
         pen.clearRect(0,0,target.width,target.height)
-        art.draw({x:46,y:60,t:1+p,phase:p,enemy:111,slime:'bud',weapon:id,rank,reward:false})
+        art.draw({x:46,y:60,t:1+p,phase:p,enemy:111,slime:'bud',weapon:id,rank,room:Math.max(0,target.width-111-15),reward:false})
       }
       if(!frozen)requestAnimationFrame(paint)
     }
@@ -3164,7 +4129,7 @@ const motion = (() => {
     }
     ctx.globalAlpha = 1
   }
-  let weapon='woodBow', rank=1, lastSwing=null
+  let weapon='woodBow', rank=1, lastSwing=null, strike=null, sessionStart=null
   function equip(next,level,preview=false){
     weapon=next;rank=level
     canvas.dataset.rank=rank
@@ -3172,22 +4137,31 @@ const motion = (() => {
     if(mode!==0||!visible)return
     const now=performance.now()
     if(preview&&!award&&!still&&!reduced.matches){
+      strike=null
       lastSwing=now
     }
     draw(now)
     schedule()
   }
   function battle(t,x,elapsed,now) {
-    const enemy = round(Math.min(width-18,Math.max(x+44,width/2+Math.min(width*.201,height*.2))))
-    const reward = award?.kind==='kill'
-    // Preview and combat share a swing clock independent of the scenery and ledger.
+    const reward=award?.kind==='kill'
+    const id=reward?award.weapon:weapon,level=reward?award.rank:rank
+    // Allow room for knockback without moving the target when the roll changes.
+    const enemy=round(Math.min(width-(level===3?27:18),Math.max(x+44,width/2+Math.min(width*.201,height*.2))))
     const since=lastSwing==null?Infinity:Math.max(0,now-lastSwing)/1000
-    const auto=running?(lastSwing==null?(t+1.9)%5.2:since%5.2):5
-    const phase=reward?elapsed:since<1.3?since:auto
-    canvas.dataset.clip=phase<1.26?'attack':'idle'
-    const slime=reward&&elapsed<.9?award.value:foe
+    const finishing=id==='heaven'&&level===3&&running
+    const realTime=finishing?(Date.now()-sessionStart)/1000:0
+    const clock=finishing?(realTime<5.2?5:realTime):lastSwing==null?t+1.9:since
+    const phase=reward?elapsed:since<1.95?since:running&&!still&&!reduced.matches?clock%5.2:5
+    const key=[id,level,lastSwing,Math.floor(clock/5.2)].join(':')
+    if(phase<1.85&&strike?.key!==key)strike={key,tier:techniqueRank(id,level)}
+    const tier=strike?.key===key?strike.tier:Math.min(2,level)
+    const active=phase<(tier===3?1.85:1.26)
+    canvas.dataset.clip=active?'attack':'idle'
+    canvas.dataset.attackRank=active?tier:0
+    const slime=reward&&elapsed<(tier===3?1.2:.9)?award.value:foe
     canvas.dataset.foe=slime
-    arsenal.draw({slime,rank:award?.rank||rank,x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward})
+    arsenal.draw({slime,rank:tier,x:round(x),y:floor,t,phase,enemy,weapon:id,reward,room:Math.max(0,width-enemy-15)})
     // A visual receipt for an already committed kill.
     if(reward){
       const age=elapsed-(ledger.weaponOf(award.weapon).type==='sword'?.535:.86)
@@ -3342,6 +4316,9 @@ const motion = (() => {
     if (!animation && visible && !document.hidden) animation=requestAnimationFrame(frame)
   }
   function sync(s) {
+    if(s.mode!==0||!s.start||s.start!==sessionStart||!s.sprites||s.still)heavenArt.stop()
+    sessionStart=s.start
+    look=s.look||ledger.defaultLook()
     buddy=s.home?.buddy||'cat'
     canvas.dataset.buddy=buddy
     visible=s.sprites
@@ -3349,6 +4326,7 @@ const motion = (() => {
     const dest=[s.arena,s.haven,s.lake][s.mode]
     foe=ledger.nextSlime(s)
     if (mode!==s.mode || place!==dest || running!==!!s.start || !visible || still) {
+      strike=null
       lastSwing=null
       award=null
       started=performance.now()
@@ -3363,6 +4341,15 @@ const motion = (() => {
     if (!visible) return
     draw(performance.now())
   }
+  function finish(value,next){
+    foe=next;strike=null;award=null;lastSwing=null
+    if(!visible)return
+    draw(performance.now())
+    if(!still&&!reduced.matches)heavenArt.play(look,value)
+  }
+  function trial(){
+    heavenArt.play(look,'bud',true,still||reduced.matches)
+  }
   function play(kind,value,next) {
     if(next)foe=next
     if (!visible) return
@@ -3371,6 +4358,7 @@ const motion = (() => {
       return
     }
     if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) {
+      strike=null
       lastSwing=performance.now()
       award={kind,value,at:lastSwing,weapon,rank}
     }
@@ -3380,7 +4368,7 @@ const motion = (() => {
   document.addEventListener('visibilitychange',schedule)
   reduced.addEventListener('change',schedule)
   for(const image of assets.values()) image.addEventListener('load',schedule)
-  return {sync,play,equip,preview}
+  return {sync,play,equip,preview,finish,trial}
 })()
 
 </script>
@@ -3503,15 +4491,38 @@ const ledger=(()=>{
  // Only paid ranks are stored. Every weapon starts at rank 1, including old collections.
  // Derive both balances from settled kills and real rest, never from animations.
  const RANKS=['','初级','中级','高级']
- const COST=[null,null,{cores:2,minutes:30},{cores:6,minutes:90}]
+ const COST=[null,null,{cores:4,minutes:30},{cores:12,minutes:90}]
+ const OLD_CORES=[0,0,2,6]
  const dropCores=(kills,elite)=>kills+elite*2
+ // The timed cursor never includes a bonus kill, including after reload.
+ const timedKills=g=>Math.max(g.killGiven||0,(g.kills||0)-(g.finishCount||0))
+ const SWING_MS=5200,FINISH_CHANCE=5/1000
+ function finisherSlot(s,now){
+  if(s.mode!==WORK||!s.start||s.armory.equipped!=='heaven'||rankOfWeapon(s,'heaven')!==3||
+     !s.armory.owned.includes('heaven')||s.armory.draws<10000||dropCapped(s,now))return 0
+  const live=now-s.start
+  if(live<SWING_MS)return 0
+  const slot=s.start+Math.floor(live/SWING_MS)*SWING_MS
+  return slot>(s.growth.lastFinish||0)?slot:0
+ }
+ // One stable 5‰ roll per live swing, shared by all tabs. No offline catch-up.
+ function finisherEvent(s,now,roll=seeded(s.growth.seed??'')){
+  const slot=finisherSlot(s,now)
+  if(!slot||roll('heaven',slot)>=FINISH_CHANCE)return null
+  const slime=nextSlime(s)
+  if(slimeOf(slime).elite)return null
+  return {id:(s.saveId||'?')+':heaven:'+slot,kind:'kill',source:'heaven',seq:slot,occurredAt:now,mode:WORK,
+   payload:{elite:false,slime,arena:s.arena,cores:1}}
+ }
  const maxRank=w=>w.basic?2:3
  const rankOfWeapon=(s,id)=>s.upgrades?.[id]||1
  function upgradeBalance(s,restMs){
   let cores=dropCores(s.growth.kills,s.growth.elite),minutes=Math.floor(restMs/60000)
-  for(const rank of Object.values(s.upgrades||{})){
+  // Remember exactly which stages were already paid at the pre-V6.3 prices.
+  const old=s.legacyRanks??s.upgrades
+  for(const [id,rank] of Object.entries(s.upgrades||{})){
    for(let i=2;i<=rank;i++){
-    cores-=COST[i].cores;minutes-=COST[i].minutes
+    cores-=i<=old[id]?OLD_CORES[i]:COST[i].cores;minutes-=COST[i].minutes
    }
   }
   return {cores,minutes}
@@ -3529,7 +4540,7 @@ const ledger=(()=>{
  function upgradeWeapon(s,id,now,expected){
   const info=upgradeInfo(s,id,now)
   if(!info?.ready||info.rank!==expected)return null
-  return {...s,upgrades:{...s.upgrades,[id]:info.rank+1}}
+  return {...s,legacyRanks:s.legacyRanks??{...s.upgrades},upgrades:{...s.upgrades,[id]:info.rank+1}}
  }
  const DRAW_STEP=3600000
  function charge(armory,workMs){
@@ -3640,8 +4651,8 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,home:blankHome(),dropHistory:{},upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
- const blankGrowth=()=>({ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
+ const blankState=()=>({v3:true,look:defaultLook(),plan:defaultPlan(),home:blankHome(),dropHistory:{},upgrades:{},armory:blankArmory(),arena:ARENAS[0].id,haven:HAVENS[0].id,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankGrowth=()=>({finishCount:0,lastFinish:0,ach:{},fish:{},slimes:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
  // 本地日历边界一律用「次日零点」，不写死一天的毫秒数，夏令时地区才不会错位。
@@ -3688,6 +4699,8 @@ const ledger=(()=>{
 
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
+  if(!s.look)s.look=defaultLook()
+  if(!s.plan)s.plan=defaultPlan()
   if(!s.home)s.home=blankHome()
   if(!s.armory)s.armory=blankArmory()
   if(!s.upgrades)s.upgrades={}
@@ -3700,7 +4713,7 @@ const ledger=(()=>{
   g.slimes=slimeCounts(g)
   if(!isObj(g.fish))g.fish={}
   if(!Array.isArray(g.events))g.events=[]
-  g.killGiven=Math.max(g.killGiven||0,g.kills||0)
+  g.killGiven=timedKills(g)
   g.catchGiven=Math.max(g.catchGiven||0,g.catches||0)
   g.markGiven=Math.max(g.markGiven||0,g.marks||0)
   for(const k of Object.keys(g.fish))if(typeof g.fish[k]==='number')g.fish[k]={n:g.fish[k],first:0,max:0}
@@ -3772,12 +4785,38 @@ const ledger=(()=>{
   return h
  }
  const isNight=t=>{const h=new Date(t).getHours();return h>=NIGHT[0]||h<NIGHT[1]}
- // 每项最多贡献 480 分钟，三项合计除以 1440 分钟。
- const goalOf=ms=>{
-  const capped=ms.map(v=>Math.min(v,GOAL_MIN*60000))
-  return{capped,score:100*(capped[0]+capped[1]+capped[2])/(3*GOAL_MIN*60000)}
+ // Cosmetic selections use bounded palette indices, never HTML or arbitrary asset URLs.
+ const LOOK_LIMITS={style:5,hair:8,skin:5,eyes:4,iris:6,face:5,pin:6,scarf:6,coat:6}
+ const defaultLook=()=>Object.fromEntries(Object.keys(LOOK_LIMITS).map(k=>[k,0]))
+ const validLook=a=>isObj(a)&&Object.entries(LOOK_LIMITS).every(([k,n])=>isInt(a[k])&&a[k]>=0&&a[k]<n)
+ const defaultPlan=()=>({from:{},dates:{}})
+ const validDay=k=>{
+  if(typeof k!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(k))return false
+  const d=new Date(k+'T00:00:00Z')
+  return Number.isFinite(+d)&&d.toISOString().slice(0,10)===k
  }
- // [from,to) 内没有被任何时段盖住的空白，按并集算，重叠记录不会重复扣减。
+ const validTargets=a=>Array.isArray(a)&&a.length===3&&a.every(v=>isInt(v)&&v>=5&&v<=720&&v%5===0)&&a[0]+a[1]+a[2]<=1440
+ const validPlan=p=>isObj(p)&&[p.from,p.dates].every(o=>isObj(o)&&Object.entries(o).every(([k,a])=>validDay(k)&&validTargets(a)))
+ // Local calendar days have their own overrides. A new default doesn't rescore earlier days.
+ function goalsAt(s,t,ignoreDate=false){
+  const key=typeof t==='string'?t:dayKeyOf(t),plan=s.plan||defaultPlan()
+  if(!ignoreDate&&plan.dates[key])return plan.dates[key].slice()
+  let latest=''
+  for(const start of Object.keys(plan.from))if(start<=key&&start>latest)latest=start
+  return latest?plan.from[latest].slice():MODES.map(()=>GOAL_MIN)
+ }
+ function setGoals(s,day,values,scope){
+  if(!validDay(day)||!['from','dates','inherit'].includes(scope)||(scope!=='inherit'&&!validTargets(values)))return null
+  const p=s.plan||defaultPlan(),plan={dates:{...p.dates},from:{...p.from}}
+  delete plan.dates[day]
+  if(scope!=='inherit')plan[scope][day]=values.slice()
+  return {...s,plan}
+ }
+ function goalOf(ms,goals=MODES.map(()=>GOAL_MIN)){
+  const capped=ms.map((v,i)=>Math.min(v,goals[i]*60000))
+  const ratios=capped.map((v,i)=>v/(goals[i]*60000))
+  return {capped,ratios,score:100*(ratios[0]+ratios[1]+ratios[2])/3}
+ }
  function unrecorded(segs,from,to){
   const list=[]
   for(const [m,a,b] of segs){const x=Math.max(a,from),y=Math.min(b,to);if(y>x)list.push([x,y])}
@@ -3793,7 +4832,7 @@ const ledger=(()=>{
  }
 
  // 只读周统计：显式接收状态、所选周内任意时刻和当前时间。不改状态、不写存档、不结算。
- // 实际时长不套用每日 8 小时计分上限，按毫秒汇总；未记录只算已经过去的时间，未来日不算空白。
+ // 实际时长不受每日评分目标影响，按毫秒汇总；未记录只算已经过去的时间，未来日不算空白。
  function weekStats(state,weekRef,now){
   const start=weekStartOf(weekRef),end=shiftDay(start,7)
   const cutoff=Math.min(end,Math.max(start,now))
@@ -4006,7 +5045,7 @@ const ledger=(()=>{
  function computeDue(state,now){
   const segs=dropSegs(segmentsAt(state,now),state.dropHistory),g=state.growth||blankGrowth(),ms=sumsOf(segs)
   const earnedK=Math.floor(ms[WORK]/KILL_STEP),earnedC=Math.floor(ms[FREE]/CATCH_STEP)
-  const givenK=Math.max(g.killGiven||0,g.kills||0),givenC=Math.max(g.catchGiven||0,g.catches||0)
+  const givenK=timedKills(g),givenC=Math.max(g.catchGiven||0,g.catches||0)
   const givenM=Math.max(g.markGiven||0,g.marks||0)
   const tk=thresholdTimes(segs,WORK,KILL_STEP),tc=thresholdTimes(segs,FREE,CATCH_STEP),tm=markTimeline(segs)
   return{
@@ -4086,12 +5125,17 @@ const ledger=(()=>{
   const batch=(g.batch||0)+1
   for(const ev of events){
    // 序号不大于游标说明这一笔已经结算过，重放时直接跳过，保证每个有效序号至多一次。
-   if(ev.kind==='kill'&&ev.seq<=(ng.killGiven||0))continue
+   const finish=ev.kind==='kill'&&ev.source==='heaven'
+   if(ev.kind==='kill'&&ev.seq<=(finish?ng.lastFinish||0:ng.killGiven||0))continue
    if(ev.kind==='catch'&&ev.seq<=(ng.catchGiven||0))continue
    if(ev.kind==='mark'&&ev.seq<=(ng.markGiven||0))continue
    let rec={...ev,batch}
    if(ev.kind==='kill'){
-    ng.killGiven=Math.max(ng.killGiven||0,ev.seq);ng.kills=(ng.kills||0)+1
+    if(finish){
+     if(ev.seq!==finisherSlot({...state,growth:ng},now)||ev.payload.elite||ev.payload.slime!==nextSlime({...state,growth:ng}))continue
+     ng.lastFinish=ev.seq;ng.finishCount=(ng.finishCount||0)+1
+    }else ng.killGiven=Math.max(ng.killGiven||0,ev.seq)
+    ng.kills=(ng.kills||0)+1
     if(ev.payload.elite){ng.elite=(ng.elite||0)+1;out.elite++}
     const id=slimeOf(ev.payload.slime,ev.payload.elite).id
     ng.slimes[id]=(ng.slimes[id]||0)+1
@@ -4164,7 +5208,7 @@ const ledger=(()=>{
     title:titleOf(t.totalLv),streak:t.streak,rank:rankOf(t.total),
     ranks:LINES.map(([name,mode,tone])=>({name,mode,tone,minutes:t.min[mode],...rankOf(t.min[mode])}))},
    marks:{total:grants.length,today:grants.filter(o=>o.day===todayKey).length,cap:MARK_CAP},
-   collection:{slimes:slimeCounts(g),kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(eligible,g,1)||0,
+   collection:{slimes:slimeCounts(g),finishCount:g.finishCount||0,kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(eligible,g,1)||0,
     discovered:kinds.filter(k=>k.n>0).length,kinds},
    achievements:ACHS.filter(a=>!a.hidden||ach[a.id]).map(a=>{const r=ach[a.id]
     return{id:a.id,name:a.name,desc:a.desc,reward:a.reward,hidden:a.hidden,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
@@ -4235,8 +5279,10 @@ const ledger=(()=>{
   if(s.elapsed!=null&&(!isInt(s.elapsed)||s.elapsed<0))return bad('本次时长无效')
   const gg=isObj(s.growth)?s.growth:{}
   if(s.growth!=null&&!isObj(s.growth))return bad('成长数据格式有误')
-  for(const k of ['killGiven','catchGiven','markGiven','kills','catches','marks','elite'])
+  for(const k of ['killGiven','catchGiven','markGiven','kills','catches','marks','elite','finishCount'])
    if(gg[k]!=null&&(!Number.isInteger(gg[k])||gg[k]<0||gg[k]>1e9))return bad('奖励数据无效')
+  if(gg.lastFinish!=null&&(!isInt(gg.lastFinish)||gg.lastFinish<0||gg.lastFinish>limit)||
+     !!gg.lastFinish!==!!gg.finishCount)return bad('终结技时间有误。')
   for(const k of ['ach','fish','lastCatch'])if(gg[k]!=null&&!isObj(gg[k]))return bad('成长数据格式有误')
   for(const v of Object.values(gg.ach||{})){
    const ok=typeof v==='number'?(Number.isFinite(v)&&v>=0)
@@ -4276,8 +5322,10 @@ const ledger=(()=>{
    schemaVersion:SCHEMA,log,
    growth:{...blankGrowth(),...gg,slimes:slimeCounts(gg),ach:normAch(gg.ach),fish,events:events.slice(-MAX_EVENTS),
     batch:Number.isInteger(gg.batch)&&gg.batch>0?gg.batch:0,
-    killGiven:Math.max(gg.killGiven||0,gg.kills||0),catchGiven:Math.max(gg.catchGiven||0,gg.catches||0),
+    killGiven:timedKills(gg),catchGiven:Math.max(gg.catchGiven||0,gg.catches||0),
     markGiven:Math.max(gg.markGiven||0,gg.marks||0)}}
+  if(!validLook(state.look))return bad('角色外观数据无效。')
+  if(!validPlan(state.plan))return bad('每日目标的日期或时间无效。')
   if(!validHome(state.home,state.growth))return bad('家园等级、伙伴或鱼缸与收藏不符。')
   // Local calendar days can change after a time-zone move. Keep built sites
   // and require the current calendar to cover the cost before another build.
@@ -4322,6 +5370,14 @@ const ledger=(()=>{
     state.upgrades[id]=rank
    }
   }
+  if(gg.finishCount&&(!state.armory.owned.includes('heaven')||state.upgrades.heaven!==3||
+    gg.finishCount>(gg.kills||0)-(gg.elite||0)||gg.lastFinish<MIN_T||
+    gg.finishCount>Math.floor(ms[WORK]/SWING_MS)))return bad('终结技次数与专注记录或武器不符。')
+  if(s.legacyRanks!==undefined&&!isObj(s.legacyRanks))return bad('旧版升级记录有误。')
+  state.legacyRanks={...(s.legacyRanks??state.upgrades)}
+  for(const [id,n] of Object.entries(state.legacyRanks)){
+   if(!isInt(n)||n<2||!Object.hasOwn(state.upgrades,id)||n>state.upgrades[id])return bad('旧版升级记录与当前等级不符。')
+  }
   // Freeze the migration boundary once, never moving it on future imports.
   if(s.dropHistory===undefined)state.dropHistory=legacyHistory(state,real)
   else if(!isObj(s.dropHistory))return bad('历史掉落记录无效。')
@@ -4356,7 +5412,7 @@ const ledger=(()=>{
    missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{SITES,BUILD_COST,DAILY,TANK_SIZE,blankHome,commissions,changeHome,RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{finisherSlot,finisherEvent,SWING_MS,FINISH_CHANCE,defaultLook,LOOK_LIMITS,validLook,defaultPlan,validTargets,goalsAt,setGoals,SITES,BUILD_COST,DAILY,TANK_SIZE,blankHome,commissions,changeHome,RANKS,COST,dropCores,maxRank,rankOfWeapon,upgradeInfo,upgradeBalance,upgradeWeapon,ARENAS,HAVENS,SLIMES,arenaOf,havenOf,slimeOf,nextSlime,STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   DROP_CAP,dropCapped,dropSegs,resourceMs,segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
@@ -4403,9 +5459,13 @@ const growth=(()=>{
  }
 
  // 读取快照 → 计算下一份状态 → 持久化 → 发布提示。写不进去就整笔丢弃，内存状态保持上一个已保存版本。
- function settle(now=Date.now()){
+ function settle(now=Date.now(),slot=0){
   const current=get()
   const {events}=ledger.buildEvents(current,now)
+  if(slot&&!events.some(e=>e.kind==='kill')){
+   const special=ledger.finisherEvent(current,now)
+   if(special&&special.seq===slot)events.push(special)
+  }
   const {state:next,result}=ledger.applyDue(current,events,now)
   if(!result.changed)return flushMarks(now,blank())
   if(!save(next))return blank()
@@ -4413,7 +5473,10 @@ const growth=(()=>{
   const kills=result.events.filter(e=>e.kind==='kill')
   const last=ledger.slimeOf(kills.at(-1)?.payload.slime)
   const notes=[]
-  if(result.kills)notes.push(()=>toast(result.kills===1?'讨伐史莱姆':'累计讨伐 '+result.kills+' 只史莱姆',
+  if(kills[0]?.source==='heaven'){
+   if(!next.sprites||next.still||matchMedia('(prefers-reduced-motion: reduce)').matches)
+    notes.push(()=>toast('万剑归宗',last.name+'史莱姆 · 晶核 +1','kill'))
+  }else if(result.kills)notes.push(()=>toast(result.kills===1?'讨伐史莱姆':'累计讨伐 '+result.kills+' 只史莱姆',
    (result.kills===1?(result.elite?'精英 · ':'')+last.name+'史莱姆':result.elite?'精英 '+result.elite+' 只':'讨伐完成')+
    ' · 晶核 +'+ledger.dropCores(result.kills,result.elite),'kill'))
   if(result.catches){
@@ -4595,6 +5658,8 @@ const armoryUI=(()=>{
    '<div class="costs"><div><div class="stock"><i class="core"></i>晶核 '+counter(b.cores,cost?.cores)+'</div>'+
    '<div class="stock"><i class="restGem"></i>休息 '+counter(b.minutes,cost?.minutes)+' 分钟</div></div>'+button+'</div>'+
    (success?'<div class="forged" role="status">★ '+success+'</div>':'')+
+   (n===3?'<div class="procInfo">'+reactions[w.id]+' · 实战每击 '+Math.round(100*techniqueChance(w))+'% 触发<br>未触发时使用中级招式。此处预览必定触发。</div>':'')+
+   (w.id==='heaven'&&n===3?'<div class="finale"><b>万剑归宗 · 5‰</b><button id="trialHeaven">全屏试放</button><small>专注时每次普攻有千分之五的概率秒杀普通史莱姆，额外获得 1 枚晶核。试放无掉落。</small></div>':'')+
    '<small>'+(cost?'可用量 / 所需量。':w.basic?'木质武器最高为中级。':'高级招式已解锁。')+
     '普通怪掉 1 枚，精英掉 3 枚。仅计真实休息，升级不改历史记录。</small></div>'
  }
@@ -4706,6 +5771,7 @@ const armoryUI=(()=>{
    renderPanel(true)
    return
   }
+  if(button.id==='trialHeaven'){motion.trial();return}
   if(button.id==='upgrade'){upgrade(button);return}
   if(button.dataset.item){
    selected=button.dataset.item;won=null;previewRank=0;success=''
@@ -4750,7 +5816,7 @@ const armoryUI=(()=>{
 // One durable timeline. Everything shown by the scene is derived from this store.
 const $=s=>document.querySelector(s), modal=$('dialog'), content=$('#body')
 const modes=[['工作','林间遗迹','gold'],['休息','星落营地','lilac'],['自由','暮光湖畔','aqua']]
-const key='eight-island.v1', backupKey=key+'.bak', remindKey=key+'.remind', hour=3600000, goal=8*hour
+const key='eight-island.v1', backupKey=key+'.bak', remindKey=key+'.remind', hour=3600000
 const blankState=ledger.blankState
 const sumsOf=ledger.sumsOf
 let state=blankState(), blocked=false, blockedWhy='', unsaved=false, conflict=false, rawStored=null, loadWarnings=[], importWarnings=[], importPrefs=null, importPrefsError=''
@@ -4952,11 +6018,15 @@ function tick(){
  if(capped!==wasCapped&&modal.open&&['growth','lakes','places'].includes(activePanel))renderPanel(true)
  const level=ledger.levelOf(ledger.totalMinutesOf(real))
  if(level!==badgeLevel)paintBadges(now)
+ const goals=ledger.goalsAt(state,now)
  tabs.forEach((el,i)=>{
-  const text=fmt(sums[i],false)+'<span> / 8h</span>'
+  const goal=goals[i]*60000
+  const duration=goals[i]%60?Math.floor(goals[i]/60)+':'+pad(goals[i]%60):goals[i]/60+'h'
+  const text=fmt(sums[i],false)+'<span> / '+duration+'</span>'
+  el.classList.toggle('fineGoal',goals[i]%60!==0||goals[i]>=600)
   const sm=el.querySelector('small')
   if(sm.innerHTML!==text)sm.innerHTML=text
-  const desc=modes[i][0]+' · 今天 '+fmt(sums[i])+' / 8 小时'
+  const desc=modes[i][0]+' · 今天 '+fmt(sums[i])+' / 目标 '+fmt(goal,false)
   el.title=desc;el.setAttribute('aria-label',desc)
   el.style.setProperty('--p',Math.min(100,sums[i]*100/goal)+'%')
  })
@@ -4997,11 +6067,29 @@ function paintBadges(now=Date.now()){
  $('#growth').title='成长手册 · '+L.title
  if(modal.open&&activePanel==='growth'&&section===0)renderPanel(true)
 }
-function settle(now=Date.now()){
- const r=growth.settle(now)
+// Poll only the current live attack. Opening the rack, resizing, trying a
+// technique, and replaying a movie cannot create or multiply a kill.
+let checkedSwing=0
+function checkFinisher(now){
+ if(document.hidden||modal.open||blocked||conflict)return
+ const slot=ledger.finisherSlot(state,now)
+ if(!slot||slot===checkedSwing)return
+ checkedSwing=slot
+ if(now-slot>=800||!ledger.finisherEvent(state,now))return
+ withLock(()=>{
+  if(reconcile()||blocked||conflict||modal.open||document.hidden)return
+  const at=Date.now()
+  if(ledger.finisherSlot(state,at)===slot)settle(at,slot)
+ }).catch(()=>paintWarning())
+}
+function settle(now=Date.now(),slot=0){
+ const r=growth.settle(now,slot)
  if(r.kills){
   armoryUI.refreshMaterials()
-  motion.play('kill',r.events.filter(e=>e.kind==='kill').at(-1).payload.slime,ledger.nextSlime(state))
+  const kill=r.events.filter(e=>e.kind==='kill').at(-1)
+  const next=ledger.nextSlime(state)
+  if(kill.source==='heaven')motion.finish(kill.payload.slime,next)
+  else motion.play('kill',kill.payload.slime,next)
   if(modal.open&&(activePanel==='places'||(activePanel==='growth'&&section===0)))renderPanel(true)
  }
  if(r.catches){
@@ -5135,7 +6223,7 @@ addEventListener('pointerdown',unlockIfWanted)
 addEventListener('keydown',unlockIfWanted)
 adopt(state)
 settle()
-setInterval(()=>{if(!document.hidden)tick()},400)
+setInterval(()=>{if(!document.hidden){tick();checkFinisher(Date.now())}},400)
 setInterval(()=>{if(!document.hidden)settleLocked()},5000)
 setInterval(()=>{if(!document.hidden)pollReminder()},1000)
 document.addEventListener('visibilitychange',()=>{
@@ -5690,6 +6778,166 @@ const homeUI=(()=>{
 
 </script>
 <script>
+// A draft lives only inside the current dialog. Persist with the timer's lock and revision.
+const customUI=(()=>{
+ const labels={
+  style:['短发','马尾','双髻','碎发','长发'],hair:['樱粉','墨蓝','麦金','薄荷','藤紫','珊瑚','栗棕','银灰'],
+  eyes:['明眸','圆眼','锐目','笑眼'],iris:['琥珀','湛蓝','松绿','丁香','玫红','墨紫'],
+  skin:['杏仁','白桃','小麦','蜜糖','深栗'],face:['腮红','微笑','雀斑','眼镜','星纹'],
+  pin:['星芒','樱花','猫耳','王冠','耳机','无饰'],
+  coat:['孔雀青','海蓝','葡萄紫','莓红','墨黑','奶油'],scarf:['朱红','冰蓝','日光','紫罗兰','翠绿','雪白']
+ }
+ const group=[['style','hair','pin'],['eyes','iris','face'],['skin','coat','scarf']]
+ const names={style:'发型',hair:'发色',skin:'肤色',eyes:'眼型',iris:'瞳色',face:'面部',pin:'头饰',coat:'外套',scarf:'围巾'}
+ let draft,tab,pose,source,sourceScroll,day,scope,working=false
+ const paintPose=['idle','sleep','angler','cast']
+ const portrait=(a,frame='idle')=>'<img alt="" src="'+avatar.portrait(frame,a).toDataURL()+'">'
+ const blockedEdit=()=>conflict||blocked
+ function enter(kind){
+  if(working)return
+  source=activePanel;sourceScroll=content.scrollTop
+  activePanel=kind;tab=0;pose=0
+  if(kind==='dresser')draft={...state.look}
+  else{
+   day=source==='history'?dateStart(offset):dateStart()
+   scope=source==='history'||state.plan.dates[ledger.dayKeyOf(day)]?'dates':'from'
+   draft=ledger.goalsAt(state,day)
+  }
+  $('#panelTitle').textContent=kind==='dresser'?'角色捏脸':'每日目标'
+  renderPanel();$('#editBack').focus({preventScroll:true})
+ }
+ function back(){
+  const previous=activePanel
+  activePanel=source
+  $('#panelTitle').textContent={home:'八时岛 · 归港',settings:'小岛设置',history:'时间记录'}[source]
+  renderPanel();content.scrollTop=sourceScroll
+  const button=source==='home'?$('#editLook'):content.querySelector('[data-edit="'+previous+'"]')
+  button?.focus({preventScroll:true})
+ }
+ const tools=(actions,save)=>'<div class="editMsg" role="status"></div><div class="editActions"><button id="editBack">返回</button>'+actions+
+  '<button id="commitEdit" '+(blockedEdit()?'disabled':'')+'>'+save+'</button></div>'
+ function option(key,i){
+  const value=labels[key][i],colors=avatar.colors[key],on=draft[key]===i
+  const preview=colors?'<i style="--sample:#'+colors[i][key==='hair'?1:0]+';--low:#'+colors[i].at(-1)+'"></i>':
+   '<span>'+portrait({...draft,[key]:i})+'</span>'+value
+  return '<button type="button" aria-pressed="'+on+'" data-choice="'+key+'-'+i+'" aria-label="'+names[key]+' · '+value+'" title="'+value+'">'+preview+'</button>'
+ }
+ function dresser(){
+  const fields=group[tab].map(key=>{
+   const colors=avatar.colors[key]
+   return '<div class="lookField"><div>'+names[key]+'<small>'+labels[key][draft[key]]+'</small></div>'+
+    '<div class="'+(colors?'colors':'looks')+'">'+labels[key].map((_,i)=>option(key,i)).join('')+'</div></div>'
+  }).join('')
+  return '<div class="editor dresser"><div class="mirror"><canvas width="174" height="70" aria-hidden="true"></canvas>'+
+   '<div class="doll">'+portrait(draft,paintPose[pose])+'</div>'+
+   '<div class="pose">'+['站立','休息','钓鱼','施法'].map((n,i)=>'<button data-pose="'+i+'" aria-pressed="'+(i===pose)+'">'+n+'</button>').join('')+'</div></div>'+
+   '<div class="segments">'+['发型头饰','五官','肤色衣装'].map((n,i)=>'<button data-looktab="'+i+'" aria-pressed="'+(i===tab)+'">'+n+'</button>').join('')+'</div>'+
+   '<div class="editFields'+(tab===2?' outfit':'')+'">'+fields+'</div>'+tools('<button id="shuffleLook">随机</button><button id="resetEdit">初始</button>','保存外观')+'</div>'
+ }
+ const format=v=>Math.floor(v/60)+' 小时'+(v%60?' '+v%60+' 分':'')
+ function goals(){
+  const onDate=ledger.dayKeyOf(day)
+  const tabs=source==='history'?'<small>仅调整这一天</small>':'<div class="skies"><button data-scope="dates" aria-pressed="'+(scope==='dates')+'">仅当天</button><button data-scope="from" aria-pressed="'+(scope==='from')+'">从这天起</button></div>'
+  const rows=draft.map((v,i)=>{
+   const name=modes[i][0]
+   return '<div class="target" style="--tone:var(--'+modes[i][2]+')"><div><b>'+icon(i)+name+'</b><output id="minutes'+i+'">'+format(v)+'</output></div>'+
+    '<div><button data-adjust="'+i+'-less" aria-label="'+name+'减少 5 分钟">−</button>'+
+    '<input type="range" aria-label="'+name+'目标分钟" data-minutes="'+i+'" min="5" max="720" step="5" value="'+v+'">'+
+    '<button data-adjust="'+i+'-more" aria-label="'+name+'增加 5 分钟">＋</button></div></div>'
+  }).join('')
+  const special=state.plan.dates[onDate]
+  return '<div class="editor goals"><div class="editDate"><strong>'+shortDate(day)+'</strong>'+tabs+'</div>'+
+    rows+'<div class="planSummary"><b>满分合计</b><output id="targetSum"></output></div>'+
+    '<p class="note">每次微调 5 分钟，三项各占总分的 1/3。仅影响评分和进度条，计时、掉落与成就条件不变。</p>'+
+    (special&&scope==='dates'?'<button id="inherit">取消当天自定义，沿用日常目标</button>':'')+
+    tools('<button id="resetEdit">恢复 8 小时</button>','保存目标')+'</div>'
+ }
+ function updateGoals(){
+  content.querySelectorAll('[data-minutes]').forEach((el,i)=>{
+   el.style.setProperty('--fill',100*(draft[i]-5)/715+'%')
+   el.value=draft[i];el.setAttribute('aria-valuetext',format(draft[i]))
+   $('#minutes'+i).textContent=format(draft[i])
+   el.previousElementSibling.disabled=draft[i]<=5
+   el.nextElementSibling.disabled=draft[i]>=720
+  })
+  const total=draft.reduce((a,b)=>a+b,0)
+  $('#targetSum').textContent=format(total)
+  $('#commitEdit').disabled=blockedEdit()||!ledger.validTargets(draft)
+  $('.editMsg').textContent=total>1440?'三项目标合计超过 24 小时，请调低一些。':blockedEdit()?'当前存档只读。':''
+ }
+ function mount(){
+  if(activePanel==='targets')updateGoals()
+  else{
+   if(blockedEdit())$('.editMsg').textContent='当前存档只读。'
+   const c=$('.mirror canvas'),g=c.getContext('2d')
+   drawScenery(c,1,58,12,0,'camp')
+   g.fillStyle='#14133262';g.fillRect(0,0,174,70)
+   for(const [w,y,color] of [[34,63,'#151733'],[33,61,'#9b5a47'],[32,59,'#ffd474'],[29,58,'#774e6c'],[22,57,'#d18a64']]){
+    g.fillStyle=color;g.fillRect(87-w,y,2*w,3)
+   }
+   for(const x of [47,127]){
+    g.fillStyle='#ffcc63';g.fillRect(x,35,1,26)
+    for(let j=-4;j<=4;j++){
+     const r=4-Math.abs(j)
+     g.fillStyle='#ffca56';g.fillRect(x-r,34+j,2*r+1,1)
+    }
+    g.fillStyle='#fffbd9';g.fillRect(x-1,32,3,5)
+   }
+  }
+ }
+ function commit(inherit=false){
+  const kind=activePanel,editor=$('.editor')
+  if(working||blockedEdit())return
+  working=true
+  withLock(()=>{
+   if(reconcile()||blockedEdit()||!editor.isConnected||!modal.open)return
+   const next=kind==='dresser'?{...state,look:{...draft}}:ledger.setGoals(state,ledger.dayKeyOf(day),draft,inherit?'inherit':scope)
+   if(!next||!save(next)){
+    $('.editMsg').textContent='保存失败，原设置已保留。'
+    return
+   }
+   state=next
+   if(kind==='dresser')motion.sync(state)
+   tick();back()
+  }).catch(()=>{if(editor.isConnected)$('.editMsg').textContent='保存未完成，请重试。'}).finally(()=>{working=false})
+ }
+ function handle(b){
+  if(working)return
+  const d=b.dataset
+  if(b.id==='editBack'){back();return}
+  if(b.id==='commitEdit'||b.id==='inherit'){commit(b.id==='inherit');return}
+  if(d.adjust){
+   const [i,dir]=d.adjust.split('-')
+   draft[i]=Math.max(5,Math.min(720,draft[i]+(dir==='less'?-5:5)))
+   updateGoals();return
+  }
+  if(d.choice){
+   const [k,i]=d.choice.split('-');draft[k]=Number(i)
+  }
+  if(d.looktab!=null){tab=Number(d.looktab)}
+  if(d.pose!=null)pose=Number(d.pose)
+  if(d.scope)scope=d.scope
+  if(b.id==='resetEdit'){
+   draft=activePanel==='dresser'?ledger.defaultLook():ledger.MODES.map(()=>ledger.GOAL_MIN);pose=0
+  }
+  if(b.id==='shuffleLook'){
+   for(const [k,n] of Object.entries(ledger.LOOK_LIMITS))draft[k]=Math.floor(Math.random()*n)
+   pose=0
+  }
+  renderPanel(true)
+ }
+ function input(el){
+  if(el.dataset.minutes!=null){draft[el.dataset.minutes]=Number(el.value);updateGoals()}
+ }
+ function links(){
+  return '<div class="customLinks"><button data-edit="dresser">'+portrait(state.look)+'角色捏脸</button>'+
+   '<button data-edit="targets">'+icon(0)+'每日目标</button></div>'
+ }
+ return {enter,dresser,goals,handle,input,mount,links,portrait}
+})()
+
+</script>
+<script>
 // Views read the durable timeline. User data never enters HTML without sanitization.
 let activePanel='',section=0,offset=0,pending=null
 let slimeOpen=false,bf={open:false},dropArm=null,weekOffset=0,weekDayKey='',remindNote='',remindPending=null
@@ -5706,6 +6954,7 @@ function openPanel(name,initial=0){
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
+$('#editLook').onclick=()=>customUI.enter('dresser')
 $('#home').onclick=()=>homeUI.open()
 $('#visit').onclick=()=>homeUI.open(1)
 $('#tank').onclick=()=>homeUI.open(3)
@@ -5762,15 +7011,15 @@ function meter(n,tone='gold'){
 function totals(sums){
  return '<div class="totals">'+sums.map((s,i)=>'<div>'+icon(i)+modes[i][0]+'<b>'+fmt(s,false)+'</b></div>').join('')+'</div>'
 }
-// 每项最多贡献 480 分钟，三项合计除以 1440 分钟；今天只统计从零点到现在的空白。
+// Historical scores use that day's goals. Real weekly totals remain uncapped.
 function goalView(day,end,list){
- const sums=sumsOf(list)
- if(!sums[0]&&!sums[1]&&!sums[2])return '<div class="rowtitle">8 小时目标完成度</div><p class="empty">暂无记录</p>'
- const g=ledger.goalOf(sums),cap=ledger.GOAL_MIN*60000
+ const sums=sumsOf(list),goals=ledger.goalsAt(state,day),g=ledger.goalOf(sums,goals)
  const un=ledger.unrecorded(list,day,offset===0?Math.min(end,Date.now()):end)
- const rows=sums.map((v,i)=>'<div class="track"><b>'+icon(i)+modes[i][0]+'</b><small>实际 '+fmt(v,false)+' · 计分 '+fmt(g.capped[i],false)+'</small>'+meter(g.capped[i]/cap,modes[i][2])+'</div>').join('')
- return '<div class="rowtitle">8 小时目标完成度<span>'+g.score.toFixed(1)+'%</span></div>'+rows+
-  '<p class="note">每项最多贡献 480 分钟，三项合计除以 1440 分钟。未记录 '+fmt(un,false)+'（'+(offset===0?'今天从零点到现在':'全天')+'）。</p>'
+ const rows=sums.map((v,i)=>'<div class="track"><b>'+icon(i)+modes[i][0]+'</b><small>实际 '+fmt(v,false)+' · 目标 '+fmt(goals[i]*60000,false)+'</small>'+meter(g.ratios[i],modes[i][2])+'</div>').join('')
+ const label=goals.every(m=>m===ledger.GOAL_MIN)?'8 小时目标完成度':'目标完成度'
+ const score=(g.score<100?Math.min(99.9,g.score):100).toFixed(1)
+ return '<div class="goalTitle"><b>'+label+'</b><strong>'+score+'%</strong><button data-edit="targets">调整目标</button></div>'+rows+
+  '<p class="note">每项占三分之一，超出目标的时间照常记录。未记录 '+fmt(un,false)+'（'+(offset===0?'今天从零点到现在':'全天')+'）。</p>'
 }
 function bfEntry(){
  if(!bf.date||!bf.from||!bf.to)return null
@@ -5869,7 +7118,7 @@ function historyView(){
   return '<div class="record'+(src==='manual'?' manual':'')+'"><b>'+icon(m)+modes[m][0]+(src==='manual'?'<em>手动</em>':'')+'</b><span>'+local(a)+' – '+(open?'现在':b===end?'24:00':local(b))+'</span>'+tail+'</div>'
  }).join('')
  return html+'<div class="datebar"><button aria-label="前一天" data-step="-1">◀</button><strong>'+stamp+' · '+shortDate(day)+'</strong><button aria-label="后一天" data-step="1" '+(offset===0?'disabled':'')+'>▶</button></div>'+
-  totals(sums)+goalView(day,end,list)+'<div class="ribbon timeline">'+line+'</div><div class="legend"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div><div class="rowtitle">时段明细<span>共 '+fmt(sums.reduce((a,b)=>a+b))+'</span></div>'+(rows||'<p class="empty">这一天还没有计时记录。</p>')+
+  totals(sums)+goalView(day,end,list)+'<div class="ribbon timeline">'+line+'</div><div class="legend"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div><div class="rowtitle">时段明细<span>共 '+fmt(sums.reduce((a,b)=>a+b))+'</span></div>'+(rows||'<p class="empty">这一天暂无记录。</p>')+
   backfillView(day)
 }
 // 最近结算优先展示首次发现和刷新纪录，重复收获与印记各自合并成一行。
@@ -5882,7 +7131,7 @@ function recentView(s){
   if(e.kind==='catch'){
    if(p.tag==='first'||p.tag==='record')rows.push({at:e.occurredAt,mode:e.mode,what:esc(p.name)+' · '+esc(p.size)+' cm',code:p.tag==='first'?'首次发现':'刷新纪录'})
    else rep.push(e)
-  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:(p.elite?'精英':'讨伐')+' · 晶核 +'+ledger.dropCores(1,Number(!!p.elite))})
+  }else if(e.kind==='kill')rows.push({at:e.occurredAt,mode:e.mode,what:ledger.slimeOf(p.slime,p.elite).name+'史莱姆',code:(e.source==='heaven'?'归宗':p.elite?'精英':'讨伐')+' · 晶核 +'+ledger.dropCores(1,Number(!!p.elite))})
   else if(e.kind==='mark')marks.push(e)
  }
  let html='<div class="rowtitle">最近结算<span>共 '+s.events.length+' 条</span></div>'+rows.slice(0,5).map(r=>
@@ -5903,6 +7152,7 @@ function slimeView(s){
   }).join('')+'</div>').join('')+
   '<div class="record"><b>首次讨伐</b><span>'+(C.firstKillAt?shortDate(C.firstKillAt):'未记录')+'</span><code>共 '+C.kills+' 只</code></div>'+
   '<div class="milestones">'+ms.map(([id,t])=>'<div class="'+(got(id)?'earned':'')+'"><b>'+(got(id)?'★ ':'☆ ')+t+'</b></div>').join('')+'</div>'+
+  (C.finishCount?'<div class="record"><b>万剑归宗</b><span>额外讨伐</span><code>'+C.finishCount+' 只</code></div>':'')+
   '<p class="note">每次讨伐获得 1 枚晶核，精英掉落 3 枚。试招不会掉落材料。</p>'
 }
 // 界面只读摘要：成长手册的每个数字都来自 ledger.summary，不再直接翻存档里的成长字段。
@@ -5960,20 +7210,24 @@ function settingsView(){
  const why=blocked?'<p class="note">原存档无法读取：'+esc(blockedWhy)+'。此时导出备份得到的是原始内容，不会覆盖它。</p>':''
  const bak=backupRaw()
  const restore=bak?'<div class="rowtitle">迁移前备份</div><div class="storage"><button id="restore">恢复迁移前备份</button></div><p class="note">这是升级存档格式前自动留下的原始内容，恢复会覆盖当前记录。</p>':''
- return '<label>角色动画<small>关闭后只显示静态风景</small><input type="checkbox" id="sprites" '+(state.sprites?'checked':'')+'></label>'+
+ return customUI.links()+'<label>角色动画<small>关闭后只显示静态风景</small><input type="checkbox" id="sprites" '+(state.sprites?'checked':'')+'></label>'+
   '<label>减少动态效果<small>保留计时和成长，停下角色与粒子动画</small><input type="checkbox" id="still" '+(state.still?'checked':'')+'></label>'+
   remindView()+
   '<div class="rowtitle">本地存档</div><div class="storage"><button id="export">导出备份</button><button id="import">导入存档</button></div><input id="file" hidden type="file" accept=".json,application/json"><div role="status" id="feedback"></div>'+
   '<p class="note">记录保存在当前浏览器。更换设备、文件地址或清除浏览器数据前，请先导出备份。</p>'+why+restore+check+
-  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">切换工作、休息、自由会开始新的一段。关闭网页后时间仍会累计，结束请按暂停。</p><div class="rowtitle">连续计时与掉落</div><p class="note">每段只在前 10 小时累计讨伐、晶核、宝箱充能、温泉印记、升级休息额度和渔获。超时仍记录时长和等级，超出部分不补发。暂停后继续或切换模式会重新计算上限。换地点、跨零点和刷新不重置上限。</p>'
+  '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表该项目标的八分之一。每日目标可单独调整，超时继续记录。</p><p class="note">切换工作、休息、自由会开始新的一段。关闭网页后时间仍会累计，结束请按暂停。</p><div class="rowtitle">连续计时与掉落</div><p class="note">每段只在前 10 小时累计讨伐、晶核、宝箱充能、温泉印记、升级休息额度和渔获。超时仍记录时长和等级，超出部分不补发。暂停后继续或切换模式会重新计算上限。换地点、跨零点和刷新不重置上限。</p>'
 }
 function renderPanel(keep=false){
- const html={home:homeUI.view,places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={dresser:customUI.dresser,targets:customUI.goals,home:homeUI.view,places:placeView,armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake','item','place','rank','build','buddy','fish','sky','report'].find(a=>focused?.dataset?.[a]!=null)
- const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
+ const attr=['step','section','day','week','guide','lake','item','place','rank','build','buddy','fish','sky','report','scope','choice','looktab','pose','edit'].find(a=>focused?.dataset?.[a]!=null)
+ const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain','shuffleLook','resetEdit'].find(a=>focused?.id===a)
  content.innerHTML=html
- if(activePanel==='home')homeUI.animate()
+ if(activePanel==='home'){
+  $('#editLook').innerHTML=customUI.portrait(state.look)+'捏脸'
+  homeUI.animate()
+ }
+ if(activePanel==='dresser'||activePanel==='targets')customUI.mount()
  if(activePanel==='armory'){armoryUI.tick(ledger.resourceMs(state,Date.now())[0]);armoryUI.preview()}
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
@@ -5982,6 +7236,8 @@ function renderPanel(keep=false){
 content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
+ if(b.dataset.edit){customUI.enter(b.dataset.edit);return}
+ if(activePanel==='dresser'||activePanel==='targets'){customUI.handle(b);return}
  if(activePanel==='home'){homeUI.act(b);return}
  if(activePanel==='armory'){armoryUI.handle(b);return}
  if(b.dataset.place){travel(b.dataset.place,state.mode);return}
@@ -6049,6 +7305,7 @@ content.onclick=e=>{
   renderPanel();$('#feedback').textContent='已恢复备份。'+tail
  }
 }
+content.addEventListener('input',e=>{if(activePanel==='targets')customUI.input(e.target)})
 content.onchange=async e=>{
  const input=e.target
  if(['still','sprites'].includes(input.id)){state[input.id]=input.checked;save();sync();return}
